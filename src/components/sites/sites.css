@@ -297,7 +297,9 @@ main[data-ai-page="sites"] .ai-hero--center .ai-hero__actions { margin-top: clam
 .st-dev__desk { position: relative; border-radius: 12px; overflow: hidden; background: #161514; box-shadow: 0 0 0 1px rgba(239, 235, 227, 0.12), 0 40px 70px -30px #000; }
 .st-dev__bar { display: flex; align-items: center; gap: 5px; height: 24px; padding: 0 10px; background: #1a1918; border-bottom: 1px solid rgba(239, 235, 227, 0.06); }
 .st-dev__bar i { width: 6px; height: 6px; border-radius: 50%; background: rgba(239, 235, 227, 0.2); }
-.st-dev__bar span { margin-left: auto; font: 400 10px/1 var(--font-mono); color: rgba(239, 235, 227, 0.45); }
+/* (the address, «vash-sait.ua»: 0.58, about 5.7 : 1 on the bar, so it passes the contrast check; at 0.45, 4 : 1, it was
+   the one failure in PageSpeed's accessibility on a computer, 27 Nov 2026) */
+.st-dev__bar span { margin-left: auto; font: 400 10px/1 var(--font-mono); color: rgba(239, 235, 227, 0.58); }
 .st-dev__bar .ai-sample { margin-left: 8px; padding: 0.3em 0.7em; font: 400 10.5px/1.2 var(--font-mono); letter-spacing: 0.02em; color: var(--ink-soft); }
 /* (the fan has no window bar of its own: the chip stands over its empty top-right corner; on phones above it) */
 .st-fan__chip { position: absolute; top: 0; right: 0; z-index: 6; }
