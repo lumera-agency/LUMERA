@@ -251,6 +251,11 @@ html.motion main[data-ai-page="sites"] .st-hg .st-hg__pill { animation: st-hg-pi
   .st-hg .st-hg__px { grid-column: 7 / -1; grid-row: 6; }
 }
 
+/* the dimming under block 2 comes from the runtime here (sites-runtime dimUnder: inline opacity and scale on this
+   layer and the lines), not from ai.css' scroll-driven ai-hero-cover: after the format tabs a browser kept that one at
+   its end, the first screen dimmed back at the top (the owner, 27 Nov 2026). Its origin stays */
+html.ai-stick main[data-ai-page="sites"] .ai-hero[data-cover] .ai-hero__in { animation: none; transform-origin: 50% 30%; }
+
 /* (N-02) the words and the button lie above the stone's box: where the box reaches under them, a tap is theirs */
 .st-hg :is(.st-hg__px, .st-hg__k, .st-hg__acts, .st-hg__psi) { position: relative; z-index: 1; }
 

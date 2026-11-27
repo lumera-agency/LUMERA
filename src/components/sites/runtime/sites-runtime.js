@@ -374,6 +374,47 @@ function initCover() {
   new ResizeObserver(set).observe(hero);
   phone.addEventListener('change', pin);
   hideUnder(hero);
+  dimUnder(hero);
+}
+
+/* the first screen dims and steps back a little while block 2 slides over it: here from the block's place, on the
+   frames the page moves (none at rest). It was a scroll-driven CSS animation (ai.css ai-hero-cover, flux-lines.css
+   st-bg-cover), and after the format tabs a browser kept it at its end, the first screen dimmed back at the top too (the
+   owner's screenshot, 27 Nov 2026). Now at the top it is always the plain first screen. The same curve: the words' layer
+   to 0.3 and 0.96, the lines to 0.3, from the block's top at the screen's foot to its top at the screen's top. Only
+   opacity and transform; with reduced motion, none (as before) */
+function dimUnder(hero) {
+  const inn = hero.querySelector('.ai-hero__in');
+  const bg = hero.querySelector('.ai-hero__bg');
+  const block = hero.nextElementSibling?.querySelector(':scope > .section');
+  if (!inn || !block) return;
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let raf = 0;
+  let last = -1;
+  const paint = () => {
+    raf = 0;
+    let p = 0;
+    if (root.classList.contains('ai-stick') && !calm.matches) {
+      const r = block.getBoundingClientRect();
+      const vh = window.innerHeight;
+      p = Math.min(1, Math.max(0, (vh - r.top) / Math.max(1, Math.min(vh, r.height))));
+    }
+    p = Math.round(p * 1000) / 1000;
+    if (p === last) return;
+    last = p;
+    const fade = p ? String(1 - 0.7 * p) : '';
+    inn.style.opacity = fade;
+    inn.style.transform = p ? `scale(${1 - 0.04 * p})` : '';
+    if (bg) bg.style.opacity = fade;
+  };
+  const queue = () => { if (!raf) raf = requestAnimationFrame(paint); };
+  paint();
+  addEventListener('scroll', queue, { passive: true });
+  addEventListener('resize', queue);
+  calm.addEventListener('change', queue);
+  phoneLayoutMQ.addEventListener('change', queue);
+  // (the block's place moves with the page's height too: a format tab, a panel, the questions' fold)
+  new ResizeObserver(queue).observe(document.body);
 }
 
 /* the first screen out of sight once the next block has covered it whole (past its rounded top too): its 3D, its
