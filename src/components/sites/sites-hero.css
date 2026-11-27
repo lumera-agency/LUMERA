@@ -507,6 +507,11 @@ html.motion .st-hg .ai-hero__rock.is-live .ai-hero__canvas { animation: st-drop-
      button stays in the first screen (27 Nov 2026) */
   main[data-ai-page="sites"] .st-hg { --avail: calc(var(--hg-h) - 17.25rem); }
 }
+/* an upright tablet up to 860 px wide shows the contact dock (dock.css): its room too, or it covers the button (it did
+   before the PageSpeed row, by about 54 px on a 768 × 1024 iPad) */
+@media (min-width: 761px) and (max-width: 860px) and (max-aspect-ratio: 999/1000) {
+  main[data-ai-page="sites"] .st-hg { --avail: calc(var(--hg-h) - 17.25rem - var(--dock-h)); }
+}
 @media (orientation: landscape) and (max-height: 500px) {
   /* a phone turned sideways: the words sized from the screen's height, the rest in a column under them */
   main[data-ai-page="sites"] .st-hg { --pu: min(calc(100cqi / 358), calc((100svh - var(--topbar-h) - 2rem) / 340)); }
