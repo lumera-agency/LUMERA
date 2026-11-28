@@ -19,6 +19,7 @@ import { PreloaderRelease } from "@/components/fx/preloader/PreloaderRelease";
 import { PerfProbe } from "@/components/fx/lite/PerfProbe";
 import { EARLY_SCRIPT } from "@/lib/perf/early";
 import { GA4_SCRIPT } from "@/lib/analytics/ga4";
+import { CLARITY_SCRIPT } from "@/lib/analytics/clarity";
 
 // (+ sites: «Дизайн і сайти», messages/sites/)
 const AI_NAMESPACES = ["ai", "case", "asst", "aiCommon", "sites", "ads", "about"];
@@ -84,9 +85,13 @@ const PREFETCH = JSON.stringify({
    Analytics is on in the project, so only the production build asks for it (locally and on previews it is a 404).
    Deferred: it waits for the page and costs the first screen nothing. Google Analytics 4 next to it (the owner,
    17 Nov 2026; lib/analytics/ga4.ts): page views, clicks on the phone, Telegram and Viber, and sent leads, with the page as page_name, production
-   only too; its cookies are named on the privacy page. */
+   only too; its cookies are named on the privacy page. Microsoft Clarity after it (the owner, 28 Nov 2026;
+   lib/analytics/clarity.ts): each visit as a recording, click and scroll maps, production only as well; written here,
+   it runs as the page is parsed, so a recording starts with the visit's first second. */
 const ANALYTICS =
-  process.env.VERCEL_ENV === "production" ? `<script defer src="/_vercel/insights/script.js"></script><script>${GA4_SCRIPT}</script>` : "";
+  process.env.VERCEL_ENV === "production"
+    ? `<script defer src="/_vercel/insights/script.js"></script><script>${GA4_SCRIPT}</script><script>${CLARITY_SCRIPT}</script>`
+    : "";
 
 export default async function LocaleLayout({ children, params }: LayoutProps<"/[locale]">) {
   const { locale } = await params;

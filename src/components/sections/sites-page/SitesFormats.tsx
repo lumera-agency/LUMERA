@@ -47,8 +47,9 @@ export async function SitesFormats({ facts: F }: { facts: SitesFacts }) {
 
         {/* the showroom: the four formats as a rail of tabs (name, volume, price: all four prices at once) and one large stage:
              the sample site itself, as it looks on a computer and a phone, with the format's volume made visible (the landing's
-             ten blocks (since 26 Nov 2026), Лендінг+'s ten with the four extra in ember, the 5–7 pages fanned out, the store's catalogue) */}
-        <div className="st-room" data-room="">
+             ten blocks (since 26 Nov 2026), Лендінг+'s ten with the four extra in ember, the 5–7 pages fanned out, the store's catalogue).
+             The tabs' and the stages' sums readable in Clarity's recordings (lib/analytics/clarity.ts) */}
+        <div className="st-room" data-room="" data-clarity-unmask="true">
         <div className="st-rail" role="tablist" aria-label={t("nav.formats")}>
           <button className="st-rail__t" type="button" role="tab" id="fmt-tab-landing" aria-controls="fmt-stage-landing" aria-selected="true" tabIndex={0} data-tab="landing">
             <span className="st-rail__n" aria-hidden="true">01</span>

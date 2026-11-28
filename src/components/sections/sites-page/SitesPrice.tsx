@@ -68,9 +68,10 @@ export async function SitesPrice({ facts: F }: { facts: SitesFacts }) {
             <p className="st-here" data-here="" hidden>{t("o.here")}</p>
           </div>
 
-          {/* the sum, beside the choices (sticky); on narrow screens a bar at the bottom leads to its request */}
+          {/* the sum, beside the choices (sticky); on narrow screens a bar at the bottom leads to its request. The card's
+              sums readable in Clarity's recordings, its form masked as every form (lib/analytics/clarity.ts) */}
           <div className="st-side" id="design-sum">
-            <div className="ai-calc__card st-sum" data-tg-card="">
+            <div className="ai-calc__card st-sum" data-tg-card="" data-clarity-unmask="true">
               <p className="ai-calc__k"><span>{t("calc.k")}</span><span className="ai-calc__weeks" data-calc-weeks="" data-tg-line="4">{F.wLanding}</span></p>
               <p className="ai-calc__name" data-calc-name="" data-tg-line="1">{`${t("f.landing.t")} · ${t("calc.design")}`}</p>
               <p className="ai-calc__x" data-calc-extra="" data-tg-line="2" hidden />
@@ -81,7 +82,7 @@ export async function SitesPrice({ facts: F }: { facts: SitesFacts }) {
                 <p className="ai-calc__note">{t("calc.extras")}</p>
               </details>
               {/* the request right here: the phone or the Telegram name, the sum goes with it (the same chat as the form's) */}
-              <form className="st-lead" id="calc-lead" data-calc-lead="" data-endpoint="/api/lead" noValidate aria-label={t("calc.lead.btn")}>
+              <form className="st-lead" id="calc-lead" data-calc-lead="" data-endpoint="/api/lead" data-clarity-mask="true" noValidate aria-label={t("calc.lead.btn")}>
                 <input type="hidden" name="lang" defaultValue={locale} />
                 <input type="hidden" name="task" defaultValue="Сайт" />
                 <input type="hidden" name="form" defaultValue="calculator" />
