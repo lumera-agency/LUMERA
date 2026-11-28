@@ -1,8 +1,9 @@
 /* eslint-disable @next/next/no-img-element -- the stills and the board's pictures are set, swapped and sliced by the page's script (runtime) */
 import { Fragment } from "react";
 import { preload } from "react-dom";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { ButtonLink } from "@/components/ui/button/Button";
+import { pageUrl } from "@/components/seo/graph";
 import { SitesDropletSlot } from "@/components/sites/hero-fx/SitesDropletSlot";
 import type { SitesFacts } from "@/components/sites/facts";
 import { HeroFlux } from "@/components/sites/hero-fx/HeroFlux";
@@ -17,8 +18,9 @@ import { TitleFx } from "@/components/sites/hero-fx/TitleFx";
  * the formats' lead (a tablet), the prices and the button, the sample site under them. No numbers on the labels or the
  * prices (the owner, 5 Nov). The sample site is assembled block by block once (scene «build»). On a computer block 2
  * slides over the pinned first screen again (the owner, 10 Nov 2026: data-cover, sites-runtime initCover); on a phone
- * it scrolls in after it. Under the H1 one line, the offer (the owner, 26 Nov 2026); on a phone the first screen keeps
- * the contact dock's room at its foot (the dock is on from the start here). Rules: sites-hero.css.
+ * it scrolls in after it. Under the H1 one line, the offer (the owner, 26 Nov 2026), and under it the page's Google
+ * PageSpeed (the owner, 27 Nov 2026); on a phone the first screen keeps the contact dock's room at its foot (the dock is
+ * on from the start here). Rules: sites-hero.css.
  */
 const FORMATS = [
   { key: "landing", name: "hg.f1" },
@@ -26,8 +28,23 @@ const FORMATS = [
   { key: "ecommerce", name: "hg.f3" },
 ] as const;
 
+/**
+ * This page's Google PageSpeed, [phone, computer]: the owner's run of 27 Nov 2026 (Lighthouse 13.6). The line shows the
+ * first (Продуктивність), the popover all five. No date on the page (the owner, 27 Nov 2026), so after a change to the
+ * page run PageSpeed again and put its numbers here.
+ */
+const PSI = [
+  ["perf", 97, 99],
+  ["a11y", 100, 97],
+  ["bp", 100, 100],
+  ["seo", 100, 100],
+  ["agent", "3/3", "3/3"],
+] as const;
+
 export async function SitesHero({ facts: F }: { facts: SitesFacts }) {
   const t = await getTranslations("sites");
+  // the PageSpeed line opens a fresh check of this page, in its language, in Google
+  const psiHref = `https://pagespeed.web.dev/analysis?url=${encodeURIComponent(pageUrl(await getLocale(), "/dyzain-i-saity"))}`;
   // the lead's italic face is fetched with the page where the lead shows (the sheet: a phone on its side, a tablet
   // upright; hidden on an upright phone and on the computer's poster, sites-hero.css): the line never re-wraps when it
   // arrives, and nowhere else is it fetched for nothing
@@ -84,6 +101,9 @@ export async function SitesHero({ facts: F }: { facts: SitesFacts }) {
             <ButtonLink href="#contact" variant="primary">{t("cta")}</ButtonLink>
           </div>
           <div className="st-hg__corner st-hg__corner--bl">
+          {/* Google PageSpeed (the owner, 27 Nov 2026): one line under the offer, before the prices. On the computer's
+              sheet over «Ціни», upright the column's row under the offer (sites-hero.css) */}
+          <PsiLine t={t} href={psiHref} />
           {label(t("hg.px"), "px")}
           {/* the three formats: name, «від», the sum (from the engine; the runtime refills data-fprice); the sums readable
               in Clarity's recordings (lib/analytics/clarity.ts) */}
@@ -106,6 +126,47 @@ export async function SitesHero({ facts: F }: { facts: SitesFacts }) {
         <Show t={t} />
       </div>
     </section>
+  );
+}
+
+/*
+ * The PageSpeed line: «● GOOGLE PAGESPEED  97 телефон  99 комп’ютер ↗», a link to a fresh check of the page in Google.
+ * The row around it (.st-hg__psi) is a size container: where it is narrow the devices are drawn instead of named. On a
+ * computer a popover lists the five scores. The screen reader gets one sentence (hg.psi.a); the parts are aria-hidden.
+ */
+function PsiLine({ t, href }: { t: Awaited<ReturnType<typeof getTranslations<"sites">>>; href: string }) {
+  const [, m, d] = PSI[0];
+  return (
+    <div className="st-hg__psi">
+      <a className="st-psi" href={href} target="_blank" rel="noopener" aria-label={t("hg.psi.a", { m, d })}>
+        <span className="st-psi__k" aria-hidden="true"><i className="st-psi__dot" />Google PageSpeed</span>
+        <span className="st-psi__v" aria-hidden="true">
+          <span>
+            <svg className="st-psi__ico" viewBox="0 0 12 12"><rect x="3" y="0.75" width="6" height="10.5" rx="1.5" /><path d="M5.25 9.1h1.5" /></svg>
+            <b>{m}</b><span className="st-psi__w">{t("hg.psi.m")}</span>
+          </span>
+          <span>
+            <svg className="st-psi__ico st-psi__ico--d" viewBox="0 0 15 12"><rect x="2.25" y="1" width="10.5" height="7.25" rx="1" /><path d="M0.75 10.75h13.5" /></svg>
+            <b>{d}</b><span className="st-psi__w">{t("hg.psi.d")}</span>
+          </span>
+        </span>
+        <span className="st-psi__go" aria-hidden="true">↗</span>
+        <span className="st-psi__pop" aria-hidden="true">
+          <span className="st-psi__tab">
+            <span />
+            <span className="st-psi__h">{t("hg.psi.m")}</span>
+            <span className="st-psi__h">{t("hg.psi.d")}</span>
+            {PSI.map(([key, phone, computer]) => (
+              <Fragment key={key}>
+                <span className="st-psi__n">{t(`hg.psi.${key}`)}</span>
+                <b>{phone}</b>
+                <b>{computer}</b>
+              </Fragment>
+            ))}
+          </span>
+        </span>
+      </a>
+    </div>
   );
 }
 
