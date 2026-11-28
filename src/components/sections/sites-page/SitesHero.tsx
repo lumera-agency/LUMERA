@@ -85,8 +85,9 @@ export async function SitesHero({ facts: F }: { facts: SitesFacts }) {
           </div>
           <div className="st-hg__corner st-hg__corner--bl">
           {label(t("hg.px"), "px")}
-          {/* the three formats: name, «від», the sum (from the engine; the runtime refills data-fprice) */}
-          <ul className="st-hg__px">
+          {/* the three formats: name, «від», the sum (from the engine; the runtime refills data-fprice); the sums readable
+              in Clarity's recordings (lib/analytics/clarity.ts) */}
+          <ul className="st-hg__px" data-clarity-unmask="true">
             {FORMATS.map((f) => (
               <li className="st-hg__pi" key={f.key}>
                 <span className="st-hg__pt">{t(f.name)}</span>{" "}

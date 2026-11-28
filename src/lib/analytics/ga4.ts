@@ -73,6 +73,9 @@ gtag('config', '${GA4_ID}');
     else if (h.indexOf('viber://') === 0 || h.indexOf('viber.me') > -1 || h.indexOf('viber.com/') > -1) base = 'click_viber';
     if (base) send(base, { link_url: a.href });
   }, true);
-  window.ecloTrackLead = function (formName) { send('lead_form', { form_name: formName || 'contact' }); };
+  window.ecloTrackLead = function (formName) {
+    send('lead_form', { form_name: formName || 'contact' });
+    if (window.clarity) window.clarity('event', 'lead_form'); // the same lead in Clarity (lib/analytics/clarity.ts)
+  };
 })();
 `;
