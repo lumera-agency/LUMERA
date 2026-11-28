@@ -11,7 +11,10 @@ import { TocToggle } from "./TocToggle";
  * database), Vercel Web Analytics (no cookies), at most one cookie (next-intl's NEXT_LOCALE, a session cookie: set on a
  * language switch, or when the browser's language is not the page's), the tab's own marks (sessionStorage: the
  * preloader, the light or full version, the place on a reload or a language switch, the page curtain, the hero film), and
- * nothing from another host (the Content-Security-Policy refuses it). The words name no hosting company and no cookie
+ * nothing from another host (the Content-Security-Policy refuses it). Since then the only two from another host, each
+ * named in «Коротко», «Які дані», «Навіщо», «Куди», «Cookies» and «Скільки»: Google Analytics 4 (17 Nov 2026) and
+ * Microsoft Clarity (28 Nov 2026: the recordings, without what is typed into a field; Microsoft's own statement linked,
+ * as Clarity's terms ask; lib/analytics). The words name no hosting company and no cookie
  * (the owner, 14 Nov 2026); the owner's legal name (ФОП) goes back into «Хто ми» as its first fact once he gives it.
  */
 
@@ -26,6 +29,12 @@ const tags = {
   b: (chunks: React.ReactNode) => <b>{chunks}</b>,
   mail: (chunks: React.ReactNode) => (
     <a className="link" href={`mailto:${email}`}>
+      {chunks}
+    </a>
+  ),
+  // what Microsoft does with Clarity's data is Microsoft's to say (its statement opens in the visitor's language)
+  ms: (chunks: React.ReactNode) => (
+    <a className="link" href="https://www.microsoft.com/privacy/privacystatement" target="_blank" rel="noopener">
       {chunks}
     </a>
   ),
@@ -168,7 +177,7 @@ export async function PrivacyParts() {
       </Part>
 
       <Part id="data" label={t("nav.data")} title={t("data.title")}>
-        <Rows ns="data" n={5} />
+        <Rows ns="data" n={6} />
       </Part>
 
       <Part id="why" label={t("nav.why")} title={t("why.title")}>
@@ -179,7 +188,7 @@ export async function PrivacyParts() {
       <Part id="where" label={t("nav.where")} title={t("where.title")}>
         <p className="lg-p">{t("where.p")}</p>
         <p className="lg-p lg-p--lead-in">{t("where.via")}</p>
-        <Rows ns="where" n={3} />
+        <Rows ns="where" n={4} />
         <p className="lg-p">{t("where.none")}</p>
       </Part>
 
