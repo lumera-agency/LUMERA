@@ -46,9 +46,9 @@ export async function SitesPrice({ facts: F }: { facts: SitesFacts }) {
                  3D-обʼєкт and Друга мова change it visibly; animation is in every price, so every sample moves. It moves only while it is on screen */}
             <div className="st-pv" data-pv-box="">
               <div className="pvw st-pvw" data-pv="" />
+              {/* (the line says the examples are made up; the «Приклад · дані умовні» chip beside it went, the owner, 30 Nov 2026) */}
               <div className="st-stage__end">
                 <p className="st-stage__note">{t("pv.note")}</p>
-                <span className="ai-sample">{t("x.sample")}</span>
               </div>
             </div>
             <fieldset className="st-g">
