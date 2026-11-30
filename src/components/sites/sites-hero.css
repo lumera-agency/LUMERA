@@ -409,7 +409,7 @@ html.motion .st-hg .ai-hero__rock.is-live .ai-hero__canvas { animation: st-drop-
        below), and the facts' and the pill's height, from their sizes: the sample site gives way under them only where
        the sheet is short (a 1366 × 768 laptop, its window shorter still), else it keeps its 760 units */
     --tb: calc(var(--oy) + 239 * var(--u) - 51 * var(--v));
-    --terms-h: calc(0.9 * max(2rem, 66 * var(--u)) + 42 * var(--u) + 2.6 * max(19 * var(--u), min(0.875rem, 22 * var(--u))) + 3rem);
+    --terms-h: calc(0.9 * max(2rem, 60 * var(--u)) + 42 * var(--u) + 2.6 * max(19 * var(--u), min(0.875rem, 22 * var(--u))) + 3rem);
     --show-top: max(calc(var(--oy) + 900 * var(--v) - 442 * var(--u)), calc(var(--tb) + 64 * var(--u) + var(--terms-h)));
   }
   html:lang(ru) main[data-ai-page="sites"] .st-hg { --tb: calc(var(--oy) + 222 * var(--u) - 36 * var(--v)); }
@@ -429,12 +429,16 @@ html.motion .st-hg .ai-hero__rock.is-live .ai-hero__canvas { animation: st-drop-
      pointer in the sheet that lets it through */
   .st-hg .st-hg__terms { position: absolute; z-index: 3; left: calc(var(--ox) + 8 * var(--u)); top: calc(var(--tb) + 36 * var(--u)); width: max-content; row-gap: calc(30 * var(--u)); pointer-events: auto; }
   .st-hg .st-hg__facts { justify-content: start; }
-  .st-hg__fact { gap: calc(12 * var(--u)); padding: 0 calc(20 * var(--u)); }
-  .st-hg__fn { font-size: max(2rem, 66 * var(--u)); }
+  /* (the figures 60 units, the columns' air 14: «на старте, остальное», the RU third caption at 20 letters a line,
+     keeps clear of the droplet, 30 Nov 2026) */
+  .st-hg__fact { gap: calc(12 * var(--u)); padding: 0 calc(14 * var(--u)); }
+  .st-hg__fn { font-size: max(2rem, 60 * var(--u)); }
   /* (14 px at least wherever the sheet is 0.636 units a px or more: a laptop from about 1250 × 730 up; below it, a
      narrower or a lower window, they come down with the sheet, to about 12 px at 1366 × 650, so «на старті, решта»
      keeps clear of the droplet, which is sized and placed in the sheet's units) */
   .st-hg__fc { font-size: max(19 * var(--u), min(0.875rem, 22 * var(--u))); }
+  /* (RU: 14 px from about 1390 px wide; at 1214 about 12.7 px) */
+  html:lang(ru) .st-hg__fc { font-size: max(19 * var(--u), min(0.875rem, 20.5 * var(--u))); }
   .st-hg .st-hg__k--px { font-size: max(0.6875rem, 18 * var(--u)); }
   .st-hg .st-hg__px { margin-top: calc(16 * var(--u)); border-top: 1px solid rgb(246 246 243 / 0.3); font-size: max(0.875rem, 26 * var(--u)); }
   .st-hg .st-hg__pi { padding: calc(9 * var(--u)) 0; border-bottom: 1px solid rgb(246 246 243 / 0.14); }
@@ -549,6 +553,8 @@ html.motion .st-hg .ai-hero__rock.is-live .ai-hero__canvas { animation: st-drop-
   .st-hg .st-hg__terms { grid-column: 1; grid-row: 3; margin-top: 1.25rem; }
   .st-hg__fn { font-size: min(2.125rem, 9.6cqi); }
   .st-hg__fc { font-size: min(0.875rem, calc((100cqi - 2rem) / 21.6)); }
+  /* (RU: its third caption at 20 letters, 38 in the row) */
+  html:lang(ru) .st-hg__fc { font-size: min(0.875rem, calc((100cqi - 2rem) / 23.6)); }
   .st-hg__fact { padding: 0 0.5rem; }
   .st-hg .st-hg__lead { grid-column: 1; grid-row: 4; justify-self: start; max-width: 30ch; margin-top: calc(26 * var(--pu)); text-align: left; }
   .st-hg .st-hg__k--px { grid-column: 1; grid-row: 5; margin-top: 2.25rem; }

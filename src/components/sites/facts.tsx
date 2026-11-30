@@ -8,9 +8,6 @@ import { STRINGS } from "@/components/sections/pricing/configurator/strings.js";
  */
 // (the owner, 30 Nov 2026: «лендинг плюс до 7 дней»: [0, 1] weeks, said «до 7 днів», as in engine.js)
 export const LANDING_PLUS = { price: 700, weeks: [0, 1] as const };
-/** The way in (the owner, 30 Nov 2026): this share of the sum to start, the rest after the layout and the launch. The
- *  calculator shows it under its sum (SitesPrice, sites-runtime), the first screen's third fact says it in words. */
-export const START_SHARE = 0.3;
 const NBSP = " ";
 
 export function sitesFacts(locale: string) {
@@ -19,8 +16,6 @@ export function sitesFacts(locale: string) {
   const f = PRICING.formats;
   return {
     landing: money(f.landing.price) as string,
-    /** the landing's start, the calculator's first sum */
-    startLanding: money(Math.round(f.landing.price * START_SHARE)) as string,
     landingPlus: money(LANDING_PLUS.price) as string,
     corporate: money(f.corporate.price) as string,
     ecommerce: money(f.ecommerce.price) as string,

@@ -890,7 +890,7 @@ function initCalc() {
     name: $('[data-calc-name]', form),
     extra: $('[data-calc-extra]', form),
     price: $('[data-calc-price]', form),
-    entry: $('[data-calc-entry]', form),
+    pay: $$('[data-pay]', form),
     inc: $('[data-calc-inc]', form),
     live: $('[data-calc-live]', form),
     send: $('[data-calc-send]', form),
@@ -963,9 +963,9 @@ function initCalc() {
     out.extra.hidden = !r.extras.length;
     out.extra.textContent = r.extras.join(', ');
     const anims = rollNumber(out.price, r.priceText, { roll: roll && motion });
-    // the way in under the sum (the owner, 30 Nov 2026): its share of this sum (the share from the page: facts.tsx)
-    const share = Number(out.entry?.closest('[data-share]')?.dataset.share);
-    if (out.entry && share > 0) out.entry.textContent = money(Math.round(r.sum * share));
+    // the payments under the sum (the owner, 30 Nov 2026): a company site and a shop in three, a landing in two
+    const three = state.format === 'corporate' || state.format === 'ecommerce';
+    for (const el of out.pay) el.hidden = (el.dataset.pay === 'three') !== three;
     if (out.bar.price) rollNumber(out.bar.price, r.priceText, { roll: roll && motion });
     void anims;
     if (out.weeks.textContent !== r.weeks) {
