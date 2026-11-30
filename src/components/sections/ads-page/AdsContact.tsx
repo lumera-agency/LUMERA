@@ -99,7 +99,7 @@ export async function AdsContact({ index }: { index: number }) {
             <p className="field__err" id="f-contact-err" hidden>{a("form.err2")}</p>
           </div>
           {/* phones: two fields and the button; the note, the picks and the site wait behind one line (FormMore, as on the AI page) */}
-          <FormMore label={a("form.more")}>
+          <FormMore label={a("form.more")} opt={t("contact.field.opt")}>
             <div className="field">
               <label htmlFor="f-note">
                 <span>{a("form.note")}</span> <span className="field__opt">{t("contact.field.opt")}</span>

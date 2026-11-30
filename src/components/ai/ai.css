@@ -471,13 +471,8 @@ main[data-ai-page="ai"] .ai-dlg__head::after { content: ""; position: absolute; 
   main:is([data-ai-page="ai"], [data-ai-page="case"], [data-ai-page="asst"]) .faq-wrap .faq { margin-top: 0; }
   main:is([data-ai-page="ai"], [data-ai-page="case"], [data-ai-page="asst"]) .faq-wrap .s-head { margin-bottom: 0; }
 }
-/* ---------- the form on a phone (the owner, 30 Oct 2026: «сократить»): two fields and a button; the note and the quick
-   picks wait behind one line (FormMore), the hint under the contact goes ---------- */
-.ai-fmore { display: grid; gap: inherit; }
-.ai-fmore__btn { display: none; }
+/* ---------- the form: its optional part folds behind one line on every screen (FormMore, form-more.css); on a phone the
+   hint under the contact goes ---------- */
 @media (max-width: 600px) {
   main:is([data-ai-page="ai"], [data-ai-page="case"], [data-ai-page="asst"]) .lead-form .field__hint { display: none; }
-  .ai-fmore:not(.is-open) .ai-fmore__body { display: none; }
-  .ai-fmore:not(.is-open) .ai-fmore__btn { display: inline-flex; align-items: center; justify-self: start; min-height: 2.75rem; padding: 0; border: 0; font: 400 var(--fs-small)/1.2 var(--font-sans); color: var(--ink-soft); background: none; cursor: pointer; }
-  .ai-fmore__btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 0.125rem; }
 }

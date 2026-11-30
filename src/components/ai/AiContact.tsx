@@ -117,7 +117,7 @@ export async function AiContact({ index, placeholder, picks, plan, title, text, 
             <p className="field__hint" id="f-contact-hint">{t("contact.field.hint")}</p>
             <p className="field__err" id="f-contact-err" hidden>{c("form.contact.err")}</p>
           </div>
-          <FormMore label={c("form.more")}>
+          <FormMore label={c("form.more")} opt={t("contact.field.opt")}>
           <div className="field">
             <label htmlFor="f-note">
               <span>{c("form.manual.text")}</span> <span className="field__opt">{t("contact.field.opt")}</span>

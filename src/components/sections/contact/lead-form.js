@@ -83,8 +83,9 @@ function initForm(form, reducedMotion) {
       error: 'f-task-err',
     },
   };
-  // a form whose task is already set (a hidden field: the AI pages) has no chips to check
-  if (!chips) delete rules.task;
+  // only the name and a way to answer are asked for (the owner, 30 Nov 2026): the task's chips wait in the form's fold,
+  // optional, on every page (FormMore); a form whose task is set (a hidden field) never had them
+  delete rules.task;
   const touched = new Set();
   const showError = (key, show) => {
     if (!rules[key]) return;

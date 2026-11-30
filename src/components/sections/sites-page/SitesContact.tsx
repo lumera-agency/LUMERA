@@ -94,8 +94,9 @@ export async function SitesContact() {
             <p className="field__hint" id="f-contact-hint">{t("contact.field.hint")}</p>
             <p className="field__err" id="f-contact-err" hidden>{t("contact.field.err.2")}</p>
           </div>
-          {/* phones: two fields and the button; the note, the picks and the site wait behind one line (FormMore, as on the AI page) */}
-          <FormMore label={s("form.more")}>
+          {/* two fields and the button on every screen (the owner, 30 Nov 2026); the note, the picks, the site and a site the
+              visitor likes wait behind one line (FormMore), optional */}
+          <FormMore label={s("form.more")} opt={t("contact.field.opt")}>
             <div className="field">
               <label htmlFor="f-note">
                 <span>{s("form.note")}</span> <span className="field__opt">{t("contact.field.opt")}</span>
@@ -113,6 +114,12 @@ export async function SitesContact() {
                 <span>{s("form.site")}</span> <span className="field__opt">{t("contact.field.opt")}</span>
               </label>
               <input id="f-site" name="site" type="text" inputMode="url" autoComplete="url" placeholder="vash-sait.ua" />
+            </div>
+            <div className="field">
+              <label htmlFor="f-ref">
+                <span>{t("contact.field.ref")}</span> <span className="field__opt">{t("contact.field.opt")}</span>
+              </label>
+              <input id="f-ref" name="ref" type="text" inputMode="url" autoComplete="off" placeholder={t("contact.field.refPh")} />
             </div>
           </FormMore>
           <div className="lead-form__foot">
