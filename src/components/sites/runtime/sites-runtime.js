@@ -759,11 +759,14 @@ function runDev(scene, desk, deskVp, phoneImg, phoneVp, ruler) {
 
 /* ---------- 4 · «Як працюємо»: the board comes up, the call's bubbles appear, the plan's boxes tick one by one (the
    rest of the block answers the reading line: js/sites-fx-how.js) ---------- */
+// (block 4 «Корінці», 30 Nov 2026: the spines, or a phone's cards, rise one after another; the open stage's plan
+// ticks box by box)
 function playHow(scene) {
-  const board = $('.st-bd', scene.el);
-  if (board) anim(scene, board, [{ opacity: 0, transform: 'translate3d(0, 24px, 0)' }, { opacity: 1, transform: 'none' }], { duration: 800 });
-  $$('.st-bd__bub', scene.el).forEach((bub, i) => anim(scene, bub, [{ opacity: 0, transform: 'translate3d(0, 10px, 0) scale(0.96)' }, { opacity: 1, transform: 'none' }], { duration: 520, delay: 260 + i * 110 }));
-  $$('.st-bd__box b', scene.el).forEach((box, i) => anim(scene, box, [{ transform: 'scale(0)' }, { transform: 'none' }], { duration: 420, delay: 560 + i * 150, easing: SPRING }));
+  $$('.st-sp__it', scene.el).forEach((it, i) => anim(scene, it, [{ opacity: 0, transform: 'translate3d(0, 24px, 0)' }, { opacity: 1, transform: 'none' }], { duration: 760, delay: i * 70 }));
+  const open = $('.st-sp__it.is-open', scene.el);
+  if (!open) return [];
+  $$('.st-bd__bub', open).forEach((bub, i) => anim(scene, bub, [{ opacity: 0, transform: 'translate3d(0, 10px, 0) scale(0.96)' }, { opacity: 1, transform: 'none' }], { duration: 520, delay: 420 + i * 110 }));
+  $$('.st-bd__box b', open).forEach((box, i) => anim(scene, box, [{ transform: 'scale(0)' }, { transform: 'none' }], { duration: 420, delay: 720 + i * 150, easing: SPRING }));
   return [];
 }
 
