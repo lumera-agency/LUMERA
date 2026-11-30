@@ -4,8 +4,13 @@
  * (config/contacts). The card opens on 150 ms of hover or a click, stays while the pointer is on the phone or the
  * card, closes 220 ms after it leaves the pill, at once when it moves on to Telegram or Viber, on Esc (focus back to the
  * button) or a click outside.
+ * On a computer Telegram and Viber open a card of the same kind on a click (the owner, 30 Nov 2026: two attempts to
+ * reach the studio from a computer ended on these buttons, where a computer often has no app to open): the number or
+ * the username, «Скопіювати», a QR code to open the chat on the phone, and the app's own link. Every card has its copy
+ * and its QR code, the phones' too. The buttons look as before; on a phone or a tablet they open the apps as before.
  */
 import { useEffect, useRef, useState } from "react";
+import { CONTACTS_QR } from "@/config/contacts-qr";
 import { useSiteNav } from "./SiteNavProvider";
 import "./contacts.css";
 
@@ -52,27 +57,90 @@ export function MailIcon() {
 
 const INTENT = 150;
 const GRACE = 220;
+/** a computer: a mouse or a trackpad is the main pointer (as layout/call) */
+const DESK = "(hover: hover) and (pointer: fine)";
+
+type Kind = "phones" | "tg" | "viber";
+
+/** «Скопіювати»: the value to the clipboard, the mark turning into a lime check for a moment (as the call window's) */
+function Copy({ value, label, done, short = false }: { value: string; label: string; done: string; short?: boolean }) {
+  const [ok, setOk] = useState(false);
+  const timer = useRef(0);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  return (
+    <button
+      className={ok ? "contacts__copy is-done" : "contacts__copy"}
+      type="button"
+      aria-label={`${label}: ${value}`}
+      onClick={async () => {
+        try {
+          await navigator.clipboard.writeText(value);
+        } catch {
+          return;
+        }
+        setOk(true);
+        clearTimeout(timer.current);
+        timer.current = window.setTimeout(() => setOk(false), 2200);
+      }}
+    >
+      <svg className="contacts__copy-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <rect x="8.5" y="8.5" width="11" height="11" rx="2.5" />
+        <path d="M15.5 5.5v-.25A1.75 1.75 0 0 0 13.75 3.5h-8.5A1.75 1.75 0 0 0 3.5 5.25v8.5c0 .97.78 1.75 1.75 1.75h.25" />
+      </svg>
+      <svg className="contacts__copy-ok" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 12.5 4.2 4.2L19 7" /></svg>
+      {!short && <span aria-hidden="true">{ok ? done : label}</span>}
+      <span className="visually-hidden" role="status">{ok ? done : ""}</span>
+    </button>
+  );
+}
+
+/** The QR code for a link (config/contacts-qr, read back when it was made), dark on a light tile, and what to do
+ *  with it; none for a link it has no code for */
+function Qr({ href, note }: { href: string; note: string }) {
+  const q = CONTACTS_QR[href];
+  if (!q) return null;
+  return (
+    <div className="contacts__qr">
+      <svg viewBox={`-2 -2 ${q.n + 4} ${q.n + 4}`} aria-hidden="true" focusable="false" shapeRendering="crispEdges">
+        <rect x="-2" y="-2" width={q.n + 4} height={q.n + 4} rx="1.5" />
+        <path d={q.d} />
+      </svg>
+      <p>{note}</p>
+    </div>
+  );
+}
 
 export function Contacts() {
   const nav = useSiteNav();
   const L = nav.labels;
   const c = nav.contacts;
-  const [open, setOpen] = useState(false);
+  const [which, setWhich] = useState<Kind | null>(null);
+  const open = which !== null;
+  const setOpen = (on: boolean) => setWhich(on ? "phones" : null);
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
+  const opener = useRef<HTMLElement | null>(null);
   const timer = useRef(0);
   const hoverOpened = useRef(false);
+  /** opened from the keyboard (a click with no pointer, detail 0): the card takes the focus once drawn */
+  const byKeys = useRef(false);
+  useEffect(() => {
+    if (!which || !byKeys.current) return;
+    byKeys.current = false;
+    const f = requestAnimationFrame(() => root.current?.querySelector<HTMLElement>("#contacts-card button, #contacts-card a")?.focus());
+    return () => cancelAnimationFrame(f);
+  }, [which]);
 
   useEffect(() => {
     if (!open) return;
     const onDown = (e: PointerEvent) => {
-      if (!root.current?.contains(e.target as Node)) setOpen(false);
+      if (!root.current?.contains(e.target as Node)) setWhich(null);
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
       const back = root.current?.contains(document.activeElement);
-      setOpen(false);
-      if (back) button.current?.focus();
+      setWhich(null);
+      if (back) (opener.current ?? button.current)?.focus();
     };
     document.addEventListener("pointerdown", onDown);
     document.addEventListener("keydown", onKey);
@@ -102,8 +170,20 @@ export function Contacts() {
   const leavePhone = (e: React.PointerEvent) => {
     if (!mouse(e)) return;
     clearTimeout(timer.current);
-    if (open && hoverOpened.current) setOpen(false);
+    if (which === "phones" && hoverOpened.current) setOpen(false);
   };
+  /** Telegram or Viber on a computer: its card in place of the app (a second click closes it); elsewhere, and with a
+   *  modifier key (a new tab), the link as before */
+  const chat = (kind: Kind) => (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (!matchMedia(DESK).matches || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    clearTimeout(timer.current);
+    hoverOpened.current = false;
+    opener.current = e.currentTarget;
+    byKeys.current = e.detail === 0 && which !== kind;
+    setWhich(which === kind ? null : kind);
+  };
+  const raw = (href: string) => href.replace(/^tel:/, "");
 
   return (
     <div
@@ -115,60 +195,83 @@ export function Contacts() {
         if (open && e.relatedTarget && !root.current?.contains(e.relatedTarget as Node)) setOpen(false);
       }}
     >
-      <a className="contacts__btn" href={c.telegram} target="_blank" rel="noopener" aria-label={L.telegram} title="Telegram" onPointerEnter={leavePhone}>
+      <a className="contacts__btn" href={c.telegram} target="_blank" rel="noopener" aria-label={L.telegram} title="Telegram" aria-expanded={which === "tg" ? true : undefined} onPointerEnter={leavePhone} onClick={chat("tg")}>
         <TelegramIcon />
       </a>
-      <a className="contacts__btn" href={c.viber} aria-label={L.viber} title="Viber" onPointerEnter={leavePhone}>
+      <a className="contacts__btn" href={c.viber} aria-label={L.viber} title="Viber" aria-expanded={which === "viber" ? true : undefined} onPointerEnter={leavePhone} onClick={chat("viber")}>
         <ViberIcon />
       </a>
       <button
         ref={button}
         className="contacts__btn"
         type="button"
-        aria-expanded={open}
+        aria-expanded={which === "phones"}
         aria-controls="contacts-card"
         aria-label={L.phones}
         title={L.phones}
         onPointerEnter={(e) => {
           if (!mouse(e) || open) return;
+          opener.current = button.current;
           later(() => {
             hoverOpened.current = true;
             setOpen(true);
           }, INTENT);
         }}
         onPointerLeave={() => !open && clearTimeout(timer.current)}
-        onClick={() => {
+        onClick={(e) => {
           clearTimeout(timer.current);
-          if (open && hoverOpened.current) return void (hoverOpened.current = false); // a click keeps the hover's card
+          opener.current = button.current;
+          byKeys.current = e.detail === 0 && which !== "phones";
+          if (which === "phones" && hoverOpened.current) return void (hoverOpened.current = false); // a click keeps the hover's card
           hoverOpened.current = false;
-          setOpen(!open);
+          setWhich(which === "phones" ? null : "phones");
         }}
       >
         <PhoneIcon />
       </button>
 
-      <div className="contacts__card" id="contacts-card" hidden={!open}>
-        <p className="contacts__k">{L.phones}</p>
-        <ul>
-          {c.phones.map((p) => (
-            <li key={p.href}>
-              <a className="contacts__phone" href={p.href} aria-label={`${L.call}: ${p.text}`}>
-                <PhoneIcon />
-                <span>{p.text}</span>
+      <div className="contacts__card" id="contacts-card" hidden={!open} data-kind={which ?? undefined}>
+        {which === "phones" && (
+          <>
+            <p className="contacts__k">{L.phones}</p>
+            <ul>
+              {c.phones.map((p) => (
+                <li className="contacts__line" key={p.href}>
+                  <a className="contacts__phone" href={p.href} aria-label={`${L.call}: ${p.text}`}>
+                    <PhoneIcon />
+                    <span>{p.text}</span>
+                  </a>
+                  <Copy value={raw(p.href)} label={L.panel.copy} done={L.panel.copied} short />
+                </li>
+              ))}
+            </ul>
+            <Qr href={c.phones[0]?.href ?? ""} note={L.qr.call} />
+            <div className="contacts__chats">
+              <a href={c.telegram} target="_blank" rel="noopener">
+                <TelegramIcon />
+                Telegram
               </a>
-            </li>
-          ))}
-        </ul>
-        <div className="contacts__chats">
-          <a href={c.telegram} target="_blank" rel="noopener">
-            <TelegramIcon />
-            Telegram
-          </a>
-          <a href={c.viber}>
-            <ViberIcon />
-            Viber
-          </a>
-        </div>
+              <a href={c.viber}>
+                <ViberIcon />
+                Viber
+              </a>
+            </div>
+          </>
+        )}
+        {(which === "tg" || which === "viber") && (
+          <>
+            <p className="contacts__k">{which === "tg" ? "Telegram" : "Viber"}</p>
+            <div className="contacts__line contacts__line--main">
+              <span className="contacts__v">{which === "tg" ? c.telegramText : c.viberText}</span>
+              <Copy value={(which === "tg" ? c.telegramText : c.viberText).replace(/\s/g, "")} label={L.panel.copy} done={L.panel.copied} />
+            </div>
+            <Qr href={which === "tg" ? c.telegram : c.viber} note={L.qr.write} />
+            <a className="contacts__open" href={which === "tg" ? c.telegram : c.viber} target={which === "tg" ? "_blank" : undefined} rel={which === "tg" ? "noopener" : undefined}>
+              {which === "tg" ? <TelegramIcon /> : <ViberIcon />}
+              {which === "tg" ? L.telegram : L.viber}
+            </a>
+          </>
+        )}
       </div>
     </div>
   );

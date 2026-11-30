@@ -175,7 +175,11 @@ export function Topbar({ links, cta, always = false, home }: { links?: readonly 
         {/* the other pages' bar takes the main page header's contact pill: Telegram, Viber, the phone (the owner,
             26 Nov 2026); phones have the dock at the screen's foot instead */}
         {always && <Contacts />}
-        <ButtonLink href={action.href} variant="ghost" size="xs">{action.text}</ButtonLink>
+        {/* (its first word alone up to 400 px, topbar.css: «Обговорити проєкт» pushed «Меню» off a 360 px phone) */}
+        <ButtonLink href={action.href} variant="ghost" size="xs">
+          {action.text.split(" ")[0]}
+          {action.text.includes(" ") && <span className="topbar__cta-rest">{action.text.slice(action.text.indexOf(" "))}</span>}
+        </ButtonLink>
         <button className="topbar__menu" type="button" aria-expanded={open} aria-controls="site-menu" aria-label={t("topbar.menu")} onClick={(e) => menu.toggle(e.currentTarget)}>
           <i />
           <i />
