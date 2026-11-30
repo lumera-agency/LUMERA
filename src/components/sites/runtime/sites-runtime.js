@@ -946,7 +946,6 @@ function initCalc() {
       format: state.format, design: state.design, variant: state.variant, advancedMotion: true, threeDHero: state.three,
       secondLanguage: state.second, growth: 'none', adsManagement: false, automation: 'none',
     });
-    renderMap();
     // the sum («Лендінг · дизайн під ваш бренд»: the owner, 26 Nov 2026, for every format)
     out.name.textContent = `${r.title} · ${t('sites.calc.design', 'дизайн під ваш бренд')}`;
     out.extra.hidden = !r.extras.length;
@@ -1087,41 +1086,6 @@ function initCalcLead() {
       submit.removeAttribute('aria-busy');
     }
   });
-}
-
-/* ---------- 3 · under the sample: what it has, block by block (Лендінг+'s extra blocks marked +) ---------- */
-function renderMap() {
-  const list = $('[data-pv-list]');
-  const count = $('[data-pv-count]');
-  if (!list) return;
-  // the round-6 designs (n): one per format
-  const d = 'n';
-  const key = { landing: `l.${d}`, landingPlus: `l.${d}`, corporate: 'c', ecommerce: 'e' }[state.format];
-  const words = (k) => t(k, '').split('·').map((w) => w.trim()).filter(Boolean);
-  let items;
-  if (state.format === 'landingPlus' && t(`sites.pv.lp.${d}.all`, '')) {
-    // a Лендінг+ with its own design: its ten blocks in order, the extras at the indexes in sites.pv.lp.<d>.add (none
-    // since 26 Nov 2026: a landing has up to ten blocks itself); then its own pages (27 Nov 2026), marked as its extras
-    const add = t(`sites.pv.lp.${d}.add`, '').split(',').filter(Boolean).map(Number);
-    items = words(`sites.pv.lp.${d}.all`).map((w, i) => [w, add.includes(i)]);
-    items.push(...words(`sites.pv.lp.${d}.pages`).map((w) => [w, true]));
-  } else {
-    const base = words(`sites.pv.${key}`);
-    const extra = state.format === 'landingPlus' ? words(`sites.pv.lp.${d}`) : [];
-    // the extra blocks sit where the sample has them: after the base block named in sites.pv.lp.<d>.at (indexes)
-    const at = t(`sites.pv.lp.${d}.at`, '').split(',').map(Number);
-    items = base.map((w) => [w, false]);
-    extra.forEach((w, i) => items.splice((at[i] ?? items.length) + i, 0, [w, true]));
-  }
-  list.replaceChildren(...items.map(([w, add]) => {
-    const li = Object.assign(document.createElement('li'), { textContent: w });
-    if (add) li.className = 'is-add';
-    return li;
-  }));
-  count.textContent = t(`sites.pv.n.${state.format === 'landingPlus' ? `lp.${d}` : key}`, '');
-  // Лендінг+: its pages are switched by the tabs over the sample, said under its list
-  const more = $('[data-pv-more]');
-  if (more) more.hidden = state.format !== 'landingPlus';
 }
 
 /* ---------- 3 · the sample sites: the main page's configurator samples (js/sites-pv.js and its modules, copied):
