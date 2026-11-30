@@ -6,6 +6,7 @@ import { getSiteNav } from "@/content/site-nav";
 import { aiRich as R } from "@/components/ai/rich";
 import { aiHref } from "@/components/ai/links";
 import { FormMore } from "@/components/ai/FormMore";
+import { telegramHref } from "@/config/contacts";
 import "@/components/sections/contact/contact.css";
 
 /** The task chips of the main page's form, with the values /api/lead receives (as AboutContact has them) */
@@ -72,17 +73,19 @@ export async function PbContact({ index }: { index: number }) {
               <input type="hidden" name="details" data-form-plan-details="" />
             </div>
             <div className="field">
-              <label htmlFor="f-name">{t("contact.field.label.1")}</label>
-              <input id="f-name" name="name" type="text" autoComplete="name" required aria-describedby="f-name-err" />
-              <p className="field__err" id="f-name-err" hidden>{t("contact.field.err.1")}</p>
-            </div>
-            <div className="field">
               <label htmlFor="f-contact">{t("contact.field.label.2")}</label>
-              <input id="f-contact" name="contact" type="text" autoComplete="tel" required aria-describedby="f-contact-hint f-contact-err" />
+              <input id="f-contact" name="contact" type="text" autoComplete="tel" placeholder={t("contact.field.ph")} required aria-describedby="f-contact-hint f-contact-err" />
               <p className="field__hint" id="f-contact-hint">{t("contact.field.hint")}</p>
               <p className="field__err" id="f-contact-err" hidden>{t("contact.field.err.2")}</p>
             </div>
-            {/* the rest is optional and folded (the owner, 30 Nov 2026: only the name and a way to answer are asked for) */}
+            {/* (the owner, 30 Nov 2026: one field asked for, the way to answer; the name is optional, under it) */}
+            <div className="field">
+              <label htmlFor="f-name">
+                <span>{t("contact.field.label.1")}</span> <span className="field__opt">{t("contact.field.opt")}</span>
+              </label>
+              <input id="f-name" name="name" type="text" autoComplete="name" />
+            </div>
+            {/* the rest is optional and folded (the owner, 30 Nov 2026: only a way to answer is asked for) */}
             <FormMore label={t("contact.more")} opt={t("contact.field.opt")}>
             <fieldset className="field field--chips">
               <legend>
@@ -105,10 +108,17 @@ export async function PbContact({ index }: { index: number }) {
             </div>
             </FormMore>
             <div className="lead-form__foot">
-              <button className="btn btn--primary" type="submit" data-form-submit="">
-                <span className="btn__label">{t("contact.btn.label")}</span>
-                <ArrowIcon />
-              </button>
+              {/* the request, or Telegram straight away: two equal buttons (the owner, 30 Nov 2026) */}
+              <div className="lead-form__acts">
+                <button className="btn btn--primary" type="submit" data-form-submit="">
+                  <span className="btn__label">{t("contact.btn.label")}</span>
+                  <ArrowIcon />
+                </button>
+                <a className="btn btn--line lead-form__tg" href={telegramHref()} target="_blank" rel="noopener">
+                  <span className="btn__label">{t("nav.contacts.telegram")}</span>
+                  <TelegramIcon />
+                </a>
+              </div>
               {/* the main page's note, with who sees the request and the privacy policy (about.pb.data) */}
               <p className="lead-form__note">
                 {a.rich("pb.data", { privacy: (chunks) => <a className="link" href={aiHref(locale, "/polityka-konfidentsiinosti")}>{chunks}</a> })}

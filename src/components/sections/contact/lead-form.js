@@ -86,6 +86,8 @@ function initForm(form, reducedMotion) {
   // only the name and a way to answer are asked for (the owner, 30 Nov 2026): the task's chips wait in the form's fold,
   // optional, on every page (FormMore); a form whose task is set (a hidden field) never had them
   delete rules.task;
+  // and the name is optional too: one field is asked for, the way to answer (the owner, 30 Nov 2026)
+  delete rules.name;
   const touched = new Set();
   const showError = (key, show) => {
     if (!rules[key]) return;
@@ -112,10 +114,10 @@ function initForm(form, reducedMotion) {
   };
   $('[data-form-plan-clear]', form).addEventListener('click', () => {
     setPlan(null);
-    form.elements.name.focus();
+    form.elements.contact.focus();
   }, { signal });
 
-  for (const key of ['name', 'contact']) {
+  for (const key of Object.keys(rules)) {
     const el = rules[key].field();
     el.addEventListener('blur', () => {
       if (el.value.trim()) touched.add(key);
@@ -149,24 +151,12 @@ function initForm(form, reducedMotion) {
       showError(key, invalid.includes(key));
     }
     if (invalid.length) {
-      errorList.replaceChildren(
-        ...invalid.map((key) => {
-          const li = document.createElement('li');
-          li.dataset.key = key;
-          const a = document.createElement('a');
-          const field = rules[key].field();
-          a.href = `#${field.id}`;
-          a.textContent = $(`#${rules[key].error}`).textContent;
-          a.addEventListener('click', (ev) => {
-            ev.preventDefault();
-            field.focus();
-          }, { signal });
-          li.append(a);
-          return li;
-        }),
-      );
-      errors.hidden = false;
-      errors.focus();
+      // no list of errors (the owner, 30 Nov 2026): the cursor goes to the field, whose placeholder says what to write;
+      // the word under it shows only when something is typed there that is not a phone or a Telegram name
+      const field = rules[invalid[0]].field();
+      if (!field.value.trim()) $(`#${rules[invalid[0]].error}`).hidden = true;
+      errors.hidden = true;
+      field.focus();
       return;
     }
 
@@ -224,7 +214,7 @@ export function goToForm(reducedMotion) {
   if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
   // the form is still fading in while the page glides there, and a hidden field can't take
   // focus: keep trying until it does (≤ 2.5 s)
-  const field = $('#f-name');
+  const field = $('#f-contact');
   let tries = 0;
   const focus = () => {
     field?.focus({ preventScroll: true });

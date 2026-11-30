@@ -1,9 +1,10 @@
 import { getTranslations } from "next-intl/server";
 import { ContactClient } from "@/components/sections/contact/ContactClient";
 import { ArrowIcon } from "@/components/ui/icons/ArrowIcon";
-import { CONTACTS, phoneText, telHref } from "@/config/contacts";
+import { CONTACTS, phoneText, telHref, telegramHref } from "@/config/contacts";
 import { FormMore } from "./FormMore";
 import { aiRich } from "./rich";
+import { TelegramIcon } from "@/components/layout/site-nav/Contacts";
 import "@/components/sections/contact/contact.css";
 
 type Props = {
@@ -107,15 +108,17 @@ export async function AiContact({ index, placeholder, picks, plan, title, text, 
             <input type="hidden" name="details" data-form-plan-details="" />
           </div>
           <div className="field">
-            <label htmlFor="f-name">{t("contact.field.label.1")}</label>
-            <input id="f-name" name="name" type="text" autoComplete="name" required aria-describedby="f-name-err" />
-            <p className="field__err" id="f-name-err" hidden>{t("contact.field.err.1")}</p>
-          </div>
-          <div className="field">
             <label htmlFor="f-contact">{t("contact.field.label.2")}</label>
-            <input id="f-contact" name="contact" type="text" autoComplete="tel" required aria-describedby="f-contact-hint f-contact-err" />
+            <input id="f-contact" name="contact" type="text" autoComplete="tel" placeholder={t("contact.field.ph")} required aria-describedby="f-contact-hint f-contact-err" />
             <p className="field__hint" id="f-contact-hint">{t("contact.field.hint")}</p>
-            <p className="field__err" id="f-contact-err" hidden>{c("form.contact.err")}</p>
+            <p className="field__err" id="f-contact-err" hidden>{t("contact.field.err.2")}</p>
+          </div>
+          {/* (the owner, 30 Nov 2026: one field asked for, the way to answer; the name is optional, under it) */}
+          <div className="field">
+            <label htmlFor="f-name">
+              <span>{t("contact.field.label.1")}</span> <span className="field__opt">{t("contact.field.opt")}</span>
+            </label>
+            <input id="f-name" name="name" type="text" autoComplete="name" />
           </div>
           <FormMore label={c("form.more")} opt={t("contact.field.opt")}>
           <div className="field">
@@ -133,10 +136,17 @@ export async function AiContact({ index, placeholder, picks, plan, title, text, 
           </div>
           </FormMore>
           <div className="lead-form__foot">
-            <button className="btn btn--primary" type="submit" data-form-submit="">
-              <span className="btn__label">{t("contact.btn.label")}</span>
-              <ArrowIcon />
-            </button>
+            {/* the request, or Telegram straight away: two equal buttons (the owner, 30 Nov 2026) */}
+            <div className="lead-form__acts">
+              <button className="btn btn--primary" type="submit" data-form-submit="">
+                <span className="btn__label">{t("contact.btn.label")}</span>
+                <ArrowIcon />
+              </button>
+              <a className="btn btn--line lead-form__tg" href={telegramHref()} target="_blank" rel="noopener">
+                <span className="btn__label">{t("nav.contacts.telegram")}</span>
+                <TelegramIcon />
+              </a>
+            </div>
             <p className="lead-form__note">{t("contact.lead-form.note")}</p>
             {/* the form is sent by its script: without one it would only reload the page, so the phones take over */}
             <noscript>
