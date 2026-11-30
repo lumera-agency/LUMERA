@@ -122,6 +122,14 @@ export function Contacts() {
   const opener = useRef<HTMLElement | null>(null);
   const timer = useRef(0);
   const hoverOpened = useRef(false);
+  /** opened from the keyboard (a click with no pointer, detail 0): the card takes the focus once drawn */
+  const byKeys = useRef(false);
+  useEffect(() => {
+    if (!which || !byKeys.current) return;
+    byKeys.current = false;
+    const f = requestAnimationFrame(() => root.current?.querySelector<HTMLElement>("#contacts-card button, #contacts-card a")?.focus());
+    return () => cancelAnimationFrame(f);
+  }, [which]);
 
   useEffect(() => {
     if (!open) return;
@@ -172,6 +180,7 @@ export function Contacts() {
     clearTimeout(timer.current);
     hoverOpened.current = false;
     opener.current = e.currentTarget;
+    byKeys.current = e.detail === 0 && which !== kind;
     setWhich(which === kind ? null : kind);
   };
   const raw = (href: string) => href.replace(/^tel:/, "");
@@ -209,9 +218,10 @@ export function Contacts() {
           }, INTENT);
         }}
         onPointerLeave={() => !open && clearTimeout(timer.current)}
-        onClick={() => {
+        onClick={(e) => {
           clearTimeout(timer.current);
           opener.current = button.current;
+          byKeys.current = e.detail === 0 && which !== "phones";
           if (which === "phones" && hoverOpened.current) return void (hoverOpened.current = false); // a click keeps the hover's card
           hoverOpened.current = false;
           setWhich(which === "phones" ? null : "phones");

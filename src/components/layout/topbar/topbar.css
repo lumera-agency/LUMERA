@@ -94,7 +94,12 @@
   .topbar__menu { padding: 0; }
   .topbar__menu-label { display: none; }
 }
-/* the narrowest: «Обговорити проєкт» a size smaller */
+/* up to 400 px the button keeps its first word, «Обговорити» (30 Nov 2026: «Обговорити проєкт» pushed «Меню» 18 px
+   off a 360 px phone and 2-3 px at 375-390; the sites, AI and about pages say «Обговорити» there already) */
+@media (max-width: 400px) {
+  .topbar__cta-rest { display: none; }
+}
+/* the narrowest: the button a size smaller */
 @media (max-width: 380px) {
   .topbar .btn--xs { padding-inline: 0.625rem; font-size: 0.75rem; }
 }
