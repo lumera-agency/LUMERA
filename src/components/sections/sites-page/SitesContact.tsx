@@ -4,6 +4,7 @@ import { ArrowIcon } from "@/components/ui/icons/ArrowIcon";
 import { aiRich as R } from "@/components/ai/rich";
 import { FormMore } from "@/components/ai/FormMore";
 import { telegramHref } from "@/config/contacts";
+import { TelegramIcon } from "@/components/layout/site-nav/Contacts";
 import "@/components/sections/contact/contact.css";
 
 /**
@@ -82,17 +83,19 @@ export async function SitesContact() {
             <input type="hidden" name="details" data-form-plan-details="" />
           </div>
           <div className="field">
-            <label htmlFor="f-name">{t("contact.field.label.1")}</label>
-            <input id="f-name" name="name" type="text" autoComplete="name" required aria-describedby="f-name-err" />
-            <p className="field__err" id="f-name-err" hidden>{t("contact.field.err.1")}</p>
-          </div>
-          <div className="field">
             <label htmlFor="f-contact">{t("contact.field.label.2")}</label>
             {/* (QA 19 Oct, S-24) a phone, a Telegram name or an email: no single kind, so the browser offers what it has
                 rather than phone numbers only */}
-            <input id="f-contact" name="contact" type="text" autoComplete="on" required aria-describedby="f-contact-hint f-contact-err" />
+            <input id="f-contact" name="contact" type="text" autoComplete="on" placeholder={t("contact.field.ph")} required aria-describedby="f-contact-hint f-contact-err" />
             <p className="field__hint" id="f-contact-hint">{t("contact.field.hint")}</p>
             <p className="field__err" id="f-contact-err" hidden>{t("contact.field.err.2")}</p>
+          </div>
+          {/* (the owner, 30 Nov 2026: one field asked for, the way to answer; the name is optional, under it) */}
+          <div className="field">
+            <label htmlFor="f-name">
+              <span>{t("contact.field.label.1")}</span> <span className="field__opt">{t("contact.field.opt")}</span>
+            </label>
+            <input id="f-name" name="name" type="text" autoComplete="name" />
           </div>
           {/* two fields and the button on every screen (the owner, 30 Nov 2026); the note, the picks, the site and a site the
               visitor likes wait behind one line (FormMore), optional */}
@@ -123,10 +126,17 @@ export async function SitesContact() {
             </div>
           </FormMore>
           <div className="lead-form__foot">
-            <button className="btn btn--primary" type="submit" data-form-submit="">
-              <span className="btn__label">{t("contact.btn.label")}</span>
-              <ArrowIcon />
-            </button>
+            {/* the request, or Telegram straight away: two equal buttons (the owner, 30 Nov 2026) */}
+            <div className="lead-form__acts">
+              <button className="btn btn--primary" type="submit" data-form-submit="">
+                <span className="btn__label">{t("contact.btn.label")}</span>
+                <ArrowIcon />
+              </button>
+              <a className="btn btn--line lead-form__tg" href={telegramHref()} target="_blank" rel="noopener">
+                <span className="btn__label">{t("nav.contacts.telegram")}</span>
+                <TelegramIcon />
+              </a>
+            </div>
             <p className="lead-form__note">{t("contact.lead-form.note")}</p>
             <p className="lead-form__fail" data-form-fail="" role="alert" tabIndex={-1} hidden>{t("contact.lead-form.fail")}</p>
             <p className="lead-form__fail" data-form-fail-server="" role="alert" tabIndex={-1} hidden>{t("contact.lead-form.fail-server")}</p>

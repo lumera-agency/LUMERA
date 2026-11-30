@@ -146,9 +146,8 @@ export async function POST(request: Request) {
   if (str(fields.fax, 200)) return Response.json({ ok: true }); // a bot: nothing is sent
 
   const lead = clean(fields);
-  // the same minimum the form checks: a name and a way to reach the person (the calculator's and the call window's
-  // field ask only the way)
-  if ((lead.form === "contact" && lead.name.length < 2) || lead.contact.length < 3) return fail(422, "name and contact required");
+  // the same minimum the forms check (the owner, 30 Nov 2026): a way to reach the person; the name is optional
+  if (lead.contact.length < 3) return fail(422, "contact required");
 
   const { LEAD_WEBHOOK_URL, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID } = process.env;
   if (!LEAD_WEBHOOK_URL && !(TELEGRAM_BOT_TOKEN && TELEGRAM_CHAT_ID)) {
