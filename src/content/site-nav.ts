@@ -37,7 +37,15 @@ export type SiteNavData = {
   /** the AI assistant: a client's case too (the owner, 28 Oct), its own page, no figure yet */
   assistant: { chip: string; name: string; href: string };
   /** the phones (to call), the messengers and the mail (config/contacts) */
-  contacts: { phones: { text: string; href: string }[]; telegram: string; viber: string; email: { text: string; href: string } };
+  contacts: {
+    phones: { text: string; href: string }[];
+    telegram: string;
+    viber: string;
+    /** what the header's Telegram and Viber panels show and copy: the username, else the number the chat opens with */
+    telegramText: string;
+    viberText: string;
+    email: { text: string; href: string };
+  };
   labels: {
     services: string;
     cases: string;
@@ -58,6 +66,8 @@ export type SiteNavData = {
     close: string;
     /** the window a number opens on a computer (layout/call/CallPanel, the owner, 30 Nov 2026) */
     panel: Record<"k" | "copy" | "copied" | "backK" | "backSend" | "backNote" | "backDone" | "backErr" | "backBad" | "direct", string>;
+    /** the header's panels' QR codes, what to do with them (layout/site-nav/Contacts, 30 Nov 2026) */
+    qr: Record<"write" | "call", string>;
   };
 };
 
@@ -184,6 +194,8 @@ export async function getSiteNav(locale: string): Promise<SiteNavData> {
       phones: CONTACTS.phones.map((n) => ({ text: phoneText(n), href: telHref(n) })),
       telegram: telegramHref(),
       viber: viberHref(),
+      telegramText: CONTACTS.telegram ? `@${CONTACTS.telegram}` : phoneText(CONTACTS.phones[0]),
+      viberText: phoneText(CONTACTS.viber ?? CONTACTS.phones[0]),
       email: { text: CONTACTS.email, href: `mailto:${CONTACTS.email}` },
     },
     assistant: { chip: t("ai.nav.case"), name: t("nav.caseTitle.asst"), href: href("/keisy/ai-asystent") },
@@ -217,6 +229,7 @@ export async function getSiteNav(locale: string): Promise<SiteNavData> {
         backBad: t("nav.contacts.panel.backBad"),
         direct: t("nav.contacts.panel.direct"),
       },
+      qr: { write: t("nav.contacts.qr.write"), call: t("nav.contacts.qr.call") },
     },
   };
 }
