@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { rich } from "@/lib/rich";
 import { ContactClient } from "./ContactClient";
+import { FormMore } from "@/components/ai/FormMore";
 import "./contact.css";
 
 /**
@@ -131,11 +132,15 @@ export async function Contact({ index = 8 }: { index?: number } = {}) {
               <p className="field__hint" id="f-contact-hint">{t("contact.field.hint")}</p>
               <p className="field__err" id="f-contact-err" hidden>{t("contact.field.err.2")}</p>
             </div>
-            <fieldset className="field field--chips" aria-describedby="f-task-err">
-              <legend>{t("contact.field.legend")}</legend>
+            {/* the rest is optional and folded (the owner, 30 Nov 2026: only the name and a way to answer are asked for) */}
+            <FormMore label={t("contact.more")} opt={t("contact.field.opt")}>
+            <fieldset className="field field--chips">
+              <legend>
+                <span>{t("contact.field.legend")}</span> <span className="field__opt">{t("contact.field.opt")}</span>
+              </legend>
               <div className="chips">
                 <label className="chip">
-                  <input id="f-task" type="radio" name="task" value="Новий сайт" required />
+                  <input id="f-task" type="radio" name="task" value="Новий сайт" />
                   <span>{t("contact.chip.span.1")}</span>
                 </label>
                 <label className="chip">
@@ -159,7 +164,6 @@ export async function Contact({ index = 8 }: { index?: number } = {}) {
                   <span>{t("contact.chip.span.6")}</span>
                 </label>
               </div>
-              <p className="field__err" id="f-task-err" hidden>{t("contact.field.err.3")}</p>
             </fieldset>
             <div className="field">
               <label htmlFor="f-site">
@@ -170,6 +174,14 @@ export async function Contact({ index = 8 }: { index?: number } = {}) {
               <input id="f-site" name="site" type="text" inputMode="url" autoComplete="url" placeholder="vash-sait.ua" />
             </div>
             <div className="field">
+              <label htmlFor="f-ref">
+                <span>{t("contact.field.ref")}</span>
+                {" "}
+                <span className="field__opt">{t("contact.field.opt")}</span>
+              </label>
+              <input id="f-ref" name="ref" type="text" inputMode="url" autoComplete="off" placeholder={t("contact.field.refPh")} />
+            </div>
+            <div className="field">
               <label htmlFor="f-note">
                 <span>{t("contact.field.span.2")}</span>
                 {" "}
@@ -177,6 +189,7 @@ export async function Contact({ index = 8 }: { index?: number } = {}) {
               </label>
               <textarea id="f-note" name="note" rows={3} placeholder={t("contact.field.textarea.placeholder")}></textarea>
             </div>
+            </FormMore>
             <div className="lead-form__foot">
               <button className="btn btn--primary" type="submit" data-form-submit="">
                 <span className="btn__label">{t("contact.btn.label")}</span>

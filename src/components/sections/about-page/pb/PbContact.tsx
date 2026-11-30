@@ -5,6 +5,7 @@ import { PhoneIcon, TelegramIcon, ViberIcon } from "@/components/layout/site-nav
 import { getSiteNav } from "@/content/site-nav";
 import { aiRich as R } from "@/components/ai/rich";
 import { aiHref } from "@/components/ai/links";
+import { FormMore } from "@/components/ai/FormMore";
 import "@/components/sections/contact/contact.css";
 
 /** The task chips of the main page's form, with the values /api/lead receives (as AboutContact has them) */
@@ -81,17 +82,20 @@ export async function PbContact({ index }: { index: number }) {
               <p className="field__hint" id="f-contact-hint">{t("contact.field.hint")}</p>
               <p className="field__err" id="f-contact-err" hidden>{t("contact.field.err.2")}</p>
             </div>
-            <fieldset className="field field--chips" aria-describedby="f-task-err">
-              <legend>{t("contact.field.legend")}</legend>
+            {/* the rest is optional and folded (the owner, 30 Nov 2026: only the name and a way to answer are asked for) */}
+            <FormMore label={t("contact.more")} opt={t("contact.field.opt")}>
+            <fieldset className="field field--chips">
+              <legend>
+                <span>{t("contact.field.legend")}</span> <span className="field__opt">{t("contact.field.opt")}</span>
+              </legend>
               <div className="chips">
                 {TASKS.map((value, i) => (
                   <label className="chip" key={value}>
-                    <input id={i === 0 ? "f-task" : undefined} type="radio" name="task" value={value} required={i === 0} />
+                    <input id={i === 0 ? "f-task" : undefined} type="radio" name="task" value={value} />
                     <span>{t(`contact.chip.span.${i + 1}`)}</span>
                   </label>
                 ))}
               </div>
-              <p className="field__err" id="f-task-err" hidden>{t("contact.field.err.3")}</p>
             </fieldset>
             <div className="field">
               <label htmlFor="f-note">
@@ -99,6 +103,7 @@ export async function PbContact({ index }: { index: number }) {
               </label>
               <textarea id="f-note" name="note" rows={3} placeholder={t("contact.field.textarea.placeholder")}></textarea>
             </div>
+            </FormMore>
             <div className="lead-form__foot">
               <button className="btn btn--primary" type="submit" data-form-submit="">
                 <span className="btn__label">{t("contact.btn.label")}</span>

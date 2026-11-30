@@ -43,6 +43,8 @@ function clean(body: Record<string, unknown>) {
     package: line(body.package, 240),
     details: str(body.details, 1500),
     site: line(body.site, 240),
+    /** a site the visitor likes (the form's fold, the owner, 30 Nov 2026) */
+    ref: line(body.ref, 240),
     note: str(body.note, 2000),
     lang: body.lang === "ru" ? "ru" : "uk",
     /** which form: the page's request form, or the calculator's one field (sites page) */
@@ -85,6 +87,7 @@ function telegramMessage(lead: Lead) {
     ["Выбрано в калькуляторе: ", lead.package, true],
     ["Состав:\n", lead.details, true],
     ["Сайт: ", lead.site, true],
+    ["Нравится сайт: ", lead.ref, true],
     ["Комментарий: ", lead.note, true],
   ];
   let text = `Новая заявка с сайта ${brandName}`;
