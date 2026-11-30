@@ -8,6 +8,7 @@ import { LogoSprite } from "@/components/ui/logo/LogoSprite";
 import { InvertCursor } from "@/components/fx/invert-cursor/InvertCursor";
 import { SiteNavProvider } from "@/components/layout/site-nav/SiteNavProvider";
 import { ContactDock } from "@/components/layout/dock/ContactDock";
+import { CallPanel } from "@/components/layout/call/CallPanel";
 import { getSiteNav } from "@/content/site-nav";
 import { PRICES } from "@/components/sections/services/copy";
 import "../globals.css";
@@ -128,6 +129,8 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
             {children}
             {/* phones: Telegram, Viber and the phone at the screen's foot on every page (the owner, 26 Nov 2026) */}
             <ContactDock />
+            {/* computers: a click on a number opens the call window (the owner, 30 Nov 2026) */}
+            <CallPanel />
           </SiteNavProvider>
         </NextIntlClientProvider>
       </body>
