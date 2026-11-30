@@ -55,6 +55,9 @@ export type SiteNavData = {
     telegram: string;
     viber: string;
     call: string;
+    close: string;
+    /** the window a number opens on a computer (layout/call/CallPanel, the owner, 30 Nov 2026) */
+    panel: Record<"k" | "copy" | "copied" | "backK" | "backSend" | "backNote" | "backDone" | "backErr" | "backBad" | "direct", string>;
   };
 };
 
@@ -201,6 +204,19 @@ export async function getSiteNav(locale: string): Promise<SiteNavData> {
       telegram: t("nav.contacts.telegram"),
       viber: t("nav.contacts.viber"),
       call: t("nav.contacts.call"),
+      close: t("nav.closeShort"),
+      panel: {
+        k: t("nav.contacts.panel.k"),
+        copy: t("nav.contacts.panel.copy"),
+        copied: t("nav.contacts.panel.copied"),
+        backK: t("nav.contacts.panel.backK"),
+        backSend: t("nav.contacts.panel.backSend"),
+        backNote: t("nav.contacts.panel.backNote"),
+        backDone: t("nav.contacts.panel.backDone"),
+        backErr: t("nav.contacts.panel.backErr"),
+        backBad: t("nav.contacts.panel.backBad"),
+        direct: t("nav.contacts.panel.direct"),
+      },
     },
   };
 }

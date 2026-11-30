@@ -82,8 +82,18 @@ export function Contacts() {
     };
   }, [open]);
   useEffect(() => () => clearTimeout(timer.current), []);
+  // a number in the card, clicked on a computer, opens the call window under the phone button (layout/call): the card goes
+  useEffect(() => {
+    const off = () => {
+      clearTimeout(timer.current);
+      hoverOpened.current = false;
+      setOpen(false);
+    };
+    window.addEventListener("eclo:call", off);
+    return () => window.removeEventListener("eclo:call", off);
+  }, []);
 
-  const mouse = (e: React.PointerEvent) => e.pointerType === "mouse" || e.pointerType === "pen";
+  const mouse =(e: React.PointerEvent) => e.pointerType === "mouse" || e.pointerType === "pen";
   const later = (fn: () => void, ms: number) => {
     clearTimeout(timer.current);
     timer.current = window.setTimeout(fn, ms);

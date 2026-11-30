@@ -1,0 +1,88 @@
+/*
+ * The window a number opens on a computer (CallPanel.tsx; the owner, 30 Nov 2026): the header's phone card grown up.
+ * The same black, line and shadow, the same mono label and the messengers' chips; the number large, the copy as on the
+ * contacts page (the mark turns into a lime check), the call-back field and its ember button as the page's buttons.
+ * A native popover: placed beside its number by the script (top / left), over everything (the top layer).
+ */
+.call {
+  position: fixed;
+  inset: auto;
+  top: 0;
+  left: 0;
+  width: min(24rem, calc(100vw - 1.5rem));
+  max-height: calc(100vh - 1.5rem);
+  margin: 0;
+  padding: 0.5rem 1.25rem 0.75rem;
+  overflow: auto;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: #0d0d0d;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--line), 0 1.5rem 3rem -1rem rgb(0 0 0 / 0.7), 0 0.25rem 0.75rem rgb(0 0 0 / 0.35);
+  overscroll-behavior: contain;
+}
+.call:popover-open { animation: call-in 0.32s var(--ease-out); }
+@keyframes call-in {
+  from { opacity: 0; transform: translateY(-0.375rem); }
+}
+.call :focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
+
+/* the head: the label, the cross */
+.call__head { display: flex; align-items: center; justify-content: space-between; margin: 0 -0.5rem 0 0; }
+.call__k { margin: 0; font: 400 var(--fs-label) / 1 var(--font-mono); letter-spacing: var(--track-caps); text-transform: uppercase; color: var(--ink-mute); }
+.call__x { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; margin: 0; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--ink-mute); cursor: pointer; transition: color var(--dur-fast), background var(--dur-fast); }
+.call__x svg { width: 1.125rem; height: 1.125rem; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+
+/* the numbers: the one clicked large, the other in the card's size; each with its copy */
+.call__nums { display: grid; margin: 0.375rem 0 0; padding: 0; list-style: none; }
+.call__num { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; min-height: 2.75rem; }
+.call__num + .call__num { margin-top: 0.75rem; padding-top: 0.5rem; border-top: 1px solid var(--border); }
+.call__v { font: 400 var(--fs-body-s) / 1.2 var(--font-mono); font-variant-numeric: tabular-nums; color: var(--ink-soft); user-select: all; }
+.call__num.is-main { flex-wrap: wrap; row-gap: 0.75rem; }
+.call__num.is-main .call__v { flex: 1 0 100%; font: 400 1.875rem / 1.1 var(--font-sans); letter-spacing: -0.01em; color: var(--ink); }
+
+.call__copy { position: relative; display: inline-grid; grid-auto-flow: column; align-items: center; gap: 0.5rem; min-width: 2.75rem; height: 2.75rem; margin: 0; padding: 0 0.8125rem; border: 0; border-radius: 999px; background: none; box-shadow: inset 0 0 0 1px var(--line); font: 400 var(--fs-small) / 1 var(--font-sans); color: var(--ink); cursor: pointer; transition: background var(--dur-fast), color var(--dur-fast), box-shadow var(--dur-fast); }
+.call__num:not(.is-main) .call__copy { justify-content: center; padding: 0; color: var(--ink-mute); }
+.call__copy svg { grid-area: 1 / 1; width: 1.0625rem; height: 1.0625rem; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: opacity 0.25s, transform 0.35s var(--ease-out); }
+.call__copy-t { grid-column: 2; }
+.call__copy-ok { opacity: 0; transform: scale(0.6); }
+.call__copy.is-done { background: var(--lime); color: var(--on-ink); box-shadow: none; }
+.call__copy.is-done .call__copy-ico { opacity: 0; transform: scale(0.6); }
+.call__copy.is-done .call__copy-ok { opacity: 1; transform: none; }
+
+/* call me back: the sentence, the field and the ember button in one row, the note */
+.call__back { margin-top: 0.75rem; padding-top: 0.875rem; border-top: 1px solid var(--border); }
+.call__bk { display: block; margin: 0 0 0.625rem; font-size: var(--fs-small); color: var(--ink-soft); }
+.call__row { display: flex; gap: 0.5rem; }
+.call__in { flex: 1 1 auto; min-width: 0; height: 3rem; margin: 0; padding: 0 1rem; border: 0; border-radius: 0.875rem; background: rgb(246 246 243 / 0.05); box-shadow: inset 0 0 0 1px var(--line); font: 400 1rem / 1 var(--font-mono); font-variant-numeric: tabular-nums; color: var(--ink); caret-color: var(--lime); transition: box-shadow var(--dur-fast), background var(--dur-fast); }
+.call__in::placeholder { color: var(--ink-mute); opacity: 1; }
+.call__in:focus-visible { outline: 0; background: rgb(246 246 243 / 0.07); box-shadow: inset 0 0 0 2px var(--lime); }
+.call__in[aria-invalid="true"] { box-shadow: inset 0 0 0 1px var(--ember-ink); }
+.call__send { flex: none; height: 3rem; margin: 0; padding: 0 1.125rem; border: 0; border-radius: 999px; background: var(--ember); font: 500 var(--fs-small) / 1 var(--font-sans); color: var(--on-ink); white-space: nowrap; cursor: pointer; transition: background var(--dur-fast), transform 0.3s var(--ease-out); }
+.call__send[disabled] { cursor: progress; opacity: 0.7; }
+.call__fax { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); opacity: 0; pointer-events: none; }
+.call__err { margin: 0.5rem 0 0; font-size: var(--fs-caption); line-height: 1.45; color: var(--ember-ink); }
+.call__done { display: flex; align-items: center; gap: 0.625rem; min-height: 3rem; margin: 0; font-size: var(--fs-small); line-height: 1.4; color: var(--ink); }
+.call__done svg { flex: none; width: 1.5rem; height: 1.5rem; padding: 0.25rem; border-radius: 50%; background: var(--lime); fill: none; stroke: var(--on-ink); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; box-sizing: border-box; }
+.call__note { margin: 0.625rem 0 0; font-size: var(--fs-caption); line-height: 1.45; color: var(--ink-mute); }
+
+/* the messengers, as the header card's; then the call itself, quiet */
+.call__chats { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-top: 0.875rem; padding-top: 0.875rem; border-top: 1px solid var(--border); }
+.call__chats a { display: flex; align-items: center; justify-content: center; gap: 0.5rem; height: 2.75rem; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--line); font-size: var(--fs-small); color: var(--ink); text-decoration: none; transition: background var(--dur-fast), color var(--dur-fast), box-shadow var(--dur-fast); }
+.call__chats .ico,
+.call__direct .ico { flex: none; width: 1.0625rem; height: 1.0625rem; }
+.call__direct { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.25rem; margin-top: 0.375rem; font-size: var(--fs-caption); color: var(--ink-mute); text-decoration: none; transition: color var(--dur-fast); }
+
+@media (hover: hover) {
+  .call__x:hover { color: var(--lime); background: rgb(246 246 243 / 0.06); }
+  .call__copy:not(.is-done):hover { background: rgb(246 246 243 / 0.06); box-shadow: inset 0 0 0 1px rgb(246 246 243 / 0.45); color: var(--ink); }
+  .call__send:not([disabled]):hover { background: var(--ember-hi); }
+  .call__chats a:hover { background: var(--lime); color: var(--on-ink); box-shadow: none; }
+  .call__direct:hover { color: var(--lime); }
+}
+.call__chats a:focus-visible { background: var(--lime); color: var(--on-ink); box-shadow: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .call:popover-open { animation: none; }
+  .call__copy svg { transition: none; }
+}

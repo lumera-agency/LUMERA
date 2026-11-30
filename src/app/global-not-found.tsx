@@ -10,6 +10,7 @@ import { PageCurtain } from "@/components/fx/page-curtain/PageCurtain";
 import { RootKeep } from "@/components/layout/RootKeep";
 import { SiteNavProvider } from "@/components/layout/site-nav/SiteNavProvider";
 import { ContactDock } from "@/components/layout/dock/ContactDock";
+import { CallPanel } from "@/components/layout/call/CallPanel";
 import { Topbar } from "@/components/layout/topbar/Topbar";
 import { MenuSheet } from "@/components/layout/menu/MenuSheet";
 import { Footer } from "@/components/layout/footer/Footer";
@@ -84,6 +85,8 @@ export default async function GlobalNotFound() {
             <Footer links={links} cta={cta} />
             <MenuSheet links={links} cta={cta} home={home} />
             <ContactDock />
+            {/* computers: a click on a number opens the call window (the owner, 30 Nov 2026) */}
+            <CallPanel />
           </SiteNavProvider>
         </NextIntlClientProvider>
       </body>
