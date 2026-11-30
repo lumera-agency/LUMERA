@@ -5,6 +5,7 @@
  * engine's as before. The lineup, the niches, the price calculator and (phase 2) the losses calculator read from here.
  */
 import { PRICING, money } from "@/components/sections/pricing/configurator/engine.js";
+import { STRINGS } from "@/components/sections/pricing/configurator/strings.js";
 
 export type Product = "search" | "sources" | "assistant" | "custom";
 
@@ -37,9 +38,10 @@ const plural = (n: number, forms: [string, string, string]) => {
   return forms[2];
 };
 const span = ([a, b]: [number, number]) => (a === b ? `${a}` : `${a}–${b}`);
-/** «2–3 тижні» / «2–3 недели» (a no-break space: the number never leaves its unit) */
-export const weeksText = (w: [number, number], lang: Lang) =>
-  `${span(w)}\u00a0${plural(w[1], lang === "ru" ? ["неделя", "недели", "недель"] : ["тиждень", "тижні", "тижнів"])}`;
+/** A timeline in words: the configurator's own (strings.js; days under a week, «до» from 0). Since 30 Nov 2026 the
+ *  landing is 3 days, so a product with a landing comes to a fraction of a week. A no-break space: the number never
+ *  leaves its unit */
+export const weeksText = (w: [number, number], lang: Lang) => (STRINGS[lang].weeks(w[0], w[1]) as string).replace(/ /g, "\u00a0");
 /** «2–3 дні» / «2–3 дня» */
 export const daysText = (d: [number, number], lang: Lang) =>
   `${span(d)}\u00a0${plural(d[1], lang === "ru" ? ["день", "дня", "дней"] : ["день", "дні", "днів"])}`;

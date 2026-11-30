@@ -62,13 +62,13 @@ const stringsReady = Promise.resolve(STRINGS);
 const FORMATS = ['landing', 'landingPlus', 'corporate', 'ecommerce'];
 // Лендінг+: the owner's OK, 14 Oct 2026 ($700). In engine.js since 17 Oct (the main page's configurator has it);
 // this stays the fallback, like FALLBACK below
-// (the owner, 27 Nov 2026: «лендинг плюс тоже примерно неделю»: 1 week, as the landing)
-const LANDING_PLUS = { price: 700, weeks: [1, 1], design: [300, 1], motion: [200, 0.5], lang: [100, 0] };
-// engine.js as of 14 Oct 2026, used only if it can't be read: [price, weeks]
+// (the owner, 30 Nov 2026: «лендинг плюс до 7 дней»: [0, 1] weeks, said «до 7 днів», as in engine.js)
+const LANDING_PLUS = { price: 700, weeks: [0, 1], design: [300, 1], motion: [200, 0.5], lang: [100, 0] };
+// engine.js's numbers (the weeks as of 30 Nov 2026), used only if it can't be read: [price, weeks]
 const FALLBACK = {
-  landing: { price: 500, weeks: [1, 2], design: [200, 1], motion: [150, 0.5], lang: [100, 0] },
-  corporate: { price: 900, weeks: [3, 4], design: [400, 1.5], motion: [250, 1], lang: [150, 0.5] },
-  ecommerce: { price: 1500, weeks: [4, 6], design: [600, 2], motion: [300, 1], lang: [200, 0.5] },
+  landing: { price: 500, weeks: [3 / 7, 3 / 7], design: [200, 1], motion: [150, 0.5], lang: [100, 0] },
+  corporate: { price: 900, weeks: [1, 2], design: [400, 1.5], motion: [250, 1], lang: [150, 0.5] },
+  ecommerce: { price: 1500, weeks: [0, 4], design: [600, 2], motion: [300, 1], lang: [200, 0.5] },
   three: [400, 1],
 };
 const TABLE = { ...FALLBACK, landingPlus: LANDING_PLUS };
@@ -97,10 +97,22 @@ function readEngine(e) {
 
 const group = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, NBSP);
 const money = (n) => (typeof engine?.money === 'function' ? engine.money(n) : `$${group(n)}`);
-const WEEKS_FALLBACK = {
-  uk: (a, b) => `≈ ${a === b ? a : `${a}–${b}`} ${b === 1 ? 'тиждень' : b < 5 ? 'тижні' : 'тижнів'}`,
-  ru: (a, b) => `≈ ${a === b ? a : `${a}–${b}`} ${b === 1 ? 'неделя' : b < 5 ? 'недели' : 'недель'}`,
-};
+// (only if strings.js can't be read: the same words as its duration(), «3 дні», «до 7 днів», «1–2 тижні»)
+const WEEKS_FALLBACK = (() => {
+  const U = {
+    uk: [['день', 'дні', 'днів'], ['дня', 'днів', 'днів'], ['тиждень', 'тижні', 'тижнів'], ['тижня', 'тижнів', 'тижнів']],
+    ru: [['день', 'дня', 'дней'], ['дня', 'дней', 'дней'], ['неделя', 'недели', 'недель'], ['недели', 'недель', 'недель']],
+  };
+  const pl = (n, f) => { const a = n % 100, b = a % 10; return a > 10 && a < 20 ? f[2] : b === 1 ? f[0] : b >= 2 && b <= 4 ? f[1] : f[2]; };
+  const make = ([day, dayUpTo, week, weekUpTo]) => (a, b) => {
+    const d = (w) => Math.round(w * 7);
+    if (a <= 0) { const n = b <= 1 ? d(b) : Math.ceil(b - 1e-9); return `до ${n} ${pl(n, b <= 1 ? dayUpTo : weekUpTo)}`; }
+    if (b < 1 - 1e-9) { const x = d(a), y = d(b); return `${x === y ? x : `${x}–${y}`} ${pl(y, day)}`; }
+    const x = Math.max(1, Math.ceil(a - 0.25)), y = Math.max(x, Math.ceil(b - 1e-9));
+    return `${x === y ? x : `${x}–${y}`} ${pl(y, week)}`;
+  };
+  return { uk: make(U.uk), ru: make(U.ru) };
+})();
 const lang = () => (root.lang === 'ru' ? 'ru' : 'uk');
 const weeksText = (a, b) => (typeof strings?.weeks === 'function' ? strings.weeks(a, b) : WEEKS_FALLBACK[lang()](a, b)).replace(/ /g, NBSP);
 
@@ -117,7 +129,8 @@ function estimate({ format, design, motion: anim, three, second }) {
     .filter(Boolean).sort((a, b) => b - a);
   let extra = overlapping.length ? overlapping[0] + overlapping.slice(1).reduce((s, w) => s + w, 0) * 0.5 : 0;
   if (second) extra += row.lang[1];
-  return { sum, min: row.weeks[0] + Math.floor(extra), max: row.weeks[1] + Math.max(0, Math.ceil(extra - 0.25)) };
+  // (a «до» span, min 0, stays «до» with its extras, as in engine.js)
+  return { sum, min: row.weeks[0] > 0 ? row.weeks[0] + Math.floor(extra) : 0, max: row.weeks[1] + Math.max(0, Math.ceil(extra - 0.25)) };
 }
 
 let started = false;

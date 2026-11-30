@@ -54,8 +54,9 @@ export function PriceCalcForm({ copy, aside }: { copy: PriceCopy; /** over the s
     const sum = (p.price ?? 0) + (landing ? LANDING.price : 0);
     const lower = name.charAt(0).toLocaleLowerCase(copy.lang) + name.slice(1);
     const priceText = sum > 0 ? (p.from ? fill(copy.from, { sum: usd(sum) }) : usd(sum)) : copy.after;
+    // (no approximate sign since 30 Nov 2026: the configurator's words, which the page's script writes here too, say a range)
     const weeks = p.weeks
-      ? `≈\u00a0${weeksText(landing ? [p.weeks[0] + LANDING.weeks[0], p.weeks[1] + LANDING.weeks[1]] : p.weeks, copy.lang)}`
+      ? weeksText(landing ? [p.weeks[0] + LANDING.weeks[0], p.weeks[1] + LANDING.weeks[1]] : p.weeks, copy.lang)
       : "";
     const lines = [
       `${name}: ${p.price === null ? copy.after : p.from ? fill(copy.from, { sum: usd(p.price) }) : usd(p.price)}`,
