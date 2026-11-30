@@ -489,6 +489,15 @@ function initScenes() {
   const vh = window.innerHeight;
   for (const scene of scenes) {
     const r = scene.el.getBoundingClientRect();
+    // (upright, a phone or a tablet, not the computer's sheet: the first screen's sample site sits under the prices,
+    // below the first screen; it is there whole as it
+    // comes up, the owner, 30 Nov 2026: assembled only past a fifth of it in view, it stood black, «человек решит, что
+    // страница кончилась»; ↻ still plays the assembly)
+    if (scene.el.dataset.scene === 'build' && !matchMedia('(min-width: 761px) and (min-aspect-ratio: 1/1) and (min-height: 501px)').matches) {
+      scene.played = true;
+      showReplay(scene);
+      continue;
+    }
     if (r.bottom < 0) {
       scene.played = true;
       showReplay(scene);
@@ -1095,10 +1104,12 @@ function initCalcLead() {
 }
 
 /* ---------- 1 · «Отримати ціну й терміни» (the owner, 30 Nov 2026): the pill opens in place into one field, a phone or
-   a Telegram name, as wide as the facts (sites-hero.css: it grows out of the pill's width, --from). An empty send puts
-   the cursor in the field, whose placeholder says what to write; the line under it shows only for what is not a phone
-   or a Telegram name. The request goes as the calculator's does (api/lead, form «hero»). Esc in an empty field closes
-   it back into the pill ---------- */
+   a Telegram name, as wide as the facts (sites-hero.css: it grows out of the pill's width, --from). A send that is
+   empty, or not a phone or a Telegram name, keeps the cursor there with an ember frame and «Напишіть номер або @нік»
+   (an empty form was a dead end for a visitor); the thanks take the field's place. The request goes as the
+   calculator's does (api/lead, form «hero»; ecloTrackLead('hero')). Esc in an empty field closes it back into the
+   pill. While the pill is on screen the dock's «Подзвонити» steps back to the dark of Telegram and Viber
+   (sites-hero.css: html.st-ask-in), so one ember button reads as the one to press ---------- */
 function initAsk() {
   const box = $('[data-ask]');
   if (!box) return;
@@ -1130,13 +1141,17 @@ function initAsk() {
     shut();
     open.focus();
   });
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver((es) => {
+      document.documentElement.classList.toggle('st-ask-in', es[es.length - 1].isIntersecting);
+    }).observe(box);
+  }
   box.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (!box.classList.contains('is-open')) return;
-    const v = field.value.trim();
-    if (!contactOk(v)) {
-      err.hidden = !v;
-      if (v) field.setAttribute('aria-invalid', 'true');
+    if (!contactOk(field.value)) {
+      err.hidden = false;
+      field.setAttribute('aria-invalid', 'true');
       field.focus();
       return;
     }

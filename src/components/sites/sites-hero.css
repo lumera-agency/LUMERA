@@ -181,21 +181,27 @@ html.motion main[data-ai-page="sites"] .st-hg .st-hg__sub { animation: ai-rise-i
 .st-hg__fact:first-child { padding-left: 0; border-left: 0; }
 .st-hg__fact:last-child { padding-right: 0; }
 .st-hg__fn { font: 700 2.125rem/0.9 "St Hero XC", "Sofia Sans Extra Condensed", "Arial Narrow", sans-serif; letter-spacing: 0.01em; text-transform: uppercase; color: #fff; white-space: nowrap; }
-/* (about 70 % white and 2 px up from the first ones: the owner, 30 Nov 2026, «мелкие и серые … светлее (примерно 70 %
-   белого), плюс 2 px, у всех трёх ровно две строки») */
-.st-hg__fc { font: 400 0.8125rem/1.3 var(--font-mono); color: rgb(246 246 243 / 0.72); white-space: pre; }
+/* (the owner, 30 Nov 2026: «мелкие и серые … светлее», again after 70 % white: 88 %, a step under the figures'
+   white; two lines each) */
+.st-hg__fc { font: 400 0.8125rem/1.3 var(--font-mono); color: rgb(246 246 243 / 0.88); white-space: pre; }
 
 /* the pill: the header «Обговорити»'s shape and type (500 14 px, the arrow), 48 px high, the page's ember */
 .st-ask { display: grid; justify-items: start; min-width: 0; margin: 0; }
 .st-hg .st-ask__open { --h: 3rem; height: var(--h); gap: 1.25rem; padding: 0 1.1rem 0 1.5rem; font-size: 0.875rem; }
+/* (its keyboard focus a ring round the ember, the fill left down: the ivory read as another button, the owner, 30 Nov
+   2026) */
+.st-hg .st-ask__open:focus-visible { transform: none; outline: 2px solid var(--ink); outline-offset: 3px; }
+.st-hg .st-ask__open:focus-visible::before { transform: translateY(100%); border-radius: 50% 50% 0 0 / 70% 70% 0 0; }
 /* the field it opens into: the same height, the facts' width, growing out of the pill's width (--from) */
 .st-ask__row { display: none; }
 .st-ask.is-open .st-ask__open { display: none; }
 .st-ask.is-open .st-ask__row { display: flex; align-items: center; width: 100%; height: 3rem; border-radius: 999px; background: rgb(246 246 243 / 0.06); box-shadow: inset 0 0 0 1px rgb(246 246 243 / 0.32); transition: box-shadow var(--dur-fast); }
 html.motion .st-ask.is-open .st-ask__row { animation: st-ask-in 0.55s var(--ease-out) both; }
 @keyframes st-ask-in { from { clip-path: inset(0 calc(100% - var(--from, 100%)) 0 0 round 999px); } }
-.st-ask__row:focus-within { box-shadow: inset 0 0 0 2px var(--lime); }
-.st-ask__row:has([aria-invalid="true"]) { box-shadow: inset 0 0 0 1px var(--ember-ink); }
+/* (as strong as the open field's own frame above, or they never showed; the ember one last: after a wrong send the
+   field keeps the focus) */
+.st-ask.is-open .st-ask__row:focus-within { box-shadow: inset 0 0 0 2px var(--lime); }
+.st-ask.is-open .st-ask__row:has([aria-invalid="true"]) { box-shadow: inset 0 0 0 2px var(--ember); }
 .st-ask__in { flex: 1 1 auto; min-width: 0; height: 100%; margin: 0; padding: 0 0.5rem 0 1.25rem; border: 0; border-radius: 999px; background: none; font: 400 1rem/1 var(--font-sans); color: var(--ink); caret-color: var(--lime); outline: 0; }
 .st-ask__in::placeholder { color: var(--ink-mute); opacity: 1; }
 .st-ask__go { flex: none; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; margin: 0 0.25rem 0 0; padding: 0; border: 0; border-radius: 50%; background: var(--ember); color: var(--on-ink); cursor: pointer; transition: background var(--dur-fast); }
@@ -213,6 +219,12 @@ html.motion .st-ask.is-open .st-ask__row { animation: st-ask-in 0.55s var(--ease
 /* (their display above would outrank the hidden attribute) */
 .st-ask :is(.st-ask__err, .st-ask__done)[hidden] { display: none; }
 html.motion main[data-ai-page="sites"] .st-hg .st-hg__terms { animation: ai-rise-in 0.6s var(--ease-out) 0.28s backwards; }
+/* while the pill is on screen the dock's «Подзвонити» takes Telegram's and Viber's dark, its handset ember (the owner,
+   30 Nov 2026: two ember buttons one over the other, «главная не читается»); sites-runtime initAsk sets the class */
+@media (max-width: 860px) {
+  html.st-ask-in .dock .dock__btn--call { background: rgb(246 246 243 / 0.08); color: var(--ink); }
+  html.st-ask-in .dock .dock__btn--call svg { color: var(--ember); }
+}
 
 /* the sample site, a link into block 2's landing (the owner, 30 Nov 2026: «кликабельным делаете сам макет: стрелка ↗ в
    его адресной строке и курсор»); its own buttons drawn grey and outlined, so they never pass for the page's («иначе
@@ -536,7 +548,8 @@ html.motion .st-hg .ai-hero__rock.is-live .ai-hero__canvas { animation: st-drop-
   .st-hg .st-hg__sub { grid-column: 1; grid-row: 2; justify-self: start; margin-top: calc(16 * var(--pu)); }
   .st-hg .st-hg__terms { grid-column: 1; grid-row: 3; margin-top: 1.25rem; }
   .st-hg__fn { font-size: min(2.125rem, 9.6cqi); }
-  .st-hg__fc { font-size: min(0.8125rem, calc((100cqi - 3rem) / 21.6)); }
+  .st-hg__fc { font-size: min(0.875rem, calc((100cqi - 2rem) / 21.6)); }
+  .st-hg__fact { padding: 0 0.5rem; }
   .st-hg .st-hg__lead { grid-column: 1; grid-row: 4; justify-self: start; max-width: 30ch; margin-top: calc(26 * var(--pu)); text-align: left; }
   .st-hg .st-hg__k--px { grid-column: 1; grid-row: 5; margin-top: 2.25rem; }
   .st-hg .st-hg__px { grid-column: 1; grid-row: 6; margin-top: 0.5rem; }
@@ -602,14 +615,18 @@ html.motion .st-hg .ai-hero__rock.is-live .ai-hero__canvas { animation: st-drop-
   .st-hg .st-hg__lead { display: none; }
   .st-hg .st-hg__k--px { grid-row: 5; margin-top: 1.25rem; }
   .st-hg .st-hg__px { grid-row: 6; font-size: 0.9375rem; }
-  .st-hg .st-hg__pi { padding: 0.3rem 0; }
+  /* (each row a link 44 px high, a finger's: the owner, 30 Nov 2026) */
+  .st-hg .st-hg__pi { padding: 0; }
+  .st-hg .st-hg__pa { align-items: center; min-height: 2.75rem; }
   /* (about 110 pt from the button to the sample site, more on an iPhone: there the sample starts below the screen's
      foot, under Safari's floating bar, not seen on the first screen; the owner, 10 Nov 2026, «чтоб не видно было».
      --screen-under counts the status bar too, which the page is not told (iPhone 18 Pro, measured: small 714, screen
      874, the page seen to 812 under a 62 pt status bar): 2.75 rem off it hides the sample there by ~6 pt, about 130 pt
      after the button, the least that hides it («слишком много»); an iPhone with a shorter status bar may show its
      edge) */
-  main[data-ai-page="sites"] .st-hero .ai-hero__visual { margin-top: max(5.75rem, calc(var(--screen-under) - 2.75rem)); }
+  /* (30 Nov 2026) the prices now follow the pill under the first screen, so the sample site needs no room of its own
+     to hide under the bar: it follows the prices at the blocks' air, there whole (sites-runtime initScenes) */
+  main[data-ai-page="sites"] .st-hero .ai-hero__visual { margin-top: 2.5rem; }
 }
 /* (29 Nov 2026, the offer names the layout's 48 hours) under 360 px it takes a third line: that line's room comes off
    the words, so the pill keeps above the dock */
