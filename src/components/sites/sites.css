@@ -1013,7 +1013,7 @@ html:not(.motion) .faq__item::after { transition: none; }
 .st-sp__row { --spine: 84px; --sp-gap: 10px; --row-h: clamp(540px, 66vh, 660px); display: flex; gap: var(--sp-gap); height: var(--row-h); }
 .st-sp__it { position: relative; flex: 0 0 var(--spine); min-width: 0; overflow: hidden; border-radius: 22px; background: #f2eee6; box-shadow: inset 0 0 0 1px rgba(15, 14, 13, 0.07); transition: flex-grow 0.8s var(--ease-out), flex-basis 0.8s var(--ease-out), background-color 0.45s, box-shadow 0.45s; }
 .st-sp__it.is-open { flex: 1 1 0; background: var(--card-ivory); box-shadow: inset 0 0 0 1px rgba(15, 14, 13, 0.1), 0 30px 60px -32px rgba(15, 14, 13, 0.28), 0 2px 6px rgba(15, 14, 13, 0.05); }
-.st-sp__spine { position: absolute; inset: 0 auto 0 0; display: flex; flex-direction: column; align-items: center; gap: 22px; width: var(--spine); margin: 0; padding: 26px 0 24px; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: opacity 0.3s, background-color 0.3s; }
+.st-sp__spine { position: absolute; inset: 0 auto 0 0; display: flex; flex-direction: column; align-items: center; gap: 22px; width: var(--spine); margin: 0; padding: 26px 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: opacity 0.3s, background-color 0.3s; }
 .st-sp__spine:focus-visible { outline: 2px solid var(--ink-dark); outline-offset: -4px; border-radius: 20px; }
 .st-sp__n { font: 400 13px/1 var(--font-mono); font-variant-numeric: tabular-nums; color: var(--ink-dark-mute); }
 .st-sp__it.is-you .st-sp__n { color: var(--ember-deep); }
@@ -1037,8 +1037,18 @@ html:not(.motion) .faq__item::after { transition: none; }
 .st-sp__in { position: absolute; top: 0; bottom: 0; left: 0; width: calc(100cqi - 4 * (var(--spine) + var(--sp-gap))); display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: 36px; align-items: center; padding: 26px 32px 26px 26px; }
 /* the picture inside the open card: a frame, not a card of its own; never taller than the row (a wide screen: 16:10
    under a 40-px bar, in the row less its padding) */
-.st-sp__art { justify-self: center; width: min(100%, calc((var(--row-h) - 52px - 40px) * 1.6)); }
-.st-sp__art .st-bd { border-radius: 16px; box-shadow: inset 0 0 0 1px rgba(15, 14, 13, 0.12); }
+.st-sp__art { justify-self: center; width: min(100%, calc((var(--row-h) - 52px - 40px) * 1.6)); container-type: inline-size; }
+/* (its hairline goes all round, over the picture, and the window's lower corners round as its upper ones) */
+.st-sp__art .st-bd { border-radius: 16px; box-shadow: none; }
+.st-sp__art .st-bd::after { content: ""; position: absolute; z-index: 1; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(15, 14, 13, 0.12); pointer-events: none; }
+.st-sp__art .st-bd__vp { border-radius: 0 0 16px 16px; }
+/* a picture under 540 px: no dots in its bar, the address at the left and the sample chip at the right, never touching
+   (centred, the address ran into the chip at 1280–1440) */
+@container (max-width: 539px) {
+  .st-bd__dots { display: none; }
+  .st-bd__bar { grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; }
+  .st-bd__url { justify-self: start; min-width: 0; }
+}
 .st-sp__txt { min-width: 0; }
 .st-sp__n2 { margin: 0 0 12px; font: 400 13px/1 var(--font-mono); font-variant-numeric: tabular-nums; color: var(--ink-dark-mute); }
 .st-sp__it.is-you .st-sp__n2 { color: var(--ember-deep); }
@@ -1060,11 +1070,11 @@ html:not(.motion) .faq__item::after { transition: none; }
 .st-hw__items b { font-size: 15px; font-weight: 500; line-height: 1.3; color: var(--ink-dark); }
 .st-hw__items span { font-size: 13px; font-weight: 300; line-height: 1.45; color: var(--ink-dark-mute); text-wrap: pretty; }
 .st-sp > .st-hw-time { margin-top: 26px; }
-/* a narrow computer: the picture over the words */
+/* a narrow computer: the picture over the words, in the same place at every stage (the words under it) */
 @media (min-width: 861px) and (max-width: 1180px) {
   .st-sp__row { --row-h: 720px; }
-  .st-sp__in { grid-template-columns: minmax(0, 1fr); align-content: center; gap: 22px; }
-  .st-sp__art { justify-self: start; width: min(100%, 400px); }
+  .st-sp__in { grid-template-columns: minmax(0, 1fr); align-content: start; gap: 22px; }
+  .st-sp__art { justify-self: start; width: min(100%, 380px); }
 }
 /* the end: the guarantee, the call to action, a quiet link to block 3 */
 .st-hw-end { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--col-gap); margin-top: 44px; }
@@ -1112,8 +1122,10 @@ html:not(.motion) .faq__item::after { transition: none; }
   .st-sp__spine { display: none; }
   .st-sp__p { position: static; opacity: 1; visibility: visible; transition: none; }
   .st-sp__in { position: static; width: auto; display: block; padding: 10px 10px 18px; }
-  .st-sp__art { width: auto; }
+  /* (the picture the card's width: centred, a block shrinks to its bar) */
+  .st-sp__art { width: auto; justify-self: stretch; }
   .st-sp__art .st-bd { border-radius: 13px; }
+  .st-sp__art .st-bd__vp { border-radius: 0 0 13px 13px; }
   .st-sp__txt { padding: 14px 8px 0; }
   .st-sp__n2 { margin-bottom: 8px; }
   .st-sp__t2 { font-size: 1.375rem; }
@@ -1124,6 +1136,10 @@ html:not(.motion) .faq__item::after { transition: none; }
   .st-bd__url { min-width: 0; padding: 0.3em 0.8em; font-size: 10px; }
   .st-bd__bar .ai-sample { padding: 0.25em 0.6em; }
   .st-bd__vp { aspect-ratio: 2 / 1; }
+  /* stage 1's plan on the lower window: the sheet as tall as its four rows, all inside it */
+  .st-bd__plan { top: 7%; bottom: auto; left: 44%; width: 51%; padding: 2.4cqw 3cqw; }
+  .st-bd__plan-t { padding-bottom: 1.6cqw; letter-spacing: 0.08em; }
+  .st-bd__plan-r { padding: 1.15cqw 0; }
   /* what the stage gives as chips: the tick and the fact */
   .st-sp__dl { margin-top: 16px; }
   .st-hw__h { margin-bottom: 10px; }
@@ -1147,13 +1163,17 @@ html:not(.motion) .faq__item::after { transition: none; }
   .st-hw-time__f { display: inline; white-space: nowrap; }
 }
 @media (max-width: 600px) {
-  .st-bd__dots { display: none; }
-  .st-bd__bar { grid-template-columns: auto 1fr; column-gap: 8px; }
-  .st-bd__url { justify-self: start; }
-  .st-bd__bar .ai-sample { font-size: 10.5px; }
+  /* (as block 2's windows on a phone: no address in the picture's bar, the sample chip has it) */
+  .st-bd__url { display: none; }
   .st-hseg { width: 100%; grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .st-hseg__o { padding: 0 6px; font-size: 12.5px; }
   .st-hw-end__acts .btn { flex: 1 1 100%; justify-content: space-between; }
+}
+/* the narrowest phones: the plan's sheet without its title (the bar names it), the stamp's longest words
+   («ВЫ СОГЛАСОВЫВАЕТЕ») inside the window */
+@media (max-width: 400px) {
+  .st-bd__plan-t { display: none; }
+  .st-bd__stamp { letter-spacing: 0.05em; }
 }
 
 /* reduced motion: at once */
