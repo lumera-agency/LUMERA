@@ -429,6 +429,9 @@ main[data-ai-page="sites"] .ai-hero--center .ai-hero__actions { margin-top: clam
 
 /* the sum: the AI calculator's card; the digits roll (only after an action) */
 .st-sum .ai-calc__price b { display: inline-flex; }
+/* under the sum, the payments of the chosen format (the owner, 30 Nov 2026): one small muted line; not a plate */
+.st-sum .ai-calc__entry { margin: 0.5rem 0 0; font: 400 0.8125rem/1.45 var(--font-mono); color: var(--ink-mute); text-wrap: pretty; }
+.st-sum .ai-calc__entry[hidden] { display: none; }
 /* the kit styles every span in the price line as its small label: not the digits */
 .st-sum .ai-calc__price b span { font: inherit; letter-spacing: inherit; text-transform: none; color: inherit; }
 .st-num { font-variant-numeric: tabular-nums; }

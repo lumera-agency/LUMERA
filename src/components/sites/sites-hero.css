@@ -89,7 +89,15 @@ html:lang(ru) main[data-ai-page="sites"] .st-hg { --t5-i: 0.573em; }
 
 /* the prices: hero.from as three items (number, format, «від», sum) */
 .st-hg .st-hg__px { margin: 0; padding: 0; list-style: none; font: 400 0.8125rem/1.45 var(--font-mono); letter-spacing: 0.01em; color: var(--ink-soft); }
-.st-hg__pi { display: flex; align-items: baseline; column-gap: 0.9em; min-width: 0; }
+.st-hg__pi { min-width: 0; }
+/* each row a link to its format in block 2 (the owner, 30 Nov 2026: «строки цен становятся ссылками, оранжевая
+   подсветка только при наведении») */
+.st-hg__pa { display: flex; align-items: baseline; column-gap: 0.9em; min-width: 0; color: inherit; text-decoration: none; }
+.st-hg__pa :is(.st-hg__pt, .st-hg__from, b) { transition: color 0.25s var(--ease-out); }
+@media (hover: hover) {
+  .st-hg__pa:hover :is(.st-hg__pt, .st-hg__from, b) { color: var(--ember); }
+}
+.st-hg__pa:focus-visible { outline: 2px solid var(--lime); outline-offset: 4px; border-radius: 4px; }
 .st-hg__pt { min-width: 0; }
 .st-hg__pp { margin-left: auto; white-space: nowrap; }
 .st-hg__from { color: var(--ink-mute); }
@@ -159,41 +167,74 @@ html.motion main[data-ai-page="sites"] .st-hg .st-hg__sub { animation: ai-rise-i
 /* the line under the H1 (the owner, 26 Nov 2026): the offer in one sentence, in the page's sans, quieter than the words */
 .st-hg .st-hg__sub { position: relative; z-index: 1; max-width: 34ch; margin: 0; font-size: 1rem; font-weight: 400; line-height: 1.45; letter-spacing: -0.005em; color: var(--ink-soft); text-wrap: pretty; }
 
-/* ---------- Google PageSpeed under the offer, before the prices (the owner, 27 Nov 2026; no date) ----------
-   One line, «● GOOGLE PAGESPEED  97 телефон  99 комп’ютер ↗», a link to a fresh check of the page in Google. The row
-   (.st-hg__psi) takes the column's or the corner's width and is a size container: under 380 px the devices are drawn
-   instead of named, so the line stays one line (the words need 371 px in Russian). The link keeps to its content. The
-   numbers stand still (a roll of digits glitched in the trial); the row rises in with the other lines. Where it stands:
-   the layouts below (the computer's sheet: over «Ціни», the offer a row higher; upright: the column's row 3) */
-.st-hg .st-hg__psi { min-width: 0; container: st-psi / inline-size; }
-.st-psi { position: relative; display: inline-flex; align-items: center; gap: 0.75rem; max-width: 100%; vertical-align: top; color: var(--ink); text-decoration: none; white-space: nowrap; }
-.st-psi__k { display: inline-flex; align-items: center; gap: 0.6em; font: 400 0.6875rem/1 var(--font-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-mute); }
-.st-psi__dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--lime); }
-.st-psi__v { display: flex; align-items: baseline; gap: 0.9em; font: 300 0.8125rem/1 var(--font-sans); color: var(--ink-soft); }
-.st-psi__v b { margin-right: 0.3em; font: 400 1.15em/1 var(--font-mono); color: var(--ink); }
-.st-psi__ico { display: none; width: 0.9em; height: 0.9em; margin-right: 0.35em; fill: none; stroke: var(--ink-mute); stroke-width: 1.2; stroke-linecap: round; vertical-align: -0.08em; }
-.st-psi__ico--d { width: 1.1em; }
-@container st-psi (max-width: 379px) {
-  .st-psi__w { display: none; }
-  .st-psi__ico { display: inline-block; }
-  .st-psi__v b { margin-right: 0; }
+/* ---------- under the offer: the three facts and the way to ask (the owner, 30 Nov 2026, in place of the PageSpeed
+   line and of «Обговорити проєкт») ----------
+   The facts in three columns: a large figure in the poster's face (Sofia Sans Extra Condensed), white, its caption in
+   mono under it in two lines (the message's own line break, kept: no caption breaks the row), a hairline between the
+   columns. No icons, frames or colour: size and air make the accent. Under them the one pill, «Отримати ціну й
+   терміни»: the header «Обговорити»'s shape and type, «САЙТІВ.»'s ember; a click opens it in place into one field as
+   wide as the facts (sites-runtime initAsk). Where they stand: the layouts below (the computer's sheet: in the room
+   under «ДИЗАЙН І РОЗРОБКА», over the sample site; upright: under the offer) */
+.st-hg .st-hg__terms { display: grid; row-gap: 1.25rem; min-width: 0; }
+.st-hg .st-hg__facts { display: grid; grid-template-columns: repeat(3, auto); margin: 0; padding: 0; list-style: none; }
+.st-hg__fact { display: flex; flex-direction: column; gap: 0.375rem; min-width: 0; padding: 0 0.75rem; border-left: 1px solid var(--line); }
+.st-hg__fact:first-child { padding-left: 0; border-left: 0; }
+.st-hg__fact:last-child { padding-right: 0; }
+.st-hg__fn { font: 700 2.125rem/0.9 "St Hero XC", "Sofia Sans Extra Condensed", "Arial Narrow", sans-serif; letter-spacing: 0.01em; text-transform: uppercase; color: #fff; white-space: nowrap; }
+/* (the owner, 30 Nov 2026: «мелкие и серые … светлее», again after 70 % white: 88 %, a step under the figures'
+   white; two lines each) */
+.st-hg__fc { font: 400 0.8125rem/1.3 var(--font-mono); color: rgb(246 246 243 / 0.88); white-space: pre; }
+
+/* the pill: the header «Обговорити»'s shape and type (500 14 px, the arrow), 48 px high, the page's ember */
+.st-ask { display: grid; justify-items: start; min-width: 0; margin: 0; }
+.st-hg .st-ask__open { --h: 3rem; height: var(--h); gap: 1.25rem; padding: 0 1.1rem 0 1.5rem; font-size: 0.875rem; }
+/* (its keyboard focus a ring round the ember, the fill left down: the ivory read as another button, the owner, 30 Nov
+   2026) */
+.st-hg .st-ask__open:focus-visible { transform: none; outline: 2px solid var(--ink); outline-offset: 3px; }
+.st-hg .st-ask__open:focus-visible::before { transform: translateY(100%); border-radius: 50% 50% 0 0 / 70% 70% 0 0; }
+/* the field it opens into: the same height, the facts' width, growing out of the pill's width (--from) */
+.st-ask__row { display: none; }
+.st-ask.is-open .st-ask__open { display: none; }
+.st-ask.is-open .st-ask__row { display: flex; align-items: center; width: 100%; height: 3rem; border-radius: 999px; background: rgb(246 246 243 / 0.06); box-shadow: inset 0 0 0 1px rgb(246 246 243 / 0.32); transition: box-shadow var(--dur-fast); }
+html.motion .st-ask.is-open .st-ask__row { animation: st-ask-in 0.55s var(--ease-out) both; }
+@keyframes st-ask-in { from { clip-path: inset(0 calc(100% - var(--from, 100%)) 0 0 round 999px); } }
+/* (as strong as the open field's own frame above, or they never showed; the ember one last: after a wrong send the
+   field keeps the focus) */
+.st-ask.is-open .st-ask__row:focus-within { box-shadow: inset 0 0 0 2px var(--lime); }
+.st-ask.is-open .st-ask__row:has([aria-invalid="true"]) { box-shadow: inset 0 0 0 2px var(--ember); }
+.st-ask__in { flex: 1 1 auto; min-width: 0; height: 100%; margin: 0; padding: 0 0.5rem 0 1.25rem; border: 0; border-radius: 999px; background: none; font: 400 1rem/1 var(--font-sans); color: var(--ink); caret-color: var(--lime); outline: 0; }
+.st-ask__in::placeholder { color: var(--ink-mute); opacity: 1; }
+.st-ask__go { flex: none; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; margin: 0 0.25rem 0 0; padding: 0; border: 0; border-radius: 50%; background: var(--ember); color: var(--on-ink); cursor: pointer; transition: background var(--dur-fast); }
+.st-ask__go[disabled] { cursor: progress; opacity: 0.7; }
+.st-ask__go:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
+@media (hover: hover) {
+  .st-ask__go:not([disabled]):hover { background: var(--ember-hi); }
 }
-.st-psi__go { display: grid; flex: none; place-items: center; width: 1.25rem; height: 1.25rem; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--border-strong); font-size: 0.625rem; color: var(--ink-soft); transition: background-color 0.3s ease, color 0.3s ease; }
-.st-psi:hover .st-psi__go,
-.st-psi:focus-visible .st-psi__go { color: var(--on-ink); background: var(--lime); }
-.st-psi:focus-visible { outline: 2px solid var(--lime); outline-offset: 4px; border-radius: 4px; }
-/* on hover or focus (the computer's sheet shows it, below): the five scores, phone and computer */
-.st-psi__pop { display: none; position: absolute; left: 0; bottom: calc(100% + 10px); z-index: 5; width: 330px; padding: 16px 18px; border-radius: 14px; background: #121110; box-shadow: inset 0 0 0 1px var(--border-strong), 0 30px 60px -30px #000; white-space: normal; opacity: 0; transform: translateY(6px); pointer-events: none; transition: opacity 0.3s ease, transform 0.4s var(--ease-out); }
-.st-psi:hover .st-psi__pop,
-.st-psi:focus-visible .st-psi__pop { opacity: 1; transform: none; }
-.st-psi__tab { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: baseline; gap: 8px 18px; font: 300 13px/1.3 var(--font-sans); color: var(--ink-soft); }
-.st-psi__h { font: 400 10px/1.3 var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-mute); text-align: right; }
-.st-psi__n { color: var(--ink-mute); }
-.st-psi__tab b { font: 400 13px/1.3 var(--font-mono); color: var(--ink); text-align: right; }
-html.motion main[data-ai-page="sites"] .st-hg .st-hg__psi { animation: ai-rise-in 0.6s var(--ease-out) 0.28s backwards; }
-/* the sheet's unit as a length (the computer's sheet sets it on the prices' corner, below): inside the row, a size
-   container of its own, 100cqi would be the row's width */
-@property --psi-u { syntax: "<length>"; inherits: true; initial-value: 0px; }
+.st-ask__err { margin: 0.5rem 0 0; font-size: var(--fs-caption); line-height: 1.45; color: var(--ember-ink); }
+.st-ask__done { display: flex; align-items: center; gap: 0.625rem; min-height: 3rem; margin: 0; font-size: var(--fs-small); line-height: 1.4; color: var(--ink); }
+.st-ask__done .check { flex: none; border-color: var(--lime); background: var(--lime); }
+.st-ask__done .check svg { stroke-dashoffset: 0; }
+.st-ask :is(.st-ask__err, .st-ask__done):focus { outline: none; }
+.st-ask.is-sent :is(.st-ask__open, .st-ask__row) { display: none; }
+/* (their display above would outrank the hidden attribute) */
+.st-ask :is(.st-ask__err, .st-ask__done)[hidden] { display: none; }
+html.motion main[data-ai-page="sites"] .st-hg .st-hg__terms { animation: ai-rise-in 0.6s var(--ease-out) 0.28s backwards; }
+/* while the pill is on screen the dock's «Подзвонити» takes Telegram's and Viber's dark, its handset ember (the owner,
+   30 Nov 2026: two ember buttons one over the other, «главная не читается»); sites-runtime initAsk sets the class */
+@media (max-width: 860px) {
+  html.st-ask-in .dock .dock__btn--call { background: rgb(246 246 243 / 0.08); color: var(--ink); }
+  html.st-ask-in .dock .dock__btn--call svg { color: var(--ember); }
+}
+
+/* the sample site, a link into block 2's landing (the owner, 30 Nov 2026: «кликабельным делаете сам макет: стрелка ↗ в
+   его адресной строке и курсор»); its own buttons drawn grey and outlined, so they never pass for the page's («иначе
+   нарисованная кнопка спорит с настоящей») */
+.st-hg .st-show { display: block; color: inherit; text-decoration: none; cursor: pointer; }
+.st-win__go { margin-left: 0.6em; color: var(--ink-mute); transition: color 0.25s var(--ease-out); }
+@media (hover: hover) {
+  .st-show:hover .st-win__go { color: var(--ink); }
+}
+.st-hg .st-show .ms-btn { color: rgb(239 235 227 / 0.78); background: transparent; box-shadow: inset 0 0 0 1px rgb(239 235 227 / 0.32); }
 html.motion main[data-ai-page="sites"] .st-hg .st-hg__mark { animation: st-hg-fade 0.8s var(--ease-out) 0.5s backwards; }
 /* the pills scale in once, after the lead's words, one after another */
 html.motion main[data-ai-page="sites"] .st-hg .st-hg__pill { animation: st-hg-pill 0.8s var(--ease-out) calc(0.62s + var(--i, 1) * 0.09s) backwards; }
@@ -257,7 +298,7 @@ html.motion main[data-ai-page="sites"] .st-hg .st-hg__pill { animation: st-hg-pi
 html.ai-stick main[data-ai-page="sites"] .ai-hero[data-cover] .ai-hero__in { animation: none; transform-origin: 50% 30%; }
 
 /* (N-02) the words and the button lie above the stone's box: where the box reaches under them, a tap is theirs */
-.st-hg :is(.st-hg__px, .st-hg__k, .st-hg__acts, .st-hg__psi) { position: relative; z-index: 1; }
+.st-hg :is(.st-hg__px, .st-hg__k, .st-hg__terms) { position: relative; z-index: 1; }
 
 /* the ground (the owner, 19 Oct: «чёрный»): pure black under the fluid lines (hero-fx), without the old gradient and the
    stone grain over it */
@@ -364,30 +405,44 @@ html.motion .st-hg .ai-hero__rock.is-live .ai-hero__canvas { animation: st-drop-
     --v: min(calc(var(--hg-h) / 900), calc(var(--u) * 1.2));
     --ox: calc((100cqi - 1810 * var(--u)) / 2);
     --oy: calc((var(--hg-h) - 900 * var(--v)) / 2);
-    /* the PageSpeed row's height and its gap to the offer above it */
-    --psi-h: max(1.375rem, 34 * var(--u));
-    --psi-g: max(0.625rem, 16 * var(--u));
+    /* (30 Nov 2026) the title's foot, its words' bottom (UA: set 51 units above the sheet, 2.6 em of 100 units; RU
+       below), and the facts' and the pill's height, from their sizes: the sample site gives way under them only where
+       the sheet is short (a 1366 × 768 laptop, its window shorter still), else it keeps its 760 units */
+    --tb: calc(var(--oy) + 239 * var(--u) - 51 * var(--v));
+    --terms-h: calc(0.9 * max(2rem, 60 * var(--u)) + 42 * var(--u) + 2.6 * max(19 * var(--u), min(0.875rem, 22 * var(--u))) + 3rem);
+    --show-top: max(calc(var(--oy) + 900 * var(--v) - 442 * var(--u)), calc(var(--tb) + 64 * var(--u) + var(--terms-h)));
   }
+  html:lang(ru) main[data-ai-page="sites"] .st-hg { --tb: calc(var(--oy) + 222 * var(--u) - 36 * var(--v)); }
   .st-hg .st-hg__grid { display: block; position: relative; height: var(--hg-h); min-height: 0; }
   .st-hg :is(.st-hg__corner--tl, .st-hg__acts) { display: none; }
   /* the prices bottom right, under «САЙТІВ.»: the format in the words' face, «від» and the sum in mono */
   /* (sized in the sheet's units, so on a low screen they keep clear of «САЙТІВ.» above them) */
   .st-hg .st-hg__corner--bl { display: block; position: absolute; z-index: 3; left: calc(var(--ox) + 1190 * var(--u)); top: calc(var(--oy) + 900 * var(--v) - 250 * var(--u)); width: calc(620 * var(--u)); }
-  /* the line under the H1: the right column under «САЙТІВ.», its foot over the PageSpeed row (below), which stands a
-     little above the prices' corner */
-  .st-hg .st-hg__sub { position: absolute; z-index: 3; left: calc(var(--ox) + 1190 * var(--u)); bottom: calc(var(--hg-h) - var(--oy) - 900 * var(--v) + 250 * var(--u) + 40 * var(--u) + var(--psi-h) + var(--psi-g)); width: calc(620 * var(--u)); max-width: none; font-size: max(0.9375rem, 25 * var(--u)); line-height: 1.4; }
-  /* Google PageSpeed between the offer and «Ціни»: across the prices' corner, its foot 40 units above «Ціни» (where the
-     offer's foot was before, 27 Nov 2026), sized in the sheet's units like the prices; the prices keep their place */
-  .st-hg .st-hg__corner--bl { --psi-u: var(--u); }
-  .st-hg .st-hg__psi { position: absolute; left: 0; right: 0; bottom: calc(100% + 40 * var(--psi-u)); display: flex; align-items: center; height: max(1.375rem, calc(34 * var(--psi-u))); }
-  .st-psi { gap: max(0.75rem, calc(20 * var(--psi-u))); }
-  .st-psi__k { font-size: max(0.6875rem, calc(16 * var(--psi-u))); }
-  .st-psi__v { font-size: max(0.8125rem, calc(21 * var(--psi-u))); }
-  .st-psi__go { width: max(1.375rem, calc(34 * var(--psi-u))); height: max(1.375rem, calc(34 * var(--psi-u))); font-size: max(0.6875rem, calc(15 * var(--psi-u))); }
-  .st-psi__pop { display: block; }
+  /* the line under the H1: the right column under «САЙТІВ.», its foot 40 units above «Ціни» (as before the PageSpeed
+     row of 27 Nov 2026 and the chain line; both went) */
+  .st-hg .st-hg__sub { position: absolute; z-index: 3; left: calc(var(--ox) + 1190 * var(--u)); bottom: calc(var(--hg-h) - var(--oy) - 900 * var(--v) + 250 * var(--u) + 40 * var(--u)); width: calc(620 * var(--u)); max-width: none; font-size: max(0.9375rem, 25 * var(--u)); line-height: 1.4; }
+  /* the facts and the pill in the room under «ДИЗАЙН І РОЗРОБКА» and over the sample site, on the words' left edge (the
+     owner, 30 Nov 2026: «кнопка встаёт в готовый зазор»): 36 units under the words' foot, high in that room, where the
+     droplet keeps furthest right (lower, at 1214 px wide, it came within a few px of «на старті, решта»); at least 28
+     units over the sample site (--show-top). As wide as the facts, so the field the pill opens into is too; each column
+     as wide as its figure or its caption's longer line. Over the droplet (it keeps clear of them) and live to the
+     pointer in the sheet that lets it through */
+  .st-hg .st-hg__terms { position: absolute; z-index: 3; left: calc(var(--ox) + 8 * var(--u)); top: calc(var(--tb) + 36 * var(--u)); width: max-content; row-gap: calc(30 * var(--u)); pointer-events: auto; }
+  .st-hg .st-hg__facts { justify-content: start; }
+  /* (the figures 60 units, the columns' air 14: «на старте, остальное», the RU third caption at 20 letters a line,
+     keeps clear of the droplet, 30 Nov 2026) */
+  .st-hg__fact { gap: calc(12 * var(--u)); padding: 0 calc(14 * var(--u)); }
+  .st-hg__fn { font-size: max(2rem, 60 * var(--u)); }
+  /* (14 px at least wherever the sheet is 0.636 units a px or more: a laptop from about 1250 × 730 up; below it, a
+     narrower or a lower window, they come down with the sheet, to about 12 px at 1366 × 650, so «на старті, решта»
+     keeps clear of the droplet, which is sized and placed in the sheet's units) */
+  .st-hg__fc { font-size: max(19 * var(--u), min(0.875rem, 22 * var(--u))); }
+  /* (RU: 14 px from about 1390 px wide; at 1214 about 12.7 px) */
+  html:lang(ru) .st-hg__fc { font-size: max(19 * var(--u), min(0.875rem, 20.5 * var(--u))); }
   .st-hg .st-hg__k--px { font-size: max(0.6875rem, 18 * var(--u)); }
   .st-hg .st-hg__px { margin-top: calc(16 * var(--u)); border-top: 1px solid rgb(246 246 243 / 0.3); font-size: max(0.875rem, 26 * var(--u)); }
-  .st-hg .st-hg__pi { column-gap: 1rem; padding: calc(9 * var(--u)) 0; border-bottom: 1px solid rgb(246 246 243 / 0.14); }
+  .st-hg .st-hg__pi { padding: calc(9 * var(--u)) 0; border-bottom: 1px solid rgb(246 246 243 / 0.14); }
+  .st-hg .st-hg__pa { column-gap: 1rem; }
   .st-hg .st-hg__pt { font: 700 max(1.25rem, 46 * var(--u))/1 "St Hero XC", "Sofia Sans Extra Condensed", "Arial Narrow", sans-serif; letter-spacing: 0.01em; text-transform: uppercase; color: var(--ink); }
   .st-hg__pp b { font-weight: 500; color: var(--ink); }
   .st-hg__mark--tl,
@@ -437,7 +492,10 @@ html.motion .st-hg .ai-hero__rock.is-live .ai-hero__canvas { animation: st-drop-
   .st-hg .st-hg__corner--bl { pointer-events: auto; }
   /* the room under the sheet the first screen keeps for the crosses: block 2 starts at the screen's foot */
   main[data-ai-page="sites"] .st-hero.st-hg { padding-bottom: calc(1.5 * var(--hg-pad)); }
-  .st-hero.st-hg .ai-hero__visual { position: absolute; z-index: 2; grid-area: 1 / 1; left: var(--ox); top: calc(var(--oy) + 900 * var(--v) - 500 * var(--u)); width: calc(860 * var(--u)); margin: 0; padding: 0; display: block; }
+  /* (760 units wide, 442 high, its foot on the sheet's: 860 before the facts and the pill, 30 Nov 2026, when the room
+     over it had no place for them on a 1366 × 768 or a 1512 × 860 laptop; smaller still where the sheet is short,
+     --show-top) */
+  .st-hero.st-hg .ai-hero__visual { position: absolute; z-index: 2; grid-area: 1 / 1; left: var(--ox); top: var(--show-top); width: calc((var(--oy) + 900 * var(--v) - var(--show-top)) * 1100 / 640); margin: 0; padding: 0; display: block; }
   .st-hg .st-show { width: 100%; aspect-ratio: 1100 / 640; }
   .st-hg .st-show__replay { display: none; }
   /* a little in perspective (the owner, 10 Nov 2026): the computer and the phone as one card turned toward the middle
@@ -488,14 +546,19 @@ html.motion .st-hg .ai-hero__rock.is-live .ai-hero__canvas { animation: st-drop-
   .st-hg .st-hg__stone { grid-column: 1; grid-row: 1; justify-self: center; align-self: start; width: 0; height: 0; margin: calc(107 * var(--pu) + var(--gap) * 0.58) calc(24 * var(--pu)) 0 0; z-index: 2; font-size: calc(var(--gap) * 0.2); }
   .st-hg .ai-hero__rock { top: 0; }
   .st-hg .st-hg__k--lead { display: none; }
-  /* the line under the H1, right under «САЙТІВ.», and Google PageSpeed under it (27 Nov 2026); what followed them, a
-     row down */
+  /* the line under the H1, right under «САЙТІВ.», the facts and the pill under it (30 Nov 2026); what followed them,
+     rows down. The figures keep to their column, the captions too: their size from the column's width under about
+     360 px (36 letters of mono and the rules' air in a row) */
   .st-hg .st-hg__sub { grid-column: 1; grid-row: 2; justify-self: start; margin-top: calc(16 * var(--pu)); }
-  .st-hg .st-hg__psi { grid-column: 1; grid-row: 3; margin-top: 0.875rem; }
+  .st-hg .st-hg__terms { grid-column: 1; grid-row: 3; margin-top: 1.25rem; }
+  .st-hg__fn { font-size: min(2.125rem, 9.6cqi); }
+  .st-hg__fc { font-size: min(0.875rem, calc((100cqi - 2rem) / 21.6)); }
+  /* (RU: its third caption at 20 letters, 38 in the row) */
+  html:lang(ru) .st-hg__fc { font-size: min(0.875rem, calc((100cqi - 2rem) / 23.6)); }
+  .st-hg__fact { padding: 0 0.5rem; }
   .st-hg .st-hg__lead { grid-column: 1; grid-row: 4; justify-self: start; max-width: 30ch; margin-top: calc(26 * var(--pu)); text-align: left; }
-  .st-hg .st-hg__acts { grid-column: 1; grid-row: 5; justify-self: stretch; margin-top: 1.5rem; }
-  .st-hg .st-hg__k--px { grid-column: 1; grid-row: 6; margin-top: 2.25rem; }
-  .st-hg .st-hg__px { grid-column: 1; grid-row: 7; margin-top: 0.5rem; }
+  .st-hg .st-hg__k--px { grid-column: 1; grid-row: 5; margin-top: 2.25rem; }
+  .st-hg .st-hg__px { grid-column: 1; grid-row: 6; margin-top: 0.5rem; }
 }
 @media (min-width: 761px) and (max-aspect-ratio: 999/1000) {
   /* a wide upright screen (a tablet, a tall window): the column keeps the poster's width, the formats and the prices
@@ -503,24 +566,23 @@ html.motion .st-hg .ai-hero__rock.is-live .ai-hero__canvas { animation: st-drop-
   .st-hg .st-hg__grid { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--col-gap); max-width: calc(440 * var(--pu)); margin-inline: auto; }
   .st-hg :is(.st-hg__title, .st-hg__stone) { grid-column: 1 / -1; }
   .st-hg .st-hg__sub { grid-column: 1 / -1; grid-row: 2; }
-  .st-hg .st-hg__psi { grid-column: 1 / -1; grid-row: 3; }
+  .st-hg .st-hg__terms { grid-column: 1 / -1; grid-row: 3; margin-top: calc(26 * var(--pu)); }
   .st-hg .st-hg__lead { grid-column: 1 / 7; grid-row: 4 / 6; }
-  .st-hg .st-hg__acts { grid-column: 1 / 7; grid-row: 6; justify-self: start; }
   .st-hg .st-hg__k--px { grid-column: 8 / -1; grid-row: 4; margin-top: calc(26 * var(--pu)); }
   .st-hg .st-hg__px { grid-column: 8 / -1; grid-row: 5; }
-  /* the room the words and the droplet leave: the prices and the button (15rem) and the PageSpeed row (2.25rem), so the
-     button stays in the first screen (27 Nov 2026) */
-  main[data-ai-page="sites"] .st-hg { --avail: calc(var(--hg-h) - 17.25rem); }
+  /* the room the words and the droplet leave: the facts and the pill, the formats' line and the prices, so the pill
+     stays in the first screen (27 and 30 Nov 2026) */
+  main[data-ai-page="sites"] .st-hg { --avail: calc(var(--hg-h) - 23rem); }
 }
 /* an upright tablet up to 860 px wide shows the contact dock (dock.css): its room too, or it covers the button (it did
    before the PageSpeed row, by about 54 px on a 768 × 1024 iPad) */
 @media (min-width: 761px) and (max-width: 860px) and (max-aspect-ratio: 999/1000) {
-  main[data-ai-page="sites"] .st-hg { --avail: calc(var(--hg-h) - 17.25rem - var(--dock-h)); }
+  main[data-ai-page="sites"] .st-hg { --avail: calc(var(--hg-h) - 24rem - var(--dock-h)); }
 }
 @media (orientation: landscape) and (max-height: 500px) {
   /* a phone turned sideways: the words sized from the screen's height, the rest in a column under them */
   main[data-ai-page="sites"] .st-hg { --pu: min(calc(100cqi / 358), calc((100svh - var(--topbar-h) - 2rem) / 340)); }
-  .st-hg :is(.st-hg__sub, .st-hg__psi, .st-hg__lead, .st-hg__acts, .st-hg__k--px, .st-hg__px) { justify-self: center; width: min(100%, 30rem); }
+  .st-hg :is(.st-hg__sub, .st-hg__terms, .st-hg__lead, .st-hg__k--px, .st-hg__px) { justify-self: center; width: min(100%, 30rem); }
   .st-hg .st-hg__mark { display: none; }
   /* the words keep a phone's column in the middle (the screen is wide, they are sized from its height) */
   .st-hg .st-hg__title { justify-self: center; width: calc(358 * var(--pu)); }
@@ -535,50 +597,47 @@ html.motion .st-hg .ai-hero__rock.is-live .ai-hero__canvas { animation: st-drop-
   /* (26 Nov 2026, the owner: the contact dock is on from the start here, and the line under the H1 joins the first
      screen: the screen less the dock's room is the poster's, and the room for the line comes out of the droplet's gap
      first (down to 110 pu instead of 150), then out of the words) */
+  /* (30 Nov 2026, the owner: the first screen is the words and the droplet, the offer, the three facts and the pill;
+     «Ціни» and the prices follow the pill, so the droplet keeps its size, «почему этот 3D такой маленький, была же
+     фишка»; --sub-x is the offer's third line under 360 px, below) */
   main[data-ai-page="sites"] .st-hg {
     --hg-h: calc(var(--screen-s) - var(--topbar-h) - 2.25rem - var(--dock-h, 0px));
-    --avail: calc(var(--hg-h) - 17.5rem);
+    --avail: calc(var(--hg-h) - 12rem - var(--sub-x, 0rem));
     --pu: min(calc(100cqi / 380), calc(var(--avail) / 334));
     --gap: clamp(calc(110 * var(--pu)), calc(var(--avail) - 224 * var(--pu)), calc(200 * var(--pu)));
     padding-top: calc(var(--topbar-h) + 1.5rem);
   }
-  .st-hg .st-hg__grid { grid-template-rows: auto auto minmax(0.75rem, 1fr) auto auto auto minmax(0, 0.5fr); min-height: var(--hg-h); }
+  .st-hg .st-hg__grid { grid-template-rows: auto auto auto minmax(0.75rem, 1fr) auto auto minmax(0, 0.5fr); min-height: var(--hg-h); }
   /* the words and the droplet at the top, under the topbar */
   .st-hg .st-hg__title,
   .st-hg .st-hg__stone { grid-row: 1; align-self: start; }
   .st-hg .st-hg__title { margin-top: 0; }
   .st-hg .st-hg__sub { grid-row: 2; margin-top: 0.875rem; font-size: 0.9375rem; }
-  /* Google PageSpeed at the top of the free room under the offer, with air above «Ціни»: «Ціни», the prices and the
-     button keep their rows, the room comes out of that free space (the button stays above the dock) */
-  .st-hg .st-hg__psi { grid-row: 3; align-self: start; margin: 0.5rem 0 0.75rem; }
+  /* the facts and the pill under the offer (the pill across the column, the field it opens into too; it stays above
+     the dock); then the free room and «Ціни» with the prices */
+  .st-hg .st-hg__terms { grid-row: 3; align-self: start; margin-top: 1rem; row-gap: 1.125rem; }
+  .st-hg .st-ask { justify-items: stretch; }
+  .st-hg .st-ask__open { justify-content: space-between; }
   .st-hg .st-hg__lead { display: none; }
-  .st-hg .st-hg__k--px { grid-row: 4; margin-top: 0; }
-  .st-hg .st-hg__px { grid-row: 5; font-size: 0.9375rem; }
-  .st-hg .st-hg__pi { padding: 0.3rem 0; }
-  /* (the phone's old rule zeroes the actions' margins: this one is as strong) */
-  main[data-ai-page="sites"] .st-hg .ai-hero__actions.st-hg__acts { grid-row: 6; margin: 1.25rem 0 0; }
+  .st-hg .st-hg__k--px { grid-row: 5; margin-top: 1.25rem; }
+  .st-hg .st-hg__px { grid-row: 6; font-size: 0.9375rem; }
+  /* (each row a link 44 px high, a finger's: the owner, 30 Nov 2026) */
+  .st-hg .st-hg__pi { padding: 0; }
+  .st-hg .st-hg__pa { align-items: center; min-height: 2.75rem; }
   /* (about 110 pt from the button to the sample site, more on an iPhone: there the sample starts below the screen's
      foot, under Safari's floating bar, not seen on the first screen; the owner, 10 Nov 2026, «чтоб не видно было».
      --screen-under counts the status bar too, which the page is not told (iPhone 18 Pro, measured: small 714, screen
      874, the page seen to 812 under a 62 pt status bar): 2.75 rem off it hides the sample there by ~6 pt, about 130 pt
      after the button, the least that hides it («слишком много»); an iPhone with a shorter status bar may show its
      edge) */
-  main[data-ai-page="sites"] .st-hero .ai-hero__visual { margin-top: max(5.75rem, calc(var(--screen-under) - 2.75rem)); }
-}
-/* a low phone (an SE in Safari): less air round the PageSpeed line, so the button keeps above the dock */
-@media (max-width: 760px) and (orientation: portrait) and (max-height: 600px) {
-  .st-hg .st-hg__psi { margin: 0.25rem 0 0.5rem; }
-}
-/* the lowest (an SE of 2016 in Safari, 460 px): no room above the button, the line follows it, under the dock until the
-   page moves (a row of its own after the column's last, 0.5fr one: in a flexible row it would stretch the room above
-   «Ціни») */
-@media (max-width: 760px) and (orientation: portrait) and (max-height: 500px) {
-  .st-hg .st-hg__psi { grid-row: 8; margin: 3rem 0 0; }
+  /* (30 Nov 2026) the prices now follow the pill under the first screen, so the sample site needs no room of its own
+     to hide under the bar: it follows the prices at the blocks' air, there whole (sites-runtime initScenes) */
+  main[data-ai-page="sites"] .st-hero .ai-hero__visual { margin-top: 2.5rem; }
 }
 /* (29 Nov 2026, the offer names the layout's 48 hours) under 360 px it takes a third line: that line's room comes off
-   the words, so the button keeps above the dock */
+   the words, so the pill keeps above the dock */
 @media (max-width: 359px) and (orientation: portrait) {
-  main[data-ai-page="sites"] .st-hg { --avail: calc(var(--hg-h) - 18.875rem); }
+  main[data-ai-page="sites"] .st-hg { --sub-x: 1.375rem; }
 }
 
 /* the words as a liquid (TitleFx.tsx): the canvas over the words, shown once it draws the same letters; the page's words

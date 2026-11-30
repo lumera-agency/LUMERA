@@ -157,6 +157,8 @@ async function boot() {
   initDialogs();
   initCalc();
   initCalcLead();
+  initAsk();
+  initFormatLinks();
   initHow();
   initTabs();
   initSumbar();
@@ -487,6 +489,15 @@ function initScenes() {
   const vh = window.innerHeight;
   for (const scene of scenes) {
     const r = scene.el.getBoundingClientRect();
+    // (upright, a phone or a tablet, not the computer's sheet: the first screen's sample site sits under the prices,
+    // below the first screen; it is there whole as it
+    // comes up, the owner, 30 Nov 2026: assembled only past a fifth of it in view, it stood black, «человек решит, что
+    // страница кончилась»; ↻ still plays the assembly)
+    if (scene.el.dataset.scene === 'build' && !matchMedia('(min-width: 761px) and (min-aspect-ratio: 1/1) and (min-height: 501px)').matches) {
+      scene.played = true;
+      showReplay(scene);
+      continue;
+    }
     if (r.bottom < 0) {
       scene.played = true;
       showReplay(scene);
@@ -879,6 +890,7 @@ function initCalc() {
     name: $('[data-calc-name]', form),
     extra: $('[data-calc-extra]', form),
     price: $('[data-calc-price]', form),
+    pay: $$('[data-pay]', form),
     inc: $('[data-calc-inc]', form),
     live: $('[data-calc-live]', form),
     send: $('[data-calc-send]', form),
@@ -951,6 +963,9 @@ function initCalc() {
     out.extra.hidden = !r.extras.length;
     out.extra.textContent = r.extras.join(', ');
     const anims = rollNumber(out.price, r.priceText, { roll: roll && motion });
+    // the payments under the sum (the owner, 30 Nov 2026): a company site and a shop in three, a landing in two
+    const three = state.format === 'corporate' || state.format === 'ecommerce';
+    for (const el of out.pay) el.hidden = (el.dataset.pay === 'three') !== three;
     if (out.bar.price) rollNumber(out.bar.price, r.priceText, { roll: roll && motion });
     void anims;
     if (out.weeks.textContent !== r.weeks) {
@@ -1086,6 +1101,95 @@ function initCalcLead() {
       submit.removeAttribute('aria-busy');
     }
   });
+}
+
+/* ---------- 1 · «Отримати ціну й терміни» (the owner, 30 Nov 2026): the pill opens in place into one field, a phone or
+   a Telegram name, as wide as the facts (sites-hero.css: it grows out of the pill's width, --from). A send that is
+   empty, or not a phone or a Telegram name, keeps the cursor there with an ember frame and «Напишіть номер або @нік»
+   (an empty form was a dead end for a visitor); the thanks take the field's place. The request goes as the
+   calculator's does (api/lead, form «hero»; ecloTrackLead('hero')). Esc in an empty field closes it back into the
+   pill. While the pill is on screen the dock's «Подзвонити» steps back to the dark of Telegram and Viber
+   (sites-hero.css: html.st-ask-in), so one ember button reads as the one to press ---------- */
+function initAsk() {
+  const box = $('[data-ask]');
+  if (!box) return;
+  const open = $('[data-ask-open]', box);
+  const field = box.elements.contact;
+  const err = $('#st-ask-err', box);
+  const fail = $('[data-ask-fail]', box);
+  const done = $('[data-ask-done]', box);
+  const go = $('.st-ask__go', box);
+  const shut = () => {
+    box.classList.remove('is-open');
+    open.setAttribute('aria-expanded', 'false');
+    err.hidden = true;
+    field.removeAttribute('aria-invalid');
+  };
+  open.addEventListener('click', () => {
+    box.style.setProperty('--from', `${open.offsetWidth}px`);
+    box.classList.add('is-open');
+    open.setAttribute('aria-expanded', 'true');
+    field.focus({ preventScroll: true });
+  });
+  field.addEventListener('input', () => {
+    if (err.hidden || !contactOk(field.value)) return;
+    err.hidden = true;
+    field.removeAttribute('aria-invalid');
+  });
+  field.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || field.value.trim()) return;
+    shut();
+    open.focus();
+  });
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver((es) => {
+      document.documentElement.classList.toggle('st-ask-in', es[es.length - 1].isIntersecting);
+    }).observe(box);
+  }
+  box.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!box.classList.contains('is-open')) return;
+    if (!contactOk(field.value)) {
+      err.hidden = false;
+      field.setAttribute('aria-invalid', 'true');
+      field.focus();
+      return;
+    }
+    if (go.disabled) return; // already on its way: a second tap doesn't send it twice
+    box.elements.lang.value = document.documentElement.lang === 'ru' ? 'ru' : 'uk';
+    fail.hidden = true;
+    go.disabled = true;
+    go.setAttribute('aria-busy', 'true');
+    try {
+      await sendLead(box, !motion);
+      // a lead the server took counts in Google Analytics (production only); a bot's (the hidden fax filled) nowhere
+      if (!box.elements.fax.value) window.ecloTrackLead?.('hero');
+      box.classList.add('is-sent');
+      done.hidden = false;
+      done.focus({ preventScroll: true });
+    } catch (error) {
+      console.warn('[first screen] the request was not sent.', error);
+      fail.hidden = false;
+      fail.focus({ preventScroll: true });
+    } finally {
+      go.disabled = false;
+      go.removeAttribute('aria-busy');
+    }
+  });
+}
+
+/* ---------- 1 → 2: the first screen's prices and its sample site open their format in block 2 (the owner, 30 Nov
+   2026). Their href is the format's tab (#fmt-tab-…), so without scripts, or opened in a new tab, the page still lands
+   there (arrive) ---------- */
+function initFormatLinks() {
+  for (const a of $$('[data-fmt-link]')) {
+    a.addEventListener('click', (e) => {
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      setFormat(a.dataset.fmtLink);
+      $('#formats')?.scrollIntoView({ behavior: motion ? 'smooth' : 'instant', block: 'start' });
+    });
+  }
 }
 
 /* ---------- 3 · the sample sites: the main page's configurator samples (js/sites-pv.js and its modules, copied):

@@ -2,7 +2,8 @@
  * POST /api/lead — the contact form's request (8 · Заявка, lead-form.js) → the studio. Also the sites page's
  * calculator (form: "calculator", the owner, 26 Nov 2026): one field, a phone or a Telegram name, and the sum counted;
  * it comes without a name, and the message says where it came from. And the call window a number opens on a computer
- * (form: "callback", the owner, 30 Nov 2026: layout/call/CallPanel): the visitor's phone only, to call back.
+ * (form: "callback", the owner, 30 Nov 2026: layout/call/CallPanel): the visitor's phone only, to call back. And
+ * the sites page's first screen (form: "hero", the owner, 30 Nov 2026): «Отримати ціну й терміни», one field.
  *
  * Where it goes is set in the host's environment, never in the code:
  *   LEAD_WEBHOOK_URL                       any webhook (n8n, Make, a CRM) that takes the JSON as is; or
@@ -48,8 +49,9 @@ function clean(body: Record<string, unknown>) {
     ref: line(body.ref, 240),
     note: str(body.note, 2000),
     lang: body.lang === "ru" ? "ru" : "uk",
-    /** which form: the page's request form, the calculator's one field (sites page) or the call window's (a computer) */
-    form: body.form === "calculator" ? "calculator" : body.form === "callback" ? "callback" : "contact",
+    /** which form: the page's request form, the calculator's one field (sites page), the call window's (a computer) or
+     *  the sites page's first screen */
+    form: body.form === "calculator" ? "calculator" : body.form === "callback" ? "callback" : body.form === "hero" ? "hero" : "contact",
     page: str(body.page, 300),
     sentAt: str(body.sentAt, 40),
   };
@@ -83,7 +85,7 @@ function telegramMessage(lead: Lead) {
   const fields: [label: string, value: string, code: boolean][] = [
     ["Имя: ", lead.name, true],
     ["Контакт: ", lead.contact, !LIVE_CONTACT.test(lead.contact)],
-    ["Форма: ", lead.form === "calculator" ? "калькулятор" : lead.form === "callback" ? "«Перезвоните мне» (нажали номер на компьютере)" : "", false],
+    ["Форма: ", lead.form === "calculator" ? "калькулятор" : lead.form === "callback" ? "«Перезвоните мне» (нажали номер на компьютере)" : lead.form === "hero" ? "«Получить цену и сроки» (первый экран «Дизайн и сайты»)" : "", false],
     ["Задача: ", lead.task, true],
     ["Выбрано в калькуляторе: ", lead.package, true],
     ["Состав:\n", lead.details, true],
