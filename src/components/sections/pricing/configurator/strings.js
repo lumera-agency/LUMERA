@@ -23,6 +23,32 @@ const AUDIT_DAYS = PRICING.audit.days.join('–');
 /** «Пошук замовлень» → «пошук замовлень» inside a name; «AI-асистент» stays as it is */
 const low = (s, lang) => (/^\p{Lu}\p{Ll}/u.test(s) ? s[0].toLocaleLowerCase(lang) + s.slice(1) : s);
 
+/** The units of a timeline: «3 дні», «до 7 днів» (the genitive after «до»), «1–2 тижні», «до 4 тижнів». */
+const UNITS = {
+  uk: { day: ['день', 'дні', 'днів'], dayUpTo: ['дня', 'днів', 'днів'], week: ['тиждень', 'тижні', 'тижнів'], weekUpTo: ['тижня', 'тижнів', 'тижнів'] },
+  ru: { day: ['день', 'дня', 'дней'], dayUpTo: ['дня', 'дней', 'дней'], week: ['неделя', 'недели', 'недель'], weekUpTo: ['недели', 'недель', 'недель'] },
+};
+/**
+ * A timeline in words, from the engine's weeks [a, b] (the owner, 30 Nov 2026: «лендинг 3 дня, лендинг плюс до 7 дней,
+ * корпоративный сайт неделя-2, интернет магазин до 4 недель»). Under a week it is said in days (3/7 → «3 дні»); a span
+ * from 0 is «до …» («до 7 днів», «до 4 тижнів»); otherwise whole weeks, the lower bound rounded up unless it is within
+ * a quarter of a week of the one below («1–2 тижні»; 3 days and a week of 3D → «2 тижні»). No «≈»: a range says it.
+ */
+function duration(a, b, u) {
+  const days = (w) => Math.round(w * 7);
+  if (a <= 0) {
+    const n = b <= 1 ? days(b) : Math.ceil(b - 1e-9);
+    return `до ${n} ${plural(n, b <= 1 ? u.dayUpTo : u.weekUpTo)}`;
+  }
+  if (b < 1 - 1e-9) {
+    const x = days(a), y = days(b);
+    return `${x === y ? x : `${x}–${y}`} ${plural(y, u.day)}`;
+  }
+  const x = Math.max(1, Math.ceil(a - 0.25));
+  const y = Math.max(x, Math.ceil(b - 1e-9));
+  return `${x === y ? x : `${x}–${y}`} ${plural(y, u.week)}`;
+}
+
 const uk = {
   bundlesLabel: 'Готові варіанти',
   bundles: {
@@ -108,7 +134,7 @@ const uk = {
     close: 'Закрити',
   },
   // unchanged by the owner's decision (2026-10-08): weeks and the ±10% note stay as they are
-  weeks: (a, b) => '≈ ' + (a === b ? a : a + '–' + b) + ' ' + plural(b, ['тиждень', 'тижні', 'тижнів']),
+  weeks: (a, b) => duration(a, b, UNITS.uk),
   priceNote: 'Орієнтир. Точну ціну фіксуємо в договорі після 30-хвилинної розмови — зазвичай у межах ±10%. Оплата в гривні за курсом НБУ на день рахунку.',
   breakdown: {
     title: 'Що входить у ціну',
@@ -263,7 +289,7 @@ const ru = {
     breakdownClose: 'Назад к примеру',
     close: 'Закрыть',
   },
-  weeks: (a, b) => '≈ ' + (a === b ? a : a + '–' + b) + ' ' + plural(b, ['неделя', 'недели', 'недель']),
+  weeks: (a, b) => duration(a, b, UNITS.ru),
   priceNote: 'Ориентир. Точную цену фиксируем в договоре после 30-минутного разговора — обычно в пределах ±10%. Оплата в гривне по курсу НБУ на день счёта.',
   breakdown: {
     title: 'Что входит в цену',

@@ -6,13 +6,13 @@ import { STRINGS } from "@/components/sections/pricing/configurator/strings.js";
  * prices). Лендінг+ is this page's own (the owner's OK, 14 Oct 2026: $700, 2–3 weeks) until the engine has it. The
  * messages carry them as ICU arguments: {landing} {landingPlus} {corporate} {ecommerce} and {wLanding} … {wEcommerce}.
  */
-// (the owner, 27 Nov 2026: «лендинг плюс тоже примерно неделю»: 1 week, as the landing)
-export const LANDING_PLUS = { price: 700, weeks: [1, 1] as const };
+// (the owner, 30 Nov 2026: «лендинг плюс до 7 дней»: [0, 1] weeks, said «до 7 днів», as in engine.js)
+export const LANDING_PLUS = { price: 700, weeks: [0, 1] as const };
 const NBSP = " ";
 
 export function sitesFacts(locale: string) {
   const strings = STRINGS[locale === "ru" ? "ru" : "uk"];
-  const weeks = (w: readonly number[]) => strings.weeks(w[0], w[1]).replace(/ /g, NBSP); // «≈ 1–2 тижні» never splits
+  const weeks = (w: readonly number[]) => strings.weeks(w[0], w[1]).replace(/ /g, NBSP); // «до 7 днів» never splits
   const f = PRICING.formats;
   return {
     landing: money(f.landing.price) as string,

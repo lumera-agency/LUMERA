@@ -881,33 +881,26 @@ html:not(.motion) .faq__item::after { transition: none; }
   .st-rail__glide { transition: none !important; }
 }
 
-/* ==================== from css/sites-fx-how.css ==================== */
+/* ==================== block 4 «Як працюємо» ==================== */
 /*
- * «Дизайн і сайти» · block 4 «Як працюємо» (round 11, 15 Oct 2026): «Креслення», the art director's direction A
- * (scratchpad redesign/how-ad.md) with the product designer's content and time logic (redesign/how-pd.md).
- * Script: js/sites-fx-how.js (the board's states, the reading line, the ticks) + js/sites-page.js (the time, the CTA,
- * the entrance scene «how»).
+ * «Дизайн і сайти» · block 4 «Як працюємо», «Корінці» (the owner's pick of three, 30 Nov 2026: «Вариант 2», the stages
+ * numbered 1–5). Five stages as spines in a row; the open one widens and shows the «Ваш бренд» landing as it is at that
+ * stage (the board's layers, one picture per stage) and what the stage gives. A phone (up to 860 px): the spines are
+ * cards in a row the thumb swipes, numbered pills over them. The time from the first call to the launch under the row
+ * (on a phone over it), the call to action under it all.
  *
- * Layout ideas, rebuilt (no code copied): 21st.dev «Features With Panel» (scrollxui, MIT) and «Sticky Content Wrapper»
- * (Hyperiux, MIT): a list beside a sticky panel that changes per item; «Staged Progress Bar» (DHxWhy, MIT): one bar cut
- * into named stages (ours: equal segments, there are no weeks per stage); React Bits Stepper and Refine Frame /
- * AnimatedList (MIT + Commons Clause): the tick pop, an image that matures stage by stage, as opacity layers.
+ * Ideas, rebuilt (no code copied): 21st.dev «Interactive Image Accordion» and «Spine Accordion», motionsites.ai
+ * «NexaCore Process». The board's drawing is round 11's «Креслення» (15 Oct 2026). Script: runtime/fx-how.js (a stage
+ * opens, its picture's little scene, the phone's cards) + sites-runtime.js (the time, the call to action, the entrance
+ * scene «how»).
  *
- * Colours: ink on paper; ember wherever the client acts (index, the slip, the ribbon's segments 1–4, the stamp, the pin);
- * signal only on the dark toast. Motion: transform / opacity, on a stage change or once on entering; nothing at rest;
- * reduced motion: instant swaps. Everything that sizes the block is static (CLS 0).
+ * Colours: ink on paper; ember wherever the client acts (the number, the stamp, the pin, the client's part); signal only
+ * on the dark toast. Motion: transform / opacity and the opening panel's width, on opening only; nothing at rest;
+ * reduced motion: at once. The row's height is set, so nothing moves the page (CLS 0).
  */
 
 /* ==========================================================================
-   the grid: the board sticks on the left while the stages scroll on the right
-   ========================================================================== */
-.st-hw-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--col-gap); align-items: start; }
-.st-hw-side { grid-column: 1 / span 6; position: sticky; top: calc(var(--topbar-h) + 40px); z-index: 2; }
-.st-hw-list { grid-column: 8 / -1; margin: 0; padding: 0; list-style: none; }
-@media (max-width: 1279px) { .st-hw-list { grid-column: 7 / -1; } }
-
-/* ==========================================================================
-   the board
+   a stage's picture: the board of round 11, that stage's layers only (SitesHow.tsx, Art)
    ========================================================================== */
 .st-bd { position: relative; border-radius: 22px; background: var(--card-ivory); box-shadow: inset 0 0 0 1px rgba(15, 14, 13, 0.12), 0 30px 60px -30px rgba(15, 14, 13, 0.25), 0 2px 6px rgba(15, 14, 13, 0.05); }
 .st-bd__bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 40px; padding: 0 12px 0 16px; border-bottom: 1px solid rgba(15, 14, 13, 0.08); }
@@ -919,7 +912,7 @@ html:not(.motion) .faq__item::after { transition: none; }
 .st-bd__u svg { width: 11px; height: 11px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .st-bd__bar .ai-sample { justify-self: end; font-size: 10.5px; color: var(--ink-dark-soft); box-shadow: inset 0 0 0 1px rgba(15, 14, 13, 0.16); }
 
-/* the window: five states as layers over one sheet of paper; sized from its own width (container units) */
+/* the window: a stage's layers over a sheet of paper; sized from its own width (container units) */
 .st-bd__vp { position: relative; aspect-ratio: 16 / 10; overflow: hidden; container-type: inline-size; contain: paint; isolation: isolate; background: #f6f3ed; }
 .st-bd__paper { position: absolute; inset: 0; background: radial-gradient(rgba(15, 14, 13, 0.09) 1px, transparent 1px) 0 0 / 16px 16px; opacity: 0; }
 .st-bd__l { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
@@ -991,20 +984,6 @@ html:not(.motion) .faq__item::after { transition: none; }
 .st-bd__ok { display: grid; place-items: center; width: max(16px, 3cqw); aspect-ratio: 1; border-radius: 50%; background: var(--signal); }
 .st-bd__ok svg { width: 62%; height: auto; fill: none; stroke: #111; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 
-/* --- the ribbon: five equal segments (the client's in ember); each one scrolls to its stage --- */
-.st-bd__rib { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; padding: 10px 14px 6px; border-top: 1px solid rgba(15, 14, 13, 0.08); }
-.st-bd__seg { display: grid; gap: 8px; align-content: start; min-height: 44px; padding: 6px 0 4px; border: 0; font: inherit; text-align: left; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.st-bd__trk { position: relative; display: block; height: 3px; border-radius: 2px; overflow: hidden; background: rgba(15, 14, 13, 0.12); }
-.st-bd__trk b { position: absolute; inset: 0; border-radius: inherit; background: var(--ink-dark); transform: scaleX(0); transform-origin: 0 50%; transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
-.st-bd__seg.is-you .st-bd__trk b { background: var(--ember); }
-.st-bd__seg.is-fill .st-bd__trk b { transform: none; }
-.st-bd__sl { font: 400 11px/1.25 var(--font-mono); letter-spacing: 0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink-dark-mute); transition: color 0.3s var(--ease-out); }
-.st-bd__sl em { font-style: normal; color: inherit; }
-.st-bd__seg.is-you .st-bd__sl em { color: var(--ember-deep); }
-.st-bd__seg[aria-current] .st-bd__sl { color: var(--ink-dark); }
-@media (hover: hover) and (pointer: fine) { .st-bd__seg:hover .st-bd__sl { color: var(--ink-dark); } }
-.st-bd__seg:focus-visible { outline: 2px solid var(--ink-dark); outline-offset: 2px; border-radius: 4px; }
-
 /* ==========================================================================
    the time: one total for a format, from the first call to the launch (the engine's weeks, as block 3 counts them)
    ========================================================================== */
@@ -1027,36 +1006,76 @@ html:not(.motion) .faq__item::after { transition: none; }
 @media (hover: hover) { .st-hseg__o:not(.is-on):hover { color: var(--ember-deep); } }
 
 /* ==========================================================================
-   the stages
+   the spines: one open, the others a number, the name up the spine and a plus
    ========================================================================== */
-.st-hw { position: relative; display: grid; grid-template-columns: var(--index-w) minmax(0, 1fr); padding: 36px 0 44px; border-top: 1px solid var(--line-dark); transition: opacity 0.5s var(--ease-out); }
-.st-hw:last-child { border-bottom: 1px solid var(--line-dark); }
-/* the rule that draws along the row being read */
-.st-hw::after { content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 2px; background: var(--ink-dark); transform: scaleX(0); transform-origin: 0 50%; transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
-.st-hw.is-active::after { transform: none; }
-.st-hw__n { position: relative; margin: 0; padding: 0.55em 0 0 14px; font: 400 12px/1 var(--font-mono); letter-spacing: var(--track-num); color: var(--ink-dark-mute); transition: color 0.3s var(--ease-out); }
-.st-hw.is-active .st-hw__n { color: var(--ink-dark); }
-/* the client's stages: an ember index and a bookmark hanging from the line */
-.st-hw.is-you .st-hw__n { color: var(--ember-deep); }
-.st-hw.is-you .st-hw__n::before { content: ""; position: absolute; left: 0; top: -37px; width: 2px; height: 28px; background: var(--ember); }
-.st-hw__b { min-width: 0; }
-.st-hw__t { margin: 0; font-size: var(--fs-h3); font-weight: 400; line-height: 1.05; letter-spacing: -0.02em; color: var(--ink-dark); }
-.st-hw__r { max-width: 40ch; margin: 12px 0 0; font-size: var(--fs-body); font-weight: 300; line-height: 1.55; color: var(--ink-dark-soft); text-wrap: pretty; }
-.st-hw__you { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; margin: 18px 0 0; padding: 5px 16px 5px 5px; border-radius: 18px; font: 500 13px/1.3 var(--font-sans); color: var(--ember-deep); background: rgba(210, 86, 28, 0.1); }
+.st-sp { container-type: inline-size; }
+.st-sp__dots { display: none; }
+.st-sp__row { --spine: 84px; --sp-gap: 10px; --row-h: clamp(540px, 66vh, 660px); display: flex; gap: var(--sp-gap); height: var(--row-h); }
+.st-sp__it { position: relative; flex: 0 0 var(--spine); min-width: 0; overflow: hidden; border-radius: 22px; background: #f2eee6; box-shadow: inset 0 0 0 1px rgba(15, 14, 13, 0.07); transition: flex-grow 0.8s var(--ease-out), flex-basis 0.8s var(--ease-out), background-color 0.45s, box-shadow 0.45s; }
+.st-sp__it.is-open { flex: 1 1 0; background: var(--card-ivory); box-shadow: inset 0 0 0 1px rgba(15, 14, 13, 0.1), 0 30px 60px -32px rgba(15, 14, 13, 0.28), 0 2px 6px rgba(15, 14, 13, 0.05); }
+.st-sp__spine { position: absolute; inset: 0 auto 0 0; display: flex; flex-direction: column; align-items: center; gap: 22px; width: var(--spine); margin: 0; padding: 26px 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: opacity 0.3s, background-color 0.3s; }
+.st-sp__spine:focus-visible { outline: 2px solid var(--ink-dark); outline-offset: -4px; border-radius: 20px; }
+.st-sp__n { font: 400 13px/1 var(--font-mono); font-variant-numeric: tabular-nums; color: var(--ink-dark-mute); }
+.st-sp__it.is-you .st-sp__n { color: var(--ember-deep); }
+/* the stage's name up the spine */
+.st-sp__t { writing-mode: vertical-rl; transform: rotate(180deg); font-size: 1.5rem; line-height: 1; letter-spacing: -0.015em; white-space: nowrap; color: var(--ink-dark); transition: color 0.3s var(--ease-out); }
+/* at its foot a plus in a ring (as the questions') */
+.st-sp__sign { position: relative; display: block; flex: none; width: 32px; height: 32px; margin-top: auto; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(15, 14, 13, 0.3); transition: box-shadow 0.3s; }
+.st-sp__sign::before,
+.st-sp__sign::after { content: ""; position: absolute; left: 50%; top: 50%; width: 12px; height: 1.5px; margin: -0.75px 0 0 -6px; border-radius: 1px; background: var(--ink-dark); }
+.st-sp__sign::after { transform: rotate(90deg); }
+@media (hover: hover) and (pointer: fine) {
+  .st-sp__it:not(.is-open) .st-sp__spine:hover { background: rgba(15, 14, 13, 0.035); }
+  .st-sp__it:not(.is-open) .st-sp__spine:hover .st-sp__t { color: var(--ember-deep); }
+  .st-sp__it:not(.is-open) .st-sp__spine:hover .st-sp__sign { box-shadow: inset 0 0 0 1px var(--ink-dark); }
+}
+/* (the open stage's spine leaves the sight and the keyboard: its panel names the stage) */
+.st-sp__it.is-open .st-sp__spine { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.3s, visibility 0s 0.3s; }
+/* the panel has the open width from the start, so its words never re-wrap while it widens (the spine clips it) */
+.st-sp__p { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity 0.25s, visibility 0s 0.25s; }
+.st-sp__it.is-open .st-sp__p { opacity: 1; visibility: visible; transition: opacity 0.5s 0.3s, visibility 0s; }
+.st-sp__in { position: absolute; top: 0; bottom: 0; left: 0; width: calc(100cqi - 4 * (var(--spine) + var(--sp-gap))); display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: 36px; align-items: center; padding: 26px 32px 26px 26px; }
+/* the picture inside the open card: a frame, not a card of its own; never taller than the row (a wide screen: 16:10
+   under a 40-px bar, in the row less its padding) */
+.st-sp__art { justify-self: center; width: min(100%, calc((var(--row-h) - 52px - 40px) * 1.6)); container-type: inline-size; }
+/* (its hairline goes all round, over the picture, and the window's lower corners round as its upper ones) */
+.st-sp__art .st-bd { border-radius: 16px; box-shadow: none; }
+.st-sp__art .st-bd::after { content: ""; position: absolute; z-index: 1; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(15, 14, 13, 0.12); pointer-events: none; }
+.st-sp__art .st-bd__vp { border-radius: 0 0 16px 16px; }
+/* a picture under 540 px: no dots in its bar, the address at the left and the sample chip at the right, never touching
+   (centred, the address ran into the chip at 1280–1440) */
+@container (max-width: 539px) {
+  .st-bd__dots { display: none; }
+  .st-bd__bar { grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; }
+  .st-bd__url { justify-self: start; min-width: 0; }
+}
+.st-sp__txt { min-width: 0; }
+.st-sp__n2 { margin: 0 0 12px; font: 400 13px/1 var(--font-mono); font-variant-numeric: tabular-nums; color: var(--ink-dark-mute); }
+.st-sp__it.is-you .st-sp__n2 { color: var(--ember-deep); }
+.st-sp__t2 { margin: 0; font-size: var(--fs-h3); font-weight: 400; line-height: 1.05; letter-spacing: -0.02em; color: var(--ink-dark); }
+.st-sp__r { margin: 10px 0 18px; font-size: var(--fs-body); font-weight: 300; line-height: 1.45; color: var(--ink-dark-soft); text-wrap: pretty; }
+
+/* the client's part (ember), the note, what the stage gives (its ticks fill when it opens) */
+.st-hw__you { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; margin: 0; padding: 5px 16px 5px 5px; border-radius: 18px; font: 500 13px/1.3 var(--font-sans); color: var(--ember-deep); background: rgba(210, 86, 28, 0.1); }
 .st-hw__yi { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--ember); }
 .st-hw__yi svg { width: 13px; height: 13px; fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .st-hw__yk { font: 400 11px/1.3 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; }
 .st-hw__need { max-width: 46ch; margin: 14px 0 0; padding-left: 14px; border-left: 2px solid rgba(210, 86, 28, 0.45); font-size: var(--fs-small); font-weight: 300; line-height: 1.5; color: var(--ink-dark-soft); text-wrap: pretty; }
-.st-hw__dl { margin-top: 26px; }
-.st-hw__h { margin: 0 0 14px; font: 400 11px/1.3 var(--font-mono); letter-spacing: var(--track-caps); text-transform: uppercase; color: var(--ink-dark-mute); }
-.st-hw__items { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; margin: 0; padding: 0; list-style: none; }
+.st-sp__dl { margin-top: 22px; }
+.st-hw__h { margin: 0 0 12px; font: 400 11px/1.3 var(--font-mono); letter-spacing: var(--track-caps); text-transform: uppercase; color: var(--ink-dark-mute); }
+.st-hw__items { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 20px; margin: 0; padding: 0; list-style: none; }
 .st-hw__items li { display: grid; grid-template-columns: 18px minmax(0, 1fr); column-gap: 10px; row-gap: 2px; align-content: start; }
 .st-hw__tick { grid-row: span 2; width: 18px; height: 18px; margin-top: 1px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px rgba(15, 14, 13, 0.3); background: transparent url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='m6 12.5 4 4L18 8' fill='none' stroke='%23f1ece3' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/></svg>") center / 12px no-repeat; transition: background-color 0.3s var(--ease-out), box-shadow 0.3s var(--ease-out); }
-.st-hw.is-done .st-hw__tick { background-color: var(--ink-dark); box-shadow: none; }
+.st-sp__it.is-open .st-hw__tick { background-color: var(--ink-dark); box-shadow: none; }
 .st-hw__items b { font-size: 15px; font-weight: 500; line-height: 1.3; color: var(--ink-dark); }
-.st-hw__items span { font-size: 14px; font-weight: 300; line-height: 1.45; color: var(--ink-dark-mute); text-wrap: pretty; }
-@media (hover: hover) and (pointer: fine) { .st-hw-list:hover .st-hw:not(:hover) { opacity: 0.45; } }
-
+.st-hw__items span { font-size: 13px; font-weight: 300; line-height: 1.45; color: var(--ink-dark-mute); text-wrap: pretty; }
+.st-sp > .st-hw-time { margin-top: 26px; }
+/* a narrow computer: the picture over the words, in the same place at every stage (the words under it) */
+@media (min-width: 861px) and (max-width: 1180px) {
+  .st-sp__row { --row-h: 720px; }
+  .st-sp__in { grid-template-columns: minmax(0, 1fr); align-content: start; gap: 22px; }
+  .st-sp__art { justify-self: start; width: min(100%, 380px); }
+}
 /* the end: the guarantee, the call to action, a quiet link to block 3 */
 .st-hw-end { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--col-gap); margin-top: 44px; }
 .st-hw-end > * { grid-column: 8 / -1; }
@@ -1073,118 +1092,92 @@ html:not(.motion) .faq__item::after { transition: none; }
 .st-hw-end__calc:focus-visible svg { color: var(--ivory, #fcfcfa); background: var(--ink-dark); box-shadow: none; }
 .st-hw-end__note { margin: 12px 0 0; font-size: var(--fs-caption); line-height: 1.5; color: var(--ink-dark-mute); }
 
-/* the entrance (scene «how»): the board rises, the plan's boxes tick one by one */
-.st-hw-grid.is-pre .st-bd { opacity: 0; transform: translate3d(0, 24px, 0); }
-.st-hw-grid.is-pre .st-bd__box b { transform: scale(0); }
-.st-hw-grid.is-pre .st-bd__bub { opacity: 0; }
+/* the entrance (scene «how»): the spines rise one after another, the open stage's plan ticks box by box */
+.st-sp.is-pre .st-sp__it { opacity: 0; transform: translate3d(0, 24px, 0); }
+.st-sp.is-pre .st-bd__box b { transform: scale(0); }
+.st-sp.is-pre .st-bd__bub { opacity: 0; }
 
 /* ==========================================================================
    widths
    ========================================================================== */
+.st-hw-time__f { display: none; }
 @media (max-width: 1100px) {
-  .st-hw__items { grid-template-columns: minmax(0, 1fr); }
   .st-hw-time__row { flex-direction: column; align-items: flex-start; }
 }
-/* phones and narrow tablets: a small sticky strip at the top (the board), the time under it, the stages scroll under */
+/* phones and narrow tablets: the stages are cards in a row the thumb swipes, one card in sight; numbered pills over
+   them; the time is one line over it all (the format named after the label: block 3's, no switch) */
 @media (max-width: 860px) {
-  .st-hw-grid { grid-template-columns: minmax(0, 1fr); }
-  .st-hw-side { display: contents; }
-  .st-bd { position: sticky; top: calc(var(--topbar-h) + 6px); z-index: 4; order: 1; border-radius: 18px; box-shadow: inset 0 0 0 1px rgba(15, 14, 13, 0.12), 0 22px 30px -18px rgba(15, 14, 13, 0.35); }
-  .st-hw-time { order: 2; margin-top: 18px; }
-  .st-hw-list { grid-column: 1; order: 3; margin-top: 26px; }
+  .st-sp { display: flex; flex-direction: column; }
+  .st-sp__dots { display: flex; gap: 6px; margin: 0 0 12px; }
+  .st-sp__dot { position: relative; flex: 1 1 0; height: 36px; margin: 0; padding: 0; border: 0; border-radius: 999px; font: 400 12px/1 var(--font-mono); font-variant-numeric: tabular-nums; color: var(--ink-dark-mute); background: none; box-shadow: inset 0 0 0 1px rgba(15, 14, 13, 0.16); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color 0.3s, color 0.3s, box-shadow 0.3s; }
+  /* (a finger's 44 px, as every control on the page: S-12) */
+  .st-sp__dot::after { content: ""; position: absolute; inset: calc(50% - 22px) 0; }
+  .st-sp__dot.is-you { color: var(--ember-deep); }
+  .st-sp__dot[aria-current] { color: var(--ivory, #fcfcfa); background: var(--ink-dark); box-shadow: none; }
+  .st-sp__dot:focus-visible { outline: 2px solid var(--ink-dark); outline-offset: 2px; }
+  .st-sp__row { align-items: stretch; height: auto; margin-inline: calc(-1 * var(--gutter)); padding: 4px var(--gutter) 22px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); scrollbar-width: none; }
+  .st-sp__row::-webkit-scrollbar { display: none; }
+  .st-sp__it,
+  .st-sp__it.is-open { flex: 0 0 min(86%, 420px); scroll-snap-align: start; border-radius: 20px; background: var(--card-ivory); box-shadow: inset 0 0 0 1px rgba(15, 14, 13, 0.1), 0 18px 30px -24px rgba(15, 14, 13, 0.32); transition: none; }
+  .st-sp__spine { display: none; }
+  .st-sp__p { position: static; opacity: 1; visibility: visible; transition: none; }
+  .st-sp__in { position: static; width: auto; display: block; padding: 10px 10px 18px; }
+  /* (the picture the card's width: centred, a block shrinks to its bar) */
+  .st-sp__art { width: auto; justify-self: stretch; }
+  .st-sp__art .st-bd { border-radius: 13px; }
+  .st-sp__art .st-bd__vp { border-radius: 0 0 13px 13px; }
+  .st-sp__txt { padding: 14px 8px 0; }
+  .st-sp__n2 { margin-bottom: 8px; }
+  .st-sp__t2 { font-size: 1.375rem; }
+  .st-sp__r { margin: 6px 0 14px; font-size: 15px; }
+  /* the picture's bar, smaller */
   .st-bd__bar { height: 30px; padding: 0 8px 0 12px; }
   .st-bd__dots i { width: 6px; height: 6px; }
   .st-bd__url { min-width: 0; padding: 0.3em 0.8em; font-size: 10px; }
   .st-bd__bar .ai-sample { padding: 0.25em 0.6em; }
   .st-bd__vp { aspect-ratio: 2 / 1; }
-  .st-bd__rib { padding: 6px 12px 4px; }
-  .st-bd__seg { min-height: 30px; gap: 5px; padding: 4px 0; }
-  /* the step's name leaves the sight, not the button: screen readers and agents still read it as the button's name */
-  .st-bd__sl > span { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .st-hw { padding: 26px 0 30px; }
-  .st-hw__t { font-size: var(--fs-h4); }
-  .st-hw.is-you .st-hw__n::before { top: -27px; height: 22px; }
-  /* the deliverables as chips: the tick and the fact (the line stays in the panel's text on wider screens) */
-  .st-hw__dl { margin-top: 18px; }
-  .st-hw__items { display: flex; flex-wrap: wrap; gap: 8px; }
-  .st-hw__items li { display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px 7px 8px; border-radius: 999px; box-shadow: inset 0 0 0 1px rgba(15, 14, 13, 0.14); }
+  /* stage 1's plan on the lower window: the sheet as tall as its four rows, all inside it */
+  .st-bd__plan { top: 7%; bottom: auto; left: 44%; width: 51%; padding: 2.4cqw 3cqw; }
+  .st-bd__plan-t { padding-bottom: 1.6cqw; letter-spacing: 0.08em; }
+  .st-bd__plan-r { padding: 1.15cqw 0; }
+  /* what the stage gives as chips: the tick and the fact */
+  .st-sp__dl { margin-top: 16px; }
+  .st-hw__h { margin-bottom: 10px; }
+  .st-hw__items { display: flex; flex-wrap: wrap; gap: 6px; }
+  .st-hw__items li { display: inline-flex; align-items: center; gap: 7px; padding: 6px 11px 6px 7px; border-radius: 999px; box-shadow: inset 0 0 0 1px rgba(15, 14, 13, 0.14); }
   .st-hw__items li > span { display: none; }
   .st-hw__tick { width: 14px; height: 14px; margin: 0; background-size: 10px; }
-  .st-hw__items b { font-size: 13.5px; }
+  .st-hw__items b { font-size: 13px; }
   .st-hw-end > * { grid-column: 1 / -1; }
   .st-hseg__o { min-height: 44px; }
-  /* the ribbon's segments are not tap targets on a strip this small; the rows are */
-  .st-bd__seg { pointer-events: none; }
-}
-@media (max-width: 600px) {
-  /* «Як у вашому розрахунку» goes under the weeks; the row below steps down to make room */
-  .st-hw-time__vw { flex-direction: column; align-items: center; gap: 4px; }
-  .st-hw-time:has(.st-hw-time__calc:not([hidden])) .st-hw-time__row { margin-top: 44px; }
-  .st-bd__dots { display: none; }
-  .st-bd__bar { grid-template-columns: auto 1fr; column-gap: 8px; }
-  .st-bd__url { justify-self: start; }
-  .st-bd__bar .ai-sample { font-size: 10.5px; }
-  .st-hseg { width: 100%; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .st-hseg__o { padding: 0 6px; font-size: 12.5px; }
-  .st-hw-end__acts .btn { flex: 1 1 100%; justify-content: space-between; }
-}
-
-/* reduced motion: swaps at once */
-html:not(.motion) :is(.st-bd__trk b, .st-hw::after, .st-hseg::before, .st-hw__tick, .st-hw, .st-hw__n) { transition: none; }
-
-/* ==========================================================================
-   up to 860 px (the owner, 26 Nov 2026: «Сократить путь до формы»; round 12 folded the lists on phones before): the
-   board is not shown, the time is one line (the format named after the label: block 3's, no switch), and the stages are
-   an accordion. Each keeps its number, its name and its result; a tap on that head opens the client's part, the note and
-   the list (the first one open, fx-how.js). The button covers the head and the panel lies over the rest, so the whole
-   head is the target and a tap on the panel's words reads them. Computers and tablets keep the board and the rows
-   ========================================================================== */
-.st-hw__tg { display: none; }
-.st-hw-time__f { display: none; }
-@media (max-width: 860px) {
-  #how .st-bd { display: none; }
   .st-hseg,
   .st-hw-time__note,
   .st-hw-end__note { display: none; }
-  /* the time as one line under the heading: «ВІД ПЕРШОЇ РОЗМОВИ ДО ЗАПУСКУ · ЛЕНДІНГ», then «≈ 1–2 тижні» */
-  #how .st-hw-time { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; order: 2; margin-top: 0; }
-  #how .st-hw-time .st-hw-time__row { order: 1; display: block; margin: 0; }
-  #how .st-hw-time__br { order: 2; display: block; height: auto; margin: 0; border: 0; }
+  /* the time as one line over the cards: «ВІД ПЕРШОЇ РОЗМОВИ ДО ЗАПУСКУ · ЛЕНДІНГ» at the left, «3 дні» at the right */
+  #how .st-hw-time { order: -1; display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 16px; margin: 0 0 16px; }
+  #how .st-hw-time .st-hw-time__row { order: 1; flex: 1 1 auto; min-width: 0; display: block; margin: 0; }
+  #how .st-hw-time__br { order: 2; flex: none; display: block; height: auto; margin: 0; border: 0; }
   #how .st-hw-time__vw { position: static; display: inline-flex; flex-direction: row; align-items: baseline; gap: 8px; padding: 0; background: none; }
   #how .st-hw-time__v { font-size: 1.125rem; }
   /* (the format keeps its dot: «· ЛЕНДІНГ» wraps whole, never a dot left at a line's end) */
   .st-hw-time__f { display: inline; white-space: nowrap; }
-  /* (#how: the page's «main.ai ol { margin: 0 }» outranks a bare class; the list never got its room under the time) */
-  #how .st-hw-list { margin-top: 26px; }
-  .st-hw { padding: 22px 0 24px; }
-  .st-hw__t,
-  .st-hw__r { padding-right: 44px; }
-  .st-hw__r { margin-top: 8px; }
-  .st-hw__tg { display: block; position: absolute; inset: 0; z-index: 0; width: 100%; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-  .st-hw__tg:focus-visible { outline: 2px solid var(--ink-dark); outline-offset: -2px; border-radius: 10px; }
-  /* the sign at the head's right: a plus in a ring, turned into a cross on ink when open (as the questions') */
-  .st-hw__tg i { position: absolute; right: 2px; top: 20px; width: 28px; height: 28px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(15, 14, 13, 0.3); transition: transform 0.35s var(--ease-out), background-color 0.3s var(--ease-out), box-shadow 0.3s var(--ease-out); }
-  .st-hw__tg i::before,
-  .st-hw__tg i::after { content: ""; position: absolute; left: 50%; top: 50%; width: 11px; height: 1.5px; margin: -0.75px 0 0 -5.5px; border-radius: 1px; background: var(--ink-dark); transition: background-color 0.3s var(--ease-out); }
-  .st-hw__tg i::after { transform: rotate(90deg); }
-  .st-hw__tg[aria-expanded="true"] i { background: var(--ink-dark); box-shadow: none; transform: rotate(45deg); }
-  .st-hw__tg[aria-expanded="true"] i::before,
-  .st-hw__tg[aria-expanded="true"] i::after { background: var(--ivory, #fcfcfa); }
-  .st-hw__p { position: relative; z-index: 1; }
-  .st-hw:not(.is-open) .st-hw__p { display: none; }
-  .st-hw__dl { margin-top: 16px; }
-  .st-hw__h { margin-bottom: 10px; }
 }
-/* ==========================================================================
-   a phone on its side (601–860 px wide, a low screen; QA 19 Oct, S-01): the pinned strip was taller than the screen
-   and covered all five stages. Here the board sits under the heading as on a phone held upright, sized so it fits the
-   screen, and goes through its five states once by itself while it is on screen (fx-how.js, the same query); a tap on
-   the ribbon shows a state. Phones held upright and tablets keep their layouts
-   ========================================================================== */
-@media (max-width: 860px) and (max-height: 600px) {
-  .st-bd { position: relative; top: auto; z-index: auto; width: 100%; max-width: calc((100svh - var(--topbar-h) - 112px) * 2); margin-inline: auto; }
-  .st-bd__seg { pointer-events: auto; min-height: 44px; padding: 8px 0 4px; }
+@media (max-width: 600px) {
+  /* (as block 2's windows on a phone: no address in the picture's bar, the sample chip has it) */
+  .st-bd__url { display: none; }
+  .st-hseg { width: 100%; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .st-hseg__o { padding: 0 6px; font-size: 12.5px; }
+  .st-hw-end__acts .btn { flex: 1 1 100%; justify-content: space-between; }
 }
+/* the narrowest phones: the plan's sheet without its title (the bar names it), the stamp's longest words
+   («ВЫ СОГЛАСОВЫВАЕТЕ») inside the window */
+@media (max-width: 400px) {
+  .st-bd__plan-t { display: none; }
+  .st-bd__stamp { letter-spacing: 0.05em; }
+}
+
+/* reduced motion: at once */
+html:not(.motion) :is(.st-sp__it, .st-sp__spine, .st-sp__p, .st-sp__t, .st-sp__sign, .st-sp__dot, .st-hseg::before, .st-hw__tick) { transition: none; }
 
 /* ==========================================================================
    QA 19 Oct 2026 (S-03, S-10, S-12, S-13, S-16): small fixes across the page

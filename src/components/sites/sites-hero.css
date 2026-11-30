@@ -575,6 +575,11 @@ html.motion .st-hg .ai-hero__rock.is-live .ai-hero__canvas { animation: st-drop-
 @media (max-width: 760px) and (orientation: portrait) and (max-height: 500px) {
   .st-hg .st-hg__psi { grid-row: 8; margin: 3rem 0 0; }
 }
+/* (29 Nov 2026, the offer names the layout's 48 hours) under 360 px it takes a third line: that line's room comes off
+   the words, so the button keeps above the dock */
+@media (max-width: 359px) and (orientation: portrait) {
+  main[data-ai-page="sites"] .st-hg { --avail: calc(var(--hg-h) - 18.875rem); }
+}
 
 /* the words as a liquid (TitleFx.tsx): the canvas over the words, shown once it draws the same letters; the page's words
    then hide under it */

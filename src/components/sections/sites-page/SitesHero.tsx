@@ -68,7 +68,8 @@ export async function SitesHero({ facts: F }: { facts: SitesFacts }) {
             <Title raw={t.raw("hero.title") as string} />
             <TitleFx />
           </h1>
-          {/* the line under the H1 (the owner, 26 Nov 2026): the offer in one sentence. Upright under «САЙТІВ.», on the
+          {/* the line under the H1 (the owner, 26 Nov 2026): the offer in one sentence, the layout's 48 hours after the
+              call first (29 Nov 2026; the hours' start is in block 4 and the FAQ). Upright under «САЙТІВ.», on the
               computer's sheet in the right column above the prices (sites-hero.css) */}
           <p className="st-hg__sub">{t("hero.sub")}</p>
           {/* the poster's corners (sites-hero.css): on a computer each a block of its own, upright their parts join the column */}

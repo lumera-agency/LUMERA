@@ -68,13 +68,15 @@ export const PRICING = {
   // the total may move by this share after the call (shown as a note, not as a range)
   tolerance: 0.1,
 
-  // weeks: [min, max] for the format alone; null = not known yet (no estimate shown)
+  // weeks: [min, max] for the format alone; null = not known yet (no estimate shown). Under a week it is said in days
+  // and a span from 0 is «до …» (strings.js, duration): the owner, 30 Nov 2026, «лендинг 3 дня, лендинг плюс до 7 дней,
+  // корпоративный сайт неделя-2, интернет магазин до 4 недель» (before: 1, 1, 3–4, 4–6 weeks)
   formats: {
-    landing:   { price: 500,  weeks: [1, 1] }, // the owner, 26 Nov 2026: «за 1 неделю, не 1–2»
+    landing:   { price: 500,  weeks: [3 / 7, 3 / 7] }, // «3 дні»
     // the owner, 17 Oct: «Лендінг+», as on /dyzain-i-saity (since 26 Nov 2026 the landing and 3 inner pages)
-    landingPlus: { price: 700, weeks: [1, 1] }, // the owner, 27 Nov 2026: «лендинг плюс тоже примерно неделю»
-    corporate: { price: 900,  weeks: [3, 4] },
-    ecommerce: { price: 1500, weeks: [4, 6] },
+    landingPlus: { price: 700, weeks: [0, 1] }, // «до 7 днів»
+    corporate: { price: 900,  weeks: [1, 2] }, // «1–2 тижні»
+    ecommerce: { price: 1500, weeks: [0, 4] }, // «до 4 тижнів»
     // NEW · «У мене вже є сайт»: we don't build a site, so no site options (its weeks: calculateTimeline)
     existing:  { price: 0,    weeks: null, build: false },
   },
@@ -258,7 +260,17 @@ export function calculateTimeline(cfg) {
   ].filter(Boolean).sort((a, b) => b - a);
   let extra = overlapping.length ? overlapping[0] + overlapping.slice(1).reduce((s, w) => s + w, 0) * 0.5 : 0;
   if (cfg.secondLanguage) extra += PRICING.secondLanguage.weeks[cfg.format];
-  return { min: baseMin + Math.floor(extra) + (ai ? ai[0] : 0), max: baseMax + Math.max(0, Math.ceil(extra - 0.25)) + (ai ? ai[1] : 0) };
+  // (a «до» span, min 0, stays «до» with its extras: a shop with 3D and a second language is «до 6 тижнів»)
+  let min = baseMin > 0 ? baseMin + Math.floor(extra) + (ai ? ai[0] : 0) : 0;
+  let max = baseMax + Math.max(0, Math.ceil(extra - 0.25)) + (ai ? ai[1] : 0);
+  // ads or analytics are set up alongside the build, and the setup itself takes about a week (as for an existing
+  // site): a site built faster than that (the landing's 3 days) still goes live with them in a week. A «до» span
+  // (min 0) keeps its «до»
+  if (cfg.growth !== 'none') {
+    if (min > 0) min = Math.max(min, 1);
+    max = Math.max(max, 1);
+  }
+  return { min, max };
 }
 
 /* ---------- name ---------- */
