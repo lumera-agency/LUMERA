@@ -2,8 +2,7 @@
 import { Fragment } from "react";
 import { preload } from "react-dom";
 import { getLocale, getTranslations } from "next-intl/server";
-import { ButtonLink } from "@/components/ui/button/Button";
-import { pageUrl } from "@/components/seo/graph";
+import { ArrowIcon } from "@/components/ui/icons/ArrowIcon";
 import { SitesDropletSlot } from "@/components/sites/hero-fx/SitesDropletSlot";
 import type { SitesFacts } from "@/components/sites/facts";
 import { HeroFlux } from "@/components/sites/hero-fx/HeroFlux";
@@ -18,9 +17,11 @@ import { TitleFx } from "@/components/sites/hero-fx/TitleFx";
  * the formats' lead (a tablet), the prices and the button, the sample site under them. No numbers on the labels or the
  * prices (the owner, 5 Nov). The sample site is assembled block by block once (scene «build»). On a computer block 2
  * slides over the pinned first screen again (the owner, 10 Nov 2026: data-cover, sites-runtime initCover); on a phone
- * it scrolls in after it. Under the H1 one line, the offer (the owner, 26 Nov 2026), and under it the page's Google
- * PageSpeed (the owner, 27 Nov 2026); on a phone the first screen keeps the contact dock's room at its foot (the dock is
- * on from the start here). Rules: sites-hero.css.
+ * it scrolls in after it. Under the H1 one line, the offer (the owner, 26 Nov 2026); three facts with large figures
+ * and under them the one button, «Отримати ціну й терміни», which opens into a field for a phone or a Telegram name
+ * (the owner, 30 Nov 2026, in place of the page's Google PageSpeed line and of «Обговорити проєкт»). The prices and the
+ * sample site lead to block 2. On a phone the first screen keeps the contact dock's room at its foot (the dock is on
+ * from the start here). Rules: sites-hero.css.
  */
 const FORMATS = [
   { key: "landing", name: "hg.f1" },
@@ -28,23 +29,9 @@ const FORMATS = [
   { key: "ecommerce", name: "hg.f3" },
 ] as const;
 
-/**
- * This page's Google PageSpeed, [phone, computer]: the owner's run of 27 Nov 2026 (Lighthouse 13.6). The line shows the
- * first (Продуктивність), the popover all five. No date on the page (the owner, 27 Nov 2026), so after a change to the
- * page run PageSpeed again and put its numbers here.
- */
-const PSI = [
-  ["perf", 97, 99],
-  ["a11y", 100, 97],
-  ["bp", 100, 100],
-  ["seo", 100, 100],
-  ["agent", "3/3", "3/3"],
-] as const;
-
 export async function SitesHero({ facts: F }: { facts: SitesFacts }) {
   const t = await getTranslations("sites");
-  // the PageSpeed line opens a fresh check of this page, in its language, in Google
-  const psiHref = `https://pagespeed.web.dev/analysis?url=${encodeURIComponent(pageUrl(await getLocale(), "/dyzain-i-saity"))}`;
+  const locale = await getLocale();
   // the lead's italic face is fetched with the page where the lead shows (the sheet: a phone on its side, a tablet
   // upright; hidden on an upright phone and on the computer's poster, sites-hero.css): the line never re-wraps when it
   // arrives, and nowhere else is it fetched for nothing
@@ -72,6 +59,13 @@ export async function SitesHero({ facts: F }: { facts: SitesFacts }) {
               call first (29 Nov 2026; the hours' start is in block 4 and the FAQ). Upright under «САЙТІВ.», on the
               computer's sheet in the right column above the prices (sites-hero.css) */}
           <p className="st-hg__sub">{t("hero.sub")}</p>
+          {/* the three facts and, under them, the way to ask (the owner, 30 Nov 2026: in place of the PageSpeed line and
+              of «Обговорити проєкт»). On the computer's sheet in the room under «ДИЗАЙН І РОЗРОБКА», over the sample
+              site; upright under the offer (sites-hero.css) */}
+          <div className="st-hg__terms">
+            <Facts t={t} />
+            <Ask t={t} locale={locale} />
+          </div>
           {/* the poster's corners (sites-hero.css): on a computer each a block of its own, upright their parts join the column */}
           <div className="st-hg__corner st-hg__corner--tl">
             {label(t("nav.formats"), "lead")}
@@ -98,23 +92,20 @@ export async function SitesHero({ facts: F }: { facts: SitesFacts }) {
               <SitesDropletSlot />
             </div>
           </div>
-          <div className="ai-hero__actions st-hg__acts">
-            <ButtonLink href="#contact" variant="primary">{t("cta")}</ButtonLink>
-          </div>
           <div className="st-hg__corner st-hg__corner--bl">
-          {/* Google PageSpeed (the owner, 27 Nov 2026): one line under the offer, before the prices. On the computer's
-              sheet over «Ціни», upright the column's row under the offer (sites-hero.css) */}
-          <PsiLine t={t} href={psiHref} />
           {label(t("hg.px"), "px")}
           {/* the three formats: name, «від», the sum (from the engine; the runtime refills data-fprice); the sums readable
-              in Clarity's recordings (lib/analytics/clarity.ts) */}
+              in Clarity's recordings (lib/analytics/clarity.ts). Each row a link to its format in block 2 (the owner, 30
+              Nov 2026; sites-runtime data-fmt-link), ember only under the pointer */}
           <ul className="st-hg__px" data-clarity-unmask="true">
             {FORMATS.map((f) => (
               <li className="st-hg__pi" key={f.key}>
-                <span className="st-hg__pt">{t(f.name)}</span>{" "}
-                <span className="st-hg__pp">
-                  <span className="st-hg__from">{t("from")}</span> <b data-fprice={f.key}>{F[f.key]}</b>
-                </span>
+                <a className="st-hg__pa" href={`#fmt-tab-${f.key}`} data-fmt-link={f.key}>
+                  <span className="st-hg__pt">{t(f.name)}</span>{" "}
+                  <span className="st-hg__pp">
+                    <span className="st-hg__from">{t("from")}</span> <b data-fprice={f.key}>{F[f.key]}</b>
+                  </span>
+                </a>
               </li>
             ))}
           </ul>
@@ -131,43 +122,60 @@ export async function SitesHero({ facts: F }: { facts: SitesFacts }) {
 }
 
 /*
- * The PageSpeed line: «● GOOGLE PAGESPEED  97 телефон  99 комп’ютер ↗», a link to a fresh check of the page in Google.
- * The row around it (.st-hg__psi) is a size container: where it is narrow the devices are drawn instead of named. On a
- * computer a popover lists the five scores. The screen reader gets one sentence (hg.psi.a); the parts are aria-hidden.
+ * The three facts (hg.facts): a large figure in the poster's face, white, a small mono caption under it in two lines
+ * (the message's line break), a hairline between them; no icons, frames or colour (the owner, 30 Nov 2026). Each reads
+ * as one phrase, «3 дні лендінг під ключ». Readable in Clarity's recordings, as the prices are.
  */
-function PsiLine({ t, href }: { t: Awaited<ReturnType<typeof getTranslations<"sites">>>; href: string }) {
-  const [, m, d] = PSI[0];
+const FACTS = ["1", "2", "3"] as const;
+function Facts({ t }: { t: Awaited<ReturnType<typeof getTranslations<"sites">>> }) {
   return (
-    <div className="st-hg__psi">
-      <a className="st-psi" href={href} target="_blank" rel="noopener" aria-label={t("hg.psi.a", { m, d })}>
-        <span className="st-psi__k" aria-hidden="true"><i className="st-psi__dot" />Google PageSpeed</span>
-        <span className="st-psi__v" aria-hidden="true">
-          <span>
-            <svg className="st-psi__ico" viewBox="0 0 12 12"><rect x="3" y="0.75" width="6" height="10.5" rx="1.5" /><path d="M5.25 9.1h1.5" /></svg>
-            <b>{m}</b><span className="st-psi__w">{t("hg.psi.m")}</span>
-          </span>
-          <span>
-            <svg className="st-psi__ico st-psi__ico--d" viewBox="0 0 15 12"><rect x="2.25" y="1" width="10.5" height="7.25" rx="1" /><path d="M0.75 10.75h13.5" /></svg>
-            <b>{d}</b><span className="st-psi__w">{t("hg.psi.d")}</span>
-          </span>
-        </span>
-        <span className="st-psi__go" aria-hidden="true">↗</span>
-        <span className="st-psi__pop" aria-hidden="true">
-          <span className="st-psi__tab">
-            <span />
-            <span className="st-psi__h">{t("hg.psi.m")}</span>
-            <span className="st-psi__h">{t("hg.psi.d")}</span>
-            {PSI.map(([key, phone, computer]) => (
-              <Fragment key={key}>
-                <span className="st-psi__n">{t(`hg.psi.${key}`)}</span>
-                <b>{phone}</b>
-                <b>{computer}</b>
-              </Fragment>
-            ))}
-          </span>
-        </span>
-      </a>
-    </div>
+    <ul className="st-hg__facts" data-clarity-unmask="true">
+      {FACTS.map((k) => (
+        <li className="st-hg__fact" key={k}>
+          <b className="st-hg__fn">{t(`hg.facts.${k}.n`)}</b>{" "}
+          <span className="st-hg__fc">{t(`hg.facts.${k}.c`)}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/*
+ * The way to ask (the owner, 30 Nov 2026): one pill, «Отримати ціну й терміни», in the header button's shape and type
+ * and «САЙТІВ.»'s ember. A click opens it in place into one field, a phone or a Telegram name, as wide as the facts
+ * (sites-runtime initAsk); the request goes to the studio's chat as the forms' do (api/lead, form «hero»). Without
+ * scripts the pill stays a pill and does nothing; the topbar's «Обговорити» leads to the form.
+ */
+function Ask({ t, locale }: { t: Awaited<ReturnType<typeof getTranslations<"sites">>>; locale: string }) {
+  return (
+    <form className="st-ask" data-ask="" data-endpoint="/api/lead" data-clarity-mask="true" noValidate aria-label={t("hg.ask.btn")}>
+      <input type="hidden" name="lang" defaultValue={locale} />
+      <input type="hidden" name="task" defaultValue="Сайт" />
+      <input type="hidden" name="form" defaultValue="hero" />
+      {/* a field people never see or reach: a bot that fills it in is ignored by /api/lead */}
+      <div className="lead-form__hp" aria-hidden="true">
+        <label>
+          Fax <input type="text" name="fax" tabIndex={-1} autoComplete="off" />
+        </label>
+      </div>
+      <button className="btn btn--primary st-ask__open" type="button" aria-expanded="false" aria-controls="st-ask-row" data-ask-open="">
+        <span className="btn__label">{t("hg.ask.btn")}</span>
+        <ArrowIcon />
+      </button>
+      <div className="st-ask__row" id="st-ask-row">
+        <label className="visually-hidden" htmlFor="st-ask-in">{t("hg.ask.l")}</label>
+        <input className="st-ask__in" id="st-ask-in" name="contact" type="text" autoComplete="tel" placeholder={t("hg.ask.l")} aria-describedby="st-ask-err" maxLength={64} />
+        <button className="st-ask__go" type="submit" aria-label={t("hg.ask.send")} title={t("hg.ask.send")}>
+          <ArrowIcon />
+        </button>
+      </div>
+      <p className="st-ask__err" id="st-ask-err" hidden>{t("hg.ask.err")}</p>
+      <p className="st-ask__err" data-ask-fail="" role="alert" tabIndex={-1} hidden>{t("x.form.fail._")}</p>
+      <p className="st-ask__done" data-ask-done="" tabIndex={-1} hidden>
+        <span className="check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.2 4.2L19 7" /></svg></span>
+        <span>{t("hg.ask.done")}</span>
+      </p>
+    </form>
   );
 }
 
@@ -233,13 +241,16 @@ function PillLead({ raw }: { raw: string }) {
 }
 
 /* the sample site on a computer and a phone (decoration: the same words are in the blocks below). Its parts come in
-   block by block once, in the order a visitor reads them (scene «build») */
+   block by block once, in the order a visitor reads them (scene «build»). A click on it opens the landing's example in
+   block 2 (the owner, 30 Nov 2026: «кликабельным делаете сам макет: стрелка ↗ в его адресной строке и курсор»): a
+   pointer's shortcut, kept from the keyboard and screen readers, who reach the same through the prices and «Формати».
+   Its own buttons drawn grey (sites-hero.css), so they never pass for the page's */
 function Show({ t }: { t: Awaited<ReturnType<typeof getTranslations<"sites">>> }) {
   return (
     <div className="ai-hero__visual">
-      <div className="st-show" data-scene="build" data-scene-start="0.2" aria-hidden="true">
+      <a className="st-show" href="#fmt-tab-landing" data-fmt-link="landing" data-scene="build" data-scene-start="0.2" aria-hidden="true" tabIndex={-1} title={t("hg.show")}>
         <div className="st-win st-show__desk">
-          <div className="st-win__bar"><i /><i /><i /><span className="st-win__url">vash-sait.ua</span><span className="ai-sample">{t("x.sample")}</span></div>
+          <div className="st-win__bar"><i /><i /><i /><span className="st-win__url">vash-sait.ua<span className="st-win__go">↗</span></span><span className="ai-sample">{t("x.sample")}</span></div>
           <div className="st-view">
             <div className="ms ms--auth" data-ms="">
               <div className="ms-nav" data-b="">
@@ -292,7 +303,7 @@ function Show({ t }: { t: Awaited<ReturnType<typeof getTranslations<"sites">>> }
             </div>
           </div>
         </div>
-      </div>
+      </a>
       <button className="ai-replay st-show__replay" type="button" data-replay="build" aria-label={t("replay.build")}><span aria-hidden="true">↻</span> <span>{t("x.replay")}</span></button>
     </div>
   );

@@ -1,7 +1,7 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { ArrowIcon } from "@/components/ui/icons/ArrowIcon";
 import { aiRich as R } from "@/components/ai/rich";
-import type { SitesFacts } from "@/components/sites/facts";
+import { START_SHARE, type SitesFacts } from "@/components/sites/facts";
 import { aiHref } from "@/components/ai/links";
 import { telegramHref } from "@/config/contacts";
 import { TelegramIcon } from "@/components/layout/site-nav/Contacts";
@@ -70,6 +70,9 @@ export async function SitesPrice({ facts: F }: { facts: SitesFacts }) {
               <p className="ai-calc__name" data-calc-name="" data-tg-line="1">{`${t("f.landing.t")} · ${t("calc.design")}`}</p>
               <p className="ai-calc__x" data-calc-extra="" data-tg-line="2" hidden />
               <p className="ai-calc__price" data-tg-line="3"><b className="st-num" data-calc-price="">{F.landing}</b> <span>{t("once")}</span></p>
+              {/* the way in under the sum (the owner, 30 Nov 2026): small and muted, the sum's share kept in step with the
+                  choices by the runtime (data-calc-entry); no rate in hryvnias (the owner: «курс гривни не нужно») */}
+              <p className="ai-calc__entry" data-share={START_SHARE}>{t.rich("calc.entry", { sum: F.startLanding, b: (c) => <b data-calc-entry="">{c}</b> })}</p>
               <details className="ai-calc__inc">
                 <summary><span>{t("inc.h")}</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ico-plus" /></svg></summary>
                 <div data-calc-inc="" />
