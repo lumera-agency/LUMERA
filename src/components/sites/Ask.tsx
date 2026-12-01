@@ -11,9 +11,11 @@ export type AskText = { btn: string; label: string; send: string; err: string; f
  * `id` prefixes the ids the field and its error refer to by (the first screen's stay st-ask-row, st-ask-in, st-ask-err).
  * Without scripts the pill does nothing: the page's other ways to write stay.
  */
-export function Ask({ id, form, pkg, locale, text, className, variant = "primary" }: { id: string; form: string; pkg?: string; locale: string; text: AskText; className?: string; variant?: "primary" | "line" }) {
+export function Ask({ id, form, pkg, locale, text, className, variant = "primary", open = false }: { id: string; form: string; pkg?: string; locale: string; text: AskText; className?: string; variant?: "primary" | "line"; open?: boolean }) {
+  // (open: the field shows from the start, no pill to press first; «Як працюємо», the owner, 1 Dec 2026)
+  const cls = ["st-ask", open ? "is-open" : "", className ?? ""].filter(Boolean).join(" ");
   return (
-    <form className={className ? `st-ask ${className}` : "st-ask"} data-ask={form} data-endpoint="/api/lead" data-clarity-mask="true" noValidate aria-label={text.btn}>
+    <form className={cls} data-ask={form} data-endpoint="/api/lead" data-clarity-mask="true" noValidate aria-label={text.btn}>
       <input type="hidden" name="lang" defaultValue={locale} />
       <input type="hidden" name="task" defaultValue="Сайт" />
       <input type="hidden" name="form" defaultValue={form} />
@@ -25,7 +27,7 @@ export function Ask({ id, form, pkg, locale, text, className, variant = "primary
         </label>
       </div>
       {/* (a second way to ask beside a filled one is the outlined button: «Шаблон чи свій дизайн») */}
-      <button className={`btn ${variant === "line" ? "btn--line" : "btn--primary"} st-ask__open`} type="button" aria-expanded="false" aria-controls={`${id}-row`} data-ask-open="">
+      <button className={`btn ${variant === "line" ? "btn--line" : "btn--primary"} st-ask__open`} type="button" aria-expanded={open ? "true" : "false"} aria-controls={`${id}-row`} data-ask-open="">
         <span className="btn__label">{text.btn}</span>
         <ArrowIcon />
       </button>

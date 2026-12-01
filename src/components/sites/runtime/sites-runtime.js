@@ -301,8 +301,16 @@ function initPicks() {
       goToForm(byKeys(e));
     });
   }
-  // «Сайт уже є? Можемо оновити його»: the answer opens
-  for (const link of $$('a[href="#faq-has"]')) link.addEventListener('click', () => { $('#faq-has').open = true; });
+  // «Сайт уже є? Можемо оновити його»: the answer opens (since 1 Dec 2026 it waits under «Показати інші питання»: that opens first)
+  for (const link of $$('a[href="#faq-has"]')) {
+    link.addEventListener('click', () => {
+      const item = $('#faq-has');
+      if (!item) return;
+      const fold = item.closest('details.faq__rest');
+      if (fold && !fold.open) fold.open = true;
+      item.open = true;
+    });
+  }
 }
 function pickFormat(what) {
   const pick = lead.picks.find((p) => p.dataset.pick === what);

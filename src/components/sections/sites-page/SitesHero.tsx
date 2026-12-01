@@ -153,7 +153,7 @@ function HeroAsk({ t, locale }: { t: Awaited<ReturnType<typeof getTranslations<"
       id="st-ask"
       form="hero"
       locale={locale}
-      text={{ btn: t("hg.ask.btn"), label: t("hg.ask.l"), send: t("hg.ask.send"), err: t("hg.ask.err"), fail: t("x.form.fail._"), done: t("hg.ask.done") }}
+      text={{ btn: t("hg.ask.btn"), label: t("hg.ask.l"), send: t("hg.ask.send"), err: t("hg.ask.err"), fail: t("x.form.fail._"), done: t("hg.ask.done"), note: t("hg.ask.note") }}
     />
   );
 }
@@ -165,21 +165,23 @@ function HeroAsk({ t, locale }: { t: Awaited<ReturnType<typeof getTranslations<"
  */
 function Title({ raw }: { raw: string }) {
   const lines = [...raw.matchAll(/<line>(.*?)<\/line>/g)].map((match) => match[1]);
-  const [design, and, ...rest] = (lines[0] ?? "").split(/\s+/); // «Дизайн» «і» «розробка» (\s also takes a no-break space)
+  // (\s also takes a no-break space.) «Дизайн» «і» «розробка» had three words: a, the small «і», b. «Створення сайтів»
+  // (the owner, 1 Dec 2026: «так совпадает с запросами и с оценкой страницы в Google») has two: a and b, no «і»
+  const words = (lines[0] ?? "").split(/\s+/).filter(Boolean);
+  const two = words.length < 3;
+  const [design, and, code] = two ? [words[0] ?? "", "", words[1] ?? ""] : [words[0], words[1], words.slice(2).join(" ")];
   const key = (lines[1] ?? "").replace(/<\/?hl>/g, "");
-  // one word, not a span a letter: the face's kerning holds
-  const code = rest.join(" ");
   return (
     <>
       <span className="visually-hidden">{`${lines[0] ?? ""} ${key}`}</span>
       {/* lang: the face's own letterforms on both pages. Its Russian ones (locl for RUS: «Д» flat on top) showed only
           here, never in TitleFx's canvas (a canvas draws without a language), so «Д» changed shape the moment the
           canvas took the words over (the owner, 10 Nov 2026). Hidden from screen readers: it sets only the shapes */}
-      <span className="st-h1" aria-hidden="true" lang="uk">
+      <span className={two ? "st-h1 st-h1--two" : "st-h1"} aria-hidden="true" lang="uk">
         {/* (the spaces between the words keep the page's text readable for search engines and AI; the grid and the
             absolutely placed words draw nothing for them) */}
         <span className="st-h1__m st-h1__a"><span className="tone">{design}</span></span>{" "}
-        <span className="st-h1__m st-h1__i"><span className="tone">{and}</span></span>{" "}
+        {and ? <><span className="st-h1__m st-h1__i"><span className="tone">{and}</span></span>{" "}</> : null}
         <span className="st-h1__m st-h1__b"><span className="tone st-h1__code">{code}</span></span>{" "}
         <span className="st-h1__m st-h1__s"><span className="tone"><em className="hl">{key}</em></span></span>
       </span>

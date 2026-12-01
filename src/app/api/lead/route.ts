@@ -40,16 +40,18 @@ const line = (v: unknown, n: number) => str(v, n).replace(/[\r\n\u2028\u2029]+/g
 
 type Lead = ReturnType<typeof clean>;
 /** the forms that send here; anything else counts as the request form («contact») */
-const FORMS = new Set(["calculator", "callback", "hero", "template", "compare"] as const);
+const FORMS = new Set(["calculator", "callback", "hero", "template", "compare", "how"] as const);
 type Form = "contact" | (typeof FORMS extends Set<infer F> ? F : never);
-/** where a request came from, as the chat reads it */
+/** where a request came from, as the chat reads it (the first screen's asks for examples and a price for the niche
+ *  since 1 Dec 2026: the answer it waits for) */
 const FORM_LABEL: Record<Form, string> = {
   contact: "",
   calculator: "калькулятор",
   callback: "«Перезвоните мне» (нажали номер на компьютере)",
-  hero: "«Получить цену и сроки» (первый экран «Дизайн и сайты»)",
+  hero: "«Примеры и цена под вашу нишу» (первый экран «Дизайн и сайты»): ждёт примеры и цену в Telegram",
   template: "«Хочу сайт на шаблоне» (формат «Шаблон», «Дизайн и сайты»)",
   compare: "таблица «Шаблон или свой дизайн» («Дизайн и сайты»)",
+  how: "поле под «Как работаем» («Дизайн и сайты»)",
 };
 /** a format form's package as a word: the page sends template / landing (the owner's spec), the chat reads the name */
 const FORMAT_NAME: Record<string, string> = { template: "Шаблон", landing: "Лендинг · свой дизайн" };

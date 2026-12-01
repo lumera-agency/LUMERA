@@ -137,8 +137,9 @@ export async function getSiteNav(locale: string): Promise<SiteNavData> {
     [
       ...formats,
       { text: t("sites.nav.design"), href: at(SITES, "#kalkuliator") },
-      { text: t("sites.nav.how"), href: at(SITES, "#how") },
+      // (the questions before «Як працюємо», as on the page since 1 Dec 2026)
       { text: t("sites.x.nav.faq"), href: at(SITES, "#faq") },
+      { text: t("sites.nav.how"), href: at(SITES, "#how") },
     ],
     [
       { text: caseName, href: href("/keisy/poshuk-zamovlen"), tag: t("ai.nav.case") },

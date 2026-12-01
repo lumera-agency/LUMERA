@@ -21,8 +21,8 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/dyzain-i
 
 /**
  * «Дизайн і розробка сайтів» — the sites section's own page (the main page's block 2, row 01, leads here): 1 the first
- * screen → 2 the formats with the sample sites → 3 the price with a live sample → 4 how we work → 5 questions →
- * 6 the request. Ported from the static page (the working folder's dyzain-i-saity/index.html), as the AI pages were.
+ * screen → 2 the formats with the sample sites → 3 the price with a live sample → 4 questions → 5 how we work, one line
+ * and a field (the owner, 1 Dec 2026: the questions before it) → 6 the request. Ported from the static page (the working folder's dyzain-i-saity/index.html), as the AI pages were.
  */
 export default async function SitesPage({ params }: PageProps<"/[locale]/dyzain-i-saity">) {
   const { locale } = await params;
@@ -32,8 +32,9 @@ export default async function SitesPage({ params }: PageProps<"/[locale]/dyzain-
   const nav = [
     { href: "#formats", text: t("nav.formats") },
     { href: "#kalkuliator", text: t("nav.design") },
-    { href: "#how", text: t("nav.how") },
+    // (the owner, 1 Dec 2026: the questions before «Як працюємо», in the menu as on the page)
     { href: "#faq", text: t("x.nav.faq") },
+    { href: "#how", text: t("nav.how") },
     { href: "#contact", text: t("x.nav.lead"), bar: false },
     { href: aiHref(locale, "/"), text: t("x.nav.home"), bar: false },
   ];
@@ -50,8 +51,8 @@ export default async function SitesPage({ params }: PageProps<"/[locale]/dyzain-
       <PageShell>
         <SitesFormats facts={facts} />
         <SitesPrice facts={facts} />
-        <SitesHow facts={facts} />
         <SitesFaq facts={facts} />
+        <SitesHow facts={facts} />
         <SitesContact />
         {/* (QA 19 Oct, S-15) the main page's PageShell fades in blocks marked data-sr (ScrollReveals); this page has its own
             scenes and none, and GSAP warned «target not found» on the empty list. One empty, unseen mark keeps it quiet */}
