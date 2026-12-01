@@ -2,7 +2,7 @@
 import { Fragment } from "react";
 import { preload } from "react-dom";
 import { getLocale, getTranslations } from "next-intl/server";
-import { ArrowIcon } from "@/components/ui/icons/ArrowIcon";
+import { Ask } from "@/components/sites/Ask";
 import { SitesDropletSlot } from "@/components/sites/hero-fx/SitesDropletSlot";
 import type { SitesFacts } from "@/components/sites/facts";
 import { HeroFlux } from "@/components/sites/hero-fx/HeroFlux";
@@ -64,7 +64,7 @@ export async function SitesHero({ facts: F }: { facts: SitesFacts }) {
               site; upright under the offer (sites-hero.css) */}
           <div className="st-hg__terms">
             <Facts t={t} />
-            <Ask t={t} locale={locale} />
+            <HeroAsk t={t} locale={locale} />
           </div>
           {/* the poster's corners (sites-hero.css): on a computer each a block of its own, upright their parts join the column */}
           <div className="st-hg__corner st-hg__corner--tl">
@@ -144,38 +144,17 @@ function Facts({ t }: { t: Awaited<ReturnType<typeof getTranslations<"sites">>> 
  * The way to ask (the owner, 30 Nov 2026): one pill, «Отримати ціну й терміни», in the header button's shape and type
  * and «САЙТІВ.»'s ember. A click opens it in place into one field, a phone or a Telegram name, as wide as the facts
  * (sites-runtime initAsk); the request goes to the studio's chat as the forms' do (api/lead, form «hero»). Without
- * scripts the pill stays a pill and does nothing; the topbar's «Обговорити» leads to the form.
+ * scripts the pill stays a pill and does nothing; the topbar's «Обговорити» leads to the form. The form itself is the
+ * page's shared one-field request (components/sites/Ask, 1 Dec 2026: the «Шаблон» format asks the same way).
  */
-function Ask({ t, locale }: { t: Awaited<ReturnType<typeof getTranslations<"sites">>>; locale: string }) {
+function HeroAsk({ t, locale }: { t: Awaited<ReturnType<typeof getTranslations<"sites">>>; locale: string }) {
   return (
-    <form className="st-ask" data-ask="" data-endpoint="/api/lead" data-clarity-mask="true" noValidate aria-label={t("hg.ask.btn")}>
-      <input type="hidden" name="lang" defaultValue={locale} />
-      <input type="hidden" name="task" defaultValue="Сайт" />
-      <input type="hidden" name="form" defaultValue="hero" />
-      {/* a field people never see or reach: a bot that fills it in is ignored by /api/lead */}
-      <div className="lead-form__hp" aria-hidden="true">
-        <label>
-          Fax <input type="text" name="fax" tabIndex={-1} autoComplete="off" />
-        </label>
-      </div>
-      <button className="btn btn--primary st-ask__open" type="button" aria-expanded="false" aria-controls="st-ask-row" data-ask-open="">
-        <span className="btn__label">{t("hg.ask.btn")}</span>
-        <ArrowIcon />
-      </button>
-      <div className="st-ask__row" id="st-ask-row">
-        <label className="visually-hidden" htmlFor="st-ask-in">{t("hg.ask.l")}</label>
-        <input className="st-ask__in" id="st-ask-in" name="contact" type="text" autoComplete="tel" placeholder={t("hg.ask.l")} aria-describedby="st-ask-err" maxLength={64} />
-        <button className="st-ask__go" type="submit" aria-label={t("hg.ask.send")} title={t("hg.ask.send")}>
-          <ArrowIcon />
-        </button>
-      </div>
-      <p className="st-ask__err" id="st-ask-err" hidden>{t("hg.ask.err")}</p>
-      <p className="st-ask__err" data-ask-fail="" role="alert" tabIndex={-1} hidden>{t("x.form.fail._")}</p>
-      <p className="st-ask__done" data-ask-done="" tabIndex={-1} hidden>
-        <span className="check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.2 4.2L19 7" /></svg></span>
-        <span>{t("hg.ask.done")}</span>
-      </p>
-    </form>
+    <Ask
+      id="st-ask"
+      form="hero"
+      locale={locale}
+      text={{ btn: t("hg.ask.btn"), label: t("hg.ask.l"), send: t("hg.ask.send"), err: t("hg.ask.err"), fail: t("x.form.fail._"), done: t("hg.ask.done") }}
+    />
   );
 }
 

@@ -3,7 +3,9 @@
  * calculator (form: "calculator", the owner, 26 Nov 2026): one field, a phone or a Telegram name, and the sum counted;
  * it comes without a name, and the message says where it came from. And the call window a number opens on a computer
  * (form: "callback", the owner, 30 Nov 2026: layout/call/CallPanel): the visitor's phone only, to call back. And
- * the sites page's first screen (form: "hero", the owner, 30 Nov 2026): «Отримати ціну й терміни», one field.
+ * the sites page's first screen (form: "hero", the owner, 30 Nov 2026): «Отримати ціну й терміни», one field. And
+ * the sites page's «Шаблон» format (the owner's spec, 1 Dec 2026): «Хочу сайт на шаблоні» (form: "template") and the
+ * table «Шаблон чи свій дизайн» (form: "compare"), one field each, the format in `package` (template / landing).
  *
  * Where it goes is set in the host's environment, never in the code:
  *   LEAD_WEBHOOK_URL                       any webhook (n8n, Make, a CRM) that takes the JSON as is; or
@@ -37,6 +39,20 @@ const str = (v: unknown, n: number) => (typeof v === "string" ? cut(v.replace(IN
 const line = (v: unknown, n: number) => str(v, n).replace(/[\r\n\u2028\u2029]+/g, " ");
 
 type Lead = ReturnType<typeof clean>;
+/** the forms that send here; anything else counts as the request form («contact») */
+const FORMS = new Set(["calculator", "callback", "hero", "template", "compare"] as const);
+type Form = "contact" | (typeof FORMS extends Set<infer F> ? F : never);
+/** where a request came from, as the chat reads it */
+const FORM_LABEL: Record<Form, string> = {
+  contact: "",
+  calculator: "калькулятор",
+  callback: "«Перезвоните мне» (нажали номер на компьютере)",
+  hero: "«Получить цену и сроки» (первый экран «Дизайн и сайты»)",
+  template: "«Хочу сайт на шаблоне» (формат «Шаблон», «Дизайн и сайты»)",
+  compare: "таблица «Шаблон или свой дизайн» («Дизайн и сайты»)",
+};
+/** a format form's package as a word: the page sends template / landing (the owner's spec), the chat reads the name */
+const FORMAT_NAME: Record<string, string> = { template: "Шаблон", landing: "Лендинг · свой дизайн" };
 function clean(body: Record<string, unknown>) {
   return {
     name: line(body.name, 120),
@@ -51,7 +67,7 @@ function clean(body: Record<string, unknown>) {
     lang: body.lang === "ru" ? "ru" : "uk",
     /** which form: the page's request form, the calculator's one field (sites page), the call window's (a computer) or
      *  the sites page's first screen */
-    form: body.form === "calculator" ? "calculator" : body.form === "callback" ? "callback" : body.form === "hero" ? "hero" : "contact",
+    form: (FORMS as Set<string>).has(body.form as string) ? (body.form as Form) : "contact",
     page: str(body.page, 300),
     sentAt: str(body.sentAt, 40),
   };
@@ -85,9 +101,12 @@ function telegramMessage(lead: Lead) {
   const fields: [label: string, value: string, code: boolean][] = [
     ["Имя: ", lead.name, true],
     ["Контакт: ", lead.contact, !LIVE_CONTACT.test(lead.contact)],
-    ["Форма: ", lead.form === "calculator" ? "калькулятор" : lead.form === "callback" ? "«Перезвоните мне» (нажали номер на компьютере)" : lead.form === "hero" ? "«Получить цену и сроки» (первый экран «Дизайн и сайты»)" : "", false],
+    ["Форма: ", FORM_LABEL[lead.form], false],
     ["Задача: ", lead.task, true],
-    ["Выбрано в калькуляторе: ", lead.package, true],
+    // (a format form names its format; the calculator and the request form say what was chosen there)
+    ...(lead.form === "template" || lead.form === "compare"
+      ? ([["Формат: ", FORMAT_NAME[lead.package] ?? lead.package, !(lead.package in FORMAT_NAME)]] as [string, string, boolean][])
+      : ([["Выбрано в калькуляторе: ", lead.package, true]] as [string, string, boolean][])),
     ["Состав:\n", lead.details, true],
     ["Сайт: ", lead.site, true],
     ["Нравится сайт: ", lead.ref, true],

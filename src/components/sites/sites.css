@@ -1258,3 +1258,76 @@ main[data-ai-page="sites"] .ai-pick::after { inset: calc(50% - 22px) 0; }
 /* «Що входить у ціну»: the AI search's note under its line, in small type (the panels and the calculator) */
 .st-inc__note { display: block; margin-top: 0.25rem; font-size: var(--fs-caption); font-weight: 300; line-height: 1.45; color: var(--ink-mute); text-wrap: pretty; }
 
+
+/* ==========================================================================
+   «Шаблон від $200» (the owner's spec, 1 Dec 2026): a fifth format, first, as the prices go up
+   ========================================================================== */
+/* block 2's tabs: five in a row on a computer; three and two on a narrow tablet; two columns on a phone, the shop across
+   (all five in sight, «Лендінг» in the first row, nothing to scroll sideways) */
+@media (min-width: 961px) { .st-rail { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+@media (min-width: 601px) and (max-width: 960px) {
+  .st-rail { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .st-rail__t { grid-column: span 2; }
+  .st-rail__t:nth-of-type(n + 4) { grid-column: span 3; }
+  .st-rail__t:nth-of-type(4)::before { content: none; }
+}
+@media (max-width: 600px) { .st-rail__t:nth-of-type(5) { grid-column: 1 / -1; min-height: 76px; } }
+
+/* the stage: what the template does not have (a ring with a dash), and the $200 that counts towards your own design */
+.st-stage__no { position: relative; max-width: 40ch; margin: 14px 0 0; padding-left: 28px; font-size: var(--fs-body-s); font-weight: 300; line-height: 1.45; color: rgba(239, 235, 227, 0.62); }
+.st-stage__no::before { content: ""; position: absolute; left: 0; top: 0.12em; width: 18px; height: 18px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(239, 235, 227, 0.34); background: linear-gradient(rgba(239, 235, 227, 0.62), rgba(239, 235, 227, 0.62)) center / 8px 1.5px no-repeat; }
+.st-stage__credit { max-width: 40ch; margin: 12px 0 0; font-size: var(--fs-body-s); font-weight: 300; line-height: 1.45; color: rgba(239, 235, 227, 0.86); }
+
+/* «Хочу сайт на шаблоні»: the first screen's one-field request (components/sites/Ask), the stage buttons' size */
+.st-stage .st-ask { width: min(100%, 27rem); }
+.st-stage .st-ask__open { --h: 3.125rem; height: var(--h); gap: 1.2rem; padding: 0 1.2rem 0 1.5rem; font-size: var(--fs-body); }
+.st-stage .st-ask__open:focus-visible { transform: none; outline: 2px solid #efebe3; outline-offset: 3px; }
+.st-stage .st-ask.is-open .st-ask__row { height: 3.125rem; }
+.st-ask__note { display: none; margin: 0.5rem 0 0 1.25rem; font-size: var(--fs-caption); line-height: 1.45; color: var(--ink-mute); }
+.st-ask.is-open:not(.is-sent) .st-ask__note { display: block; }
+@media (max-width: 600px) {
+  .st-stage .st-ask { width: 100%; justify-items: stretch; }
+  .st-stage .st-ask__open { justify-content: space-between; }
+}
+
+/* the two client sites: the stage's computer-and-phone frame, the address in its bar (real sites: no «Приклад» chip),
+   a switch above, the caption and «Відкрити сайт ↗» under */
+.st-dev--tpl { grid-template-columns: minmax(0, 1fr); }
+.st-ex { display: grid; align-content: center; min-width: 0; }
+.st-ex__sw { justify-self: start; display: inline-flex; gap: 4px; margin: 0 0 16px; padding: 4px; border-radius: 999px; box-shadow: inset 0 0 0 1px rgba(239, 235, 227, 0.18); }
+.st-ex__b { height: 2.25rem; padding: 0 1rem; border: 0; border-radius: 999px; background: none; color: rgba(239, 235, 227, 0.72); font: 400 12px/1 var(--font-mono); letter-spacing: 0.04em; cursor: pointer; transition: background-color 0.3s ease, color 0.3s ease; }
+.st-ex__b[aria-pressed="true"] { background: #efebe3; color: #0f0e0d; }
+.st-ex__b:focus-visible { outline: 2px solid #efebe3; outline-offset: 2px; }
+@media (hover: hover) { .st-ex__b[aria-pressed="false"]:hover { color: #efebe3; } }
+.st-ex__item { min-width: 0; margin: 0; }
+.st-ex__item[hidden] { display: none; }
+.st-ex__vp { background: #111; }
+.st-ex__img { position: relative; z-index: 1; display: block; width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+.st-ex__cap { display: grid; gap: 6px; max-width: 46ch; margin: 18px 0 0; }
+.st-ex__t { font-size: var(--fs-body-s); font-weight: 400; line-height: 1.4; color: #efebe3; }
+.st-ex__d { font-size: var(--fs-caption); font-weight: 300; line-height: 1.45; color: rgba(239, 235, 227, 0.66); }
+.st-ex__open { justify-self: start; display: inline-flex; align-items: center; gap: 0.45em; min-height: 2.75rem; margin-top: 8px; padding: 0 1.15rem; border-radius: 999px; box-shadow: inset 0 0 0 1px rgba(239, 235, 227, 0.32); color: #efebe3; font-size: 0.875rem; text-decoration: none; transition: background-color 0.3s ease, box-shadow 0.3s ease; }
+.st-ex__open:focus-visible { outline: 2px solid #efebe3; outline-offset: 3px; }
+@media (hover: hover) { .st-ex__open:hover { background: rgba(239, 235, 227, 0.08); box-shadow: inset 0 0 0 1px rgba(239, 235, 227, 0.6); } }
+
+/* in the calculator, on its dark page: the same frame, a little narrower; the made-up note's place stays empty */
+.st-ex--calc { padding: 4px 0 8px; }
+.st-ex--calc .st-dev { max-width: 46rem; }
+[data-pv-tpl][hidden] { display: none; }
+
+/* block 3: «Шаблон» first in the segment, five in a row on a computer; on a phone three and two, the chosen one lit
+   (the gliding mark is for one row) */
+.st-seg { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.st-seg::before { width: calc((100% - 8px) / 5); }
+@media (max-width: 600px) {
+  .st-seg { grid-template-columns: repeat(6, minmax(0, 1fr)); row-gap: 4px; }
+  .st-seg__o { grid-column: span 2; }
+  .st-seg__o:nth-of-type(n + 4) { grid-column: span 3; }
+  .st-seg::before { display: none; }
+  .st-seg__o.is-on { background: var(--ink); }
+}
+/* 3D is the landing's: off in the template, with where to find it */
+.st-add.is-off { opacity: 0.55; cursor: not-allowed; }
+.st-add.is-off .st-add__p { text-decoration: line-through; }
+.st-add__no { display: block; margin-top: 4px; font: 400 12px/1.35 var(--font-mono); color: var(--ink-soft); }
+.st-add__no[hidden] { display: none; }

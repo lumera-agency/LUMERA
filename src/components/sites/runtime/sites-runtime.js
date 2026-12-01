@@ -59,13 +59,15 @@ const pricesReady = Promise.resolve(ENGINE);
 const stringsReady = Promise.resolve(STRINGS);
 
 /* ---------- the numbers ---------- */
-const FORMATS = ['landing', 'landingPlus', 'corporate', 'ecommerce'];
+// «Шаблон» (the owner's spec, 1 Dec 2026): $200, 2 days after the materials, no 3D; first, as the prices go up
+const FORMATS = ['template', 'landing', 'landingPlus', 'corporate', 'ecommerce'];
 // Лендінг+: the owner's OK, 14 Oct 2026 ($700). In engine.js since 17 Oct (the main page's configurator has it);
 // this stays the fallback, like FALLBACK below
 // (the owner, 30 Nov 2026: «лендинг плюс до 7 дней»: [0, 1] weeks, said «до 7 днів», as in engine.js)
 const LANDING_PLUS = { price: 700, weeks: [0, 1], design: [300, 1], motion: [200, 0.5], lang: [100, 0] };
 // engine.js's numbers (the weeks as of 30 Nov 2026), used only if it can't be read: [price, weeks]
 const FALLBACK = {
+  template: { price: 200, weeks: [2 / 7, 2 / 7], design: [0, 0], motion: [0, 0], lang: [100, 0] },
   landing: { price: 500, weeks: [3 / 7, 3 / 7], design: [200, 1], motion: [150, 0.5], lang: [100, 0] },
   corporate: { price: 900, weeks: [1, 2], design: [400, 1.5], motion: [250, 1], lang: [150, 0.5] },
   ecommerce: { price: 1500, weeks: [0, 4], design: [600, 2], motion: [300, 1], lang: [200, 0.5] },
@@ -79,7 +81,7 @@ function readEngine(e) {
   const P = e?.PRICING;
   if (!P) return;
   const per = (v, f) => (typeof v === 'object' && v !== null ? v[f] ?? v.landing : v);
-  for (const f of ['landing', 'landingPlus', 'corporate', 'ecommerce']) {
+  for (const f of FORMATS) {
     try {
       const n = (v) => { if (!Number.isFinite(v)) throw new Error('not a number'); return v; };
       TABLE[f] = {
@@ -119,6 +121,8 @@ const weeksText = (a, b) => (typeof strings?.weeks === 'function' ? strings.week
 /** A project's sum and weeks: engine.js's own formula (calculateTimeline), for all four formats. */
 function estimate({ format, design, motion: anim, three, second }) {
   const row = TABLE[format];
+  // (no 3D in the template: «Є у форматі Лендінг»)
+  if (format === 'template') three = false;
   let sum = row.price;
   if (design === 'custom') sum += row.design[0];
   if (anim) sum += row.motion[0];
@@ -158,6 +162,7 @@ async function boot() {
   initCalc();
   initCalcLead();
   initAsk();
+  initExamples();
   initFormatLinks();
   initHow();
   initTabs();
@@ -200,7 +205,7 @@ function arrive() {
   if (!target) return;
   // a link to one format (the site menu: …#fmt-tab-landingPlus): that format is chosen, the page opens at block 2
   if (target.matches('.st-rail__t')) {
-    setFormat(target.dataset.tab);
+    setFormat(target.dataset.tab, 'url');
     $('#formats')?.scrollIntoView({ block: 'start', behavior: 'instant' });
     return;
   }
@@ -237,7 +242,7 @@ function initCards() {
 }
 
 const lead = {};
-const formatName = (f) => text(`sites.f.${{ landing: 'landing', landingPlus: 'plus', corporate: 'corp', ecommerce: 'shop' }[f]}.t`, f);
+const formatName = (f) => text(`sites.f.${{ template: 'tpl', landing: 'landing', landingPlus: 'plus', corporate: 'corp', ecommerce: 'shop' }[f]}.t`, f);
 function text(key, fallback = '') {
   return document.querySelector(`[data-i18n="${key}"]`)?.textContent.trim() || t(key, fallback);
 }
@@ -870,10 +875,21 @@ const incLine = (li) => {
   return note ? [li.firstChild.textContent.trim(), note.textContent.trim()] : li.textContent.trim();
 };
 
-function setFormat(f) {
+/** A format chosen by the visitor, for Google Analytics (format_select: the format and where it was chosen, the
+ *  owner's spec, 1 Dec 2026) and, for «Шаблон», Clarity's tag format = template on the recording. Both are there only in
+ *  production (lib/analytics); a failure there never stops the page */
+function chosen(f, source) {
+  try {
+    window.ecloTrack?.('format_select', { format: f, source });
+    if (f === 'template') window.clarity?.('set', 'format', 'template');
+  } catch { /* the choice stands */ }
+}
+
+function setFormat(f, source = '') {
   if (!FORMATS.includes(f)) return;
   const input = $(`input[name="calc-format"][value="${f}"]`);
   if (input) input.checked = true;
+  if (source && f !== state.format) chosen(f, source);
   state.format = f;
   renderCalc(true);
   syncTabs();
@@ -935,7 +951,20 @@ function initCalc() {
 
   let last = '';
   let lastSum = null;
+  const tplBox = $('[data-pv-tpl]', form);
+  const pvHost = $('[data-pv]', form);
+  const pvEnd = $('.st-pv .st-stage__end', form);
+  const threeInput = $('input[data-opt="three"]', form);
+  const no3d = $('[data-no3d]', form);
   renderCalc = (roll = false) => {
+    // «Шаблон» (the owner's spec, 1 Dec 2026): 3D is the landing's (the card says so), so it is off and cannot be chosen
+    const tpl = state.format === 'template';
+    if (threeInput) {
+      if (tpl && threeInput.checked) { threeInput.checked = false; state.three = false; }
+      threeInput.disabled = tpl;
+      threeInput.closest('label')?.classList.toggle('is-off', tpl);
+    }
+    if (no3d) no3d.hidden = !tpl;
     const r = compute();
     // the change itself, beside the number («+$400»), and a lap of light round the card
     if (roll && motion && lastSum !== null && r.sum !== lastSum) {
@@ -945,27 +974,32 @@ function initCalc() {
     }
     lastSum = r.sum;
     // the choices' own state
-    const fi = FORMATS.indexOf(state.format);
-    seg.style.setProperty('--i', String(fi));
+    const fi = $$('input[name="calc-format"]', seg).findIndex((input) => input.value === state.format);
+    seg.style.setProperty('--i', String(Math.max(0, fi)));
     for (const label of $$('.st-seg__o, .st-add', form)) label.classList.toggle('is-on', $('input', label).checked);
     // the prices that depend on the format
     const row = TABLE[state.format];
     const optPrice = { design: row.design[0], motion: row.motion[0], three: TABLE.three[0], lang: row.lang[0] };
     for (const el of $$('[data-oprice]', form)) el.textContent = `+${money(optPrice[el.dataset.oprice])}`;
     // the sample site of this format and design, with the extras on it
-    preview?.update({
+    // the template has no sample of ours: block 2's two client sites stand in its place (and the made-up note goes)
+    if (tplBox) tplBox.hidden = !tpl;
+    if (pvHost) pvHost.hidden = tpl;
+    if (pvEnd) pvEnd.hidden = tpl;
+    if (!tpl) preview?.update({
       // (owner, 14 Oct: animation is in every format's price: every sample moves)
       format: state.format, design: state.design, variant: state.variant, advancedMotion: true, threeDHero: state.three,
       secondLanguage: state.second, growth: 'none', adsManagement: false, automation: 'none',
     });
     // the sum («Лендінг · дизайн під ваш бренд»: the owner, 26 Nov 2026, for every format)
-    out.name.textContent = `${r.title} · ${t('sites.calc.design', 'дизайн під ваш бренд')}`;
+    out.name.textContent = `${r.title} · ${tpl ? t('sites.calc.tpl', 'ваш логотип, кольори й фото') : t('sites.calc.design', 'дизайн під ваш бренд')}`;
     out.extra.hidden = !r.extras.length;
     out.extra.textContent = r.extras.join(', ');
     const anims = rollNumber(out.price, r.priceText, { roll: roll && motion });
     // the payments under the sum (the owner, 30 Nov 2026): a company site and a shop in three, a landing in two
-    const three = state.format === 'corporate' || state.format === 'ecommerce';
-    for (const el of out.pay) el.hidden = (el.dataset.pay === 'three') !== three;
+    // (the template in two halves, the owner's spec, 1 Dec 2026)
+    const pay = tpl ? 'half' : state.format === 'corporate' || state.format === 'ecommerce' ? 'three' : 'two';
+    for (const el of out.pay) el.hidden = el.dataset.pay !== pay;
     if (out.bar.price) rollNumber(out.bar.price, r.priceText, { roll: roll && motion });
     void anims;
     if (out.weeks.textContent !== r.weeks) {
@@ -1001,6 +1035,7 @@ function initCalc() {
     // (the request's field in the sum card changes nothing in the sum)
     if (input.closest('[data-calc-lead]')) return;
     if (input.name === 'calc-format') {
+      if (input.value !== state.format) chosen(input.value, 'calc');
       state.format = input.value;
       syncTabs();
     } else if (input.dataset.opt === 'motion') {
@@ -1111,14 +1146,18 @@ function initCalcLead() {
    pill. While the pill is on screen the dock's «Подзвонити» steps back to the dark of Telegram and Viber
    (sites-hero.css: html.st-ask-in), so one ember button reads as the one to press ---------- */
 function initAsk() {
-  const box = $('[data-ask]');
-  if (!box) return;
+  for (const box of $$('[data-ask]')) askBox(box);
+}
+function askBox(box) {
+  // its name for the studio's chat and for Google Analytics: hero, template … (components/sites/Ask)
+  const name = box.elements.form?.value || 'hero';
   const open = $('[data-ask-open]', box);
   const field = box.elements.contact;
-  const err = $('#st-ask-err', box);
+  const err = $('.st-ask__err[id]', box);
   const fail = $('[data-ask-fail]', box);
   const done = $('[data-ask-done]', box);
   const go = $('.st-ask__go', box);
+  if (!open || !field || !err || !go) return;
   const shut = () => {
     box.classList.remove('is-open');
     open.setAttribute('aria-expanded', 'false');
@@ -1141,7 +1180,8 @@ function initAsk() {
     shut();
     open.focus();
   });
-  if ('IntersectionObserver' in window) {
+  // (the first screen's only: while its pill is in sight the dock's «Подзвонити» steps back)
+  if (name === 'hero' && 'IntersectionObserver' in window) {
     new IntersectionObserver((es) => {
       document.documentElement.classList.toggle('st-ask-in', es[es.length - 1].isIntersecting);
     }).observe(box);
@@ -1163,12 +1203,12 @@ function initAsk() {
     try {
       await sendLead(box, !motion);
       // a lead the server took counts in Google Analytics (production only); a bot's (the hidden fax filled) nowhere
-      if (!box.elements.fax.value) window.ecloTrackLead?.('hero');
+      if (!box.elements.fax.value) window.ecloTrackLead?.(name);
       box.classList.add('is-sent');
       done.hidden = false;
       done.focus({ preventScroll: true });
     } catch (error) {
-      console.warn('[first screen] the request was not sent.', error);
+      console.warn(`[${name}] the request was not sent.`, error);
       fail.hidden = false;
       fail.focus({ preventScroll: true });
     } finally {
@@ -1176,6 +1216,27 @@ function initAsk() {
       go.removeAttribute('aria-busy');
     }
   });
+}
+
+/* ---------- 2 · «Шаблон»'s two client sites (the owner, 1 Dec 2026: Volter and Airfrost, «один ценой сегмент»): one at
+   a time, the same one in block 2 and in the calculator; «Відкрити сайт ↗» (a new tab) counts as example_open ---------- */
+function initExamples() {
+  const boxes = $$('[data-ex]');
+  if (!boxes.length) return;
+  const show = (k) => {
+    for (const box of boxes) {
+      for (const item of $$('[data-ex-item]', box)) item.hidden = item.dataset.exItem !== k;
+      for (const b of $$('[data-ex-show]', box)) b.setAttribute('aria-pressed', String(b.dataset.exShow === k));
+    }
+  };
+  for (const box of boxes) {
+    for (const b of $$('[data-ex-show]', box)) b.addEventListener('click', () => show(b.dataset.exShow));
+    for (const a of $$('[data-ex-open]', box)) {
+      a.addEventListener('click', () => {
+        try { window.ecloTrack?.('example_open', { format: 'template', target: a.dataset.exOpen }); } catch { /* the link opens anyway */ }
+      });
+    }
+  }
 }
 
 /* ---------- 1 → 2: the first screen's prices and its sample site open their format in block 2 (the owner, 30 Nov
@@ -1186,7 +1247,7 @@ function initFormatLinks() {
     a.addEventListener('click', (e) => {
       if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       e.preventDefault();
-      setFormat(a.dataset.fmtLink);
+      setFormat(a.dataset.fmtLink, 'hero');
       $('#formats')?.scrollIntoView({ behavior: motion ? 'smooth' : 'instant', block: 'start' });
     });
   }
@@ -1243,7 +1304,7 @@ function initTabs() {
   // with the page's load (block 2 is a screen down), about 1.1 MB the first screen never shows (10 Nov 2026). On a
   // phone another format's as its tab is pressed (the phone audit: all ten, 2.2 MB, came at the page's load). The
   // blurred stand-in covers the moment either way
-  const stills = $$('.st-stage img', room);
+  const stills = $$('.st-stage img:not(.st-ex__img)', room);
   const eager = (imgs) => { for (const img of imgs) img.loading = 'eager'; };
   const stageImgs = (f) => $$(`.st-stage[data-fmt="${f}"] img`, room);
   let near2 = false;
@@ -1308,21 +1369,21 @@ function initTabs() {
     }
   };
   for (const b of buttons) {
-    b.addEventListener('click', () => setFormat(b.dataset.tab));
+    b.addEventListener('click', () => setFormat(b.dataset.tab, 'manual'));
     b.addEventListener('keydown', (e) => {
       const i = buttons.indexOf(b);
       const to = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: buttons.length - 1 }[e.key];
       if (to == null) return;
       e.preventDefault();
       const target = buttons[(to + buttons.length) % buttons.length];
-      setFormat(target.dataset.tab);
+      setFormat(target.dataset.tab, 'manual');
       target.focus();
     });
   }
   // «Порахувати з дизайном»: to block 3 with this format
   for (const count of $$('[data-calc-format]', room)) {
     count.addEventListener('click', () => {
-      setFormat(count.dataset.calcFormat);
+      setFormat(count.dataset.calcFormat, 'manual');
       $('#kalkuliator')?.scrollIntoView({ behavior: motion ? 'smooth' : 'instant', block: 'start' });
     });
   }
@@ -1333,7 +1394,9 @@ function initTabs() {
    never moves what is under the card. Measured with each card shown in turn, in one go (nothing paints between, no
    picture starts loading); again when the width changes and once the fonts are in ---------- */
 function evenStages(room) {
-  const stages = $$('.st-stage', room);
+  // («Шаблон», 1 Dec 2026, keeps its own height: its list and its two client sites are taller than the four formats',
+  // and the four keep the height they had; the page moves only when the template is chosen, under the open card)
+  const stages = $$('.st-stage:not(.st-stage--tpl)', room);
   if (stages.length < 2) return;
   const even = () => {
     let tallest = 0;
@@ -1396,6 +1459,8 @@ function stageIn(stage, from) {
     }
   }
   rise($('.st-stage__wk', stage), 330, 8);
+  rise($('.st-stage__no', stage), 300, 8);
+  rise($('.st-stage__credit', stage), 350, 8);
   rise($('.st-stage__acts', stage), 380, 12);
   for (const art of $$('.st-dev__desk', stage)) {
     add(art.animate([{ opacity: 0, transform: 'translate3d(0, 22px, 0) scale(0.985)' }, { opacity: 1, transform: 'none' }], { duration: 760, delay: 60, easing: EASE, fill: 'backwards' }));
@@ -1451,7 +1516,7 @@ function initHow() {
     input.addEventListener('blur', () => label.classList.remove('is-focus'));
   }
   syncHow = (roll = false) => {
-    if (!touched) fmt = state.format;
+    if (!touched && state.format !== 'template') fmt = state.format;
     paint(roll);
   };
   paint(false);
