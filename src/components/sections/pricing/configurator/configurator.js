@@ -106,8 +106,6 @@ export function mountConfigurator(el, { lang = 'uk', assets = {}, reducedMotion 
       commit(next, opt, view);
       return;
     }
-    const v = e.target.closest('[data-view]');
-    if (v) { setView(v.dataset.view); return; }
     const chip = e.target.closest('[data-chip]');
     if (chip) { toGroup(chip.dataset.chip); return; }
     const act = e.target.closest('[data-act]')?.dataset.act;
@@ -223,12 +221,8 @@ export function mountConfigurator(el, { lang = 'uk', assets = {}, reducedMotion 
   }
 
   /* ---------- the sample, the way of a request (ads, analytics) or the robot's console (the automation) ---------- */
-  // which views this configuration has: the switch shows them, a view it no longer has falls back to the sample
+  // which views this configuration has: a view it no longer has falls back to the sample
   const views = (cfg) => ['site', cfg.growth !== 'none' && 'ads', cfg.aiProduct !== 'none' && 'robot'].filter(Boolean);
-  function setView(v) {
-    state.view = views(state.cfg).includes(v) ? v : 'site';
-    update();
-  }
   let shown = 'site';
   function syncView() {
     if (!views(state.cfg).includes(state.view)) state.view = 'site';
@@ -241,13 +235,7 @@ export function mountConfigurator(el, { lang = 'uk', assets = {}, reducedMotion 
     }
     shown = v;
     ref('preview').toggleAttribute('inert', v !== 'site' || state.face === 'break');
-    for (const b of all('[data-view]')) {
-      b.hidden = !views(state.cfg).includes(b.dataset.view);
-      b.setAttribute('aria-pressed', String(b.dataset.view === v));
-    }
     // the ads' button says what was bought: «Аналітика» alone, or «Реклама»
-    const adsBtn = el.querySelector('[data-view="ads"]');
-    if (adsBtn) adsBtn.textContent = state.cfg.growth === 'analytics' ? t.view.stats : t.view.ads;
     fitLayer(ref('ads'), ref('ads-slot'));
     fitLayer(ref('robot'), ref('robot-slot'));
   }
@@ -332,11 +320,11 @@ export function mountConfigurator(el, { lang = 'uk', assets = {}, reducedMotion 
     const body = ref('tune-body');
     if (phoneMQ.matches) {
       ref('ed-view').append(ref('view'));
-      edScroll.append(ref('pnote'), body);
+      edScroll.append(body);
       body.hidden = false;
     } else if (editor.contains(body)) {
       closeEditor({ instant: true });
-      el.querySelector('.cfg__side').append(ref('view'), ref('pnote'));
+      el.querySelector('.cfg__side').append(ref('view'));
       el.querySelector('.cfg-tune').append(body);
       setTune(state.tune);
     }
@@ -424,7 +412,6 @@ export function mountConfigurator(el, { lang = 'uk', assets = {}, reducedMotion 
     // the add-ons that grow with the site show their price for the chosen format
     ref('price-secondLanguage').innerHTML = promoAddon(optionPrice('secondLanguage', null, cfg));
     // «Сайт · Реклама · Автоматизація» under the frame while ads, analytics or the automation are chosen
-    ref('views').hidden = views(cfg).length < 2;
     syncView();
     syncPause();
     for (const g of all('[data-new-only]')) g.classList.toggle('is-off', cfg.format === 'existing');
@@ -463,7 +450,6 @@ export function mountConfigurator(el, { lang = 'uk', assets = {}, reducedMotion 
     ref('build').classList.toggle('is-mine', mine);
     ref('build-name').textContent = mine ? t.buildMine + ' · ' + once : t.build[0];
     ref('build-sub').textContent = mine ? name : t.build[1];
-    ref('pnote-t').textContent = views(cfg).length > 1 ? t.previewNote.both : t.previewNote[cfg.format !== 'existing' ? 'site' : cfg.growth === 'analytics' ? 'existingStats' : 'existing'];
 
     // breakdown: the same list in both hosts (face ≥701, sheet ≤700)
     const html = breakdown(t, p, lineHtml, sumHtml);
@@ -648,8 +634,7 @@ function template(t) {
 
   <div class="cfg__side">
     <div class="cfg-sum" data-ref="sum" data-tg-card>
-      <div class="cfg-sum__top"><span class="cfg-mono">${escU(t.summary.kicker)}</span><span class="cfg-mono cfg-sum__weeks" data-ref="weeks" data-tg-line="5"></span></div>
-      <p class="cfg-sum__name" data-ref="name" data-tg-line="1"></p>
+      <div class="cfg-sum__top"><p class="cfg-sum__name" data-ref="name" data-tg-line="1"></p><span class="cfg-mono cfg-sum__weeks" data-ref="weeks" data-tg-line="5"></span></div>
       <div class="cfg-sum__price">
         <div class="cfg-sum__once"><span class="cfg-sum__num" data-ref="once" data-tg-line="2"></span><span class="cfg-sum__unit"><s class="promo-was cfg-sum__was" data-ref="was" aria-hidden="true" hidden></s><span class="cfg-mono" data-tg-line="2">${escU(t.once)}</span></span><span class="cfg-small cfg-sum__x" data-ref="x" data-tg-line="3" hidden></span></div>
         <div class="cfg-sum__month" data-ref="month" data-state="none">
@@ -673,10 +658,6 @@ function template(t) {
       <section class="cfg-break" id="cfg-break" data-ref="break" aria-labelledby="cfg-break-t" inert>
         <div class="cfg-break__head">${breakPanel('cfg-break-t', 'h3')}</div>
       </section>
-    </div>
-    <div class="cfg__note" data-ref="pnote">
-      <span class="cfg-views" role="group" aria-label="${escU(t.view.label)}" data-ref="views" hidden><button type="button" class="cfg-views__b" data-view="site" aria-pressed="true">${escU(t.view.site)}</button><button type="button" class="cfg-views__b" data-view="ads" aria-pressed="false" hidden>${escU(t.view.ads)}</button><button type="button" class="cfg-views__b" data-view="robot" aria-pressed="false" hidden>${escU(t.view.robot)}</button></span>
-      <span class="cfg__note-t" data-ref="pnote-t"></span>
     </div>
   </div>
 </div>

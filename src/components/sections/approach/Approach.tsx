@@ -5,7 +5,7 @@ import { StageChecks } from "./StageChecks";
 import "./approach.css";
 
 /**
- * 5 · Підхід: the stages from the prototype to the launch, and after it. Wide screens: a deck pinned
+ * 6 · Підхід: the stages from the prototype to the launch, and after it. Wide screens: a deck pinned
  * while the page runs on, the 3D stone beside it turning a quarter per stage; otherwise a list with a
  * line that fills as you read; phones get their own picture (approach-phone.js). Markup 1:1 from v2.
  */
@@ -16,7 +16,7 @@ export async function Approach() {
       <div className="container">
         <header className="s-head s-head--process">
           <p className="s-head__meta" data-sr="">
-            <span className="s-head__index">5</span>
+            <span className="s-head__index">6</span>
             <span>{t("nav.approach")}</span>
           </p>
           <h2 className="s-head__title s-head__title--stone" id="approach-title" data-split="">

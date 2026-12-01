@@ -174,7 +174,7 @@ export function Contacts() {
   };
   /** Telegram or Viber on a computer: its card in place of the app (a second click closes it); elsewhere, and with a
    *  modifier key (a new tab), the link as before */
-  const chat = (kind: Kind) => (e: React.MouseEvent<HTMLAnchorElement>) => {
+  const chat = (kind: Kind, e: React.MouseEvent<HTMLAnchorElement>) => {
     if (!matchMedia(DESK).matches || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
     clearTimeout(timer.current);
@@ -195,10 +195,10 @@ export function Contacts() {
         if (open && e.relatedTarget && !root.current?.contains(e.relatedTarget as Node)) setOpen(false);
       }}
     >
-      <a className="contacts__btn" href={c.telegram} target="_blank" rel="noopener" aria-label={L.telegram} title="Telegram" aria-expanded={which === "tg" ? true : undefined} onPointerEnter={leavePhone} onClick={chat("tg")}>
+      <a className="contacts__btn" href={c.telegram} target="_blank" rel="noopener" aria-label={L.telegram} title="Telegram" aria-expanded={which === "tg" ? true : undefined} onPointerEnter={leavePhone} onClick={(e) => chat("tg", e)}>
         <TelegramIcon />
       </a>
-      <a className="contacts__btn" href={c.viber} aria-label={L.viber} title="Viber" aria-expanded={which === "viber" ? true : undefined} onPointerEnter={leavePhone} onClick={chat("viber")}>
+      <a className="contacts__btn" href={c.viber} aria-label={L.viber} title="Viber" aria-expanded={which === "viber" ? true : undefined} onPointerEnter={leavePhone} onClick={(e) => chat("viber", e)}>
         <ViberIcon />
       </a>
       <button

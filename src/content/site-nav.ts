@@ -2,12 +2,14 @@ import { getTranslations } from "next-intl/server";
 import { getPathname } from "@/i18n/navigation";
 import { PRICING, money } from "@/components/sections/pricing/configurator/engine.js";
 import { PRODUCTS } from "@/components/sections/ai-page/prices";
+import { promoPrice } from "@/components/promo/promo.js";
+import type { Sale } from "@/components/promo/SalePrice";
 import { CONTACTS, phoneText, telHref, telegramHref, viberHref } from "@/config/contacts";
 import { SITE_NAV } from "./nav";
 
 /** A section of a service's page, listed in its card in the header's panel as plain text (the owner, 5 Nov 2026: the
  *  card is one link to the page, its sections are not links); its anchor there (or another page), a price or a tag. */
-export type SiteNavSub = { text: string; href: string; price?: string; tag?: string; promo?: boolean };
+export type SiteNavSub = { text: string; href: string; price?: string; tag?: string; sale?: Sale };
 /** One service in the header's panel and the phone menu: its page, picture, «від» price, sections. */
 export type SiteNavService = {
   n: string;
@@ -15,7 +17,7 @@ export type SiteNavService = {
   short: string;
   desc: string;
   price: string | null;
-  promo?: boolean;
+  sale?: Sale;
   /** the page's path without the language (to mark the current page) */
   path: string;
   href: string;
@@ -133,7 +135,7 @@ export async function getSiteNav(locale: string): Promise<SiteNavData> {
       ["corp", "corporate"],
       ["shop", "ecommerce"],
     ] as const
-  ).map(([k, f]) => ({ text: t(`sites.f.${k}.t`), href: at(SITES, `#fmt-tab-${f}`), price: money(PRICING.formats[f].price), promo: true }));
+  ).map(([k, f]) => ({ text: t(`sites.f.${k}.t`), href: at(SITES, `#fmt-tab-${f}`), price: money(PRICING.formats[f].price), sale: { was: money(PRICING.formats[f].price), now: money(promoPrice(PRICING.formats[f].price)) } }));
   const subs: SiteNavSub[][] = [
     [
       ...formats,
@@ -166,7 +168,7 @@ export async function getSiteNav(locale: string): Promise<SiteNavData> {
     // the owner, 28 Oct: automation from the AI page's cheapest product (the assistant), ads from the Google Ads setup
     service(2, AI, Math.min(...Object.values(PRODUCTS).flatMap((p) => (p.price ? [p.price] : [])))),
     service(4, ADS, minPaid(Object.fromEntries(Object.entries(PRICING.growth).filter(([, o]) => "ads" in o && o.ads)))),
-  ].map((sv, i) => ({ ...sv, n: String(i + 1), subs: subs[i], promo: i === 0 }));
+  ].map((sv, i) => ({ ...sv, n: String(i + 1), subs: subs[i], sale: i === 0 ? { from: t("start.from"), was: money(minPaid(PRICING.formats)), now: money(promoPrice(minPaid(PRICING.formats))) } : undefined }));
 
   return {
     home,

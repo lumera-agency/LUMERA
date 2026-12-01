@@ -3,6 +3,7 @@ import { getSiteNav } from "@/content/site-nav";
 import { MailIcon, PhoneIcon, TelegramIcon, ViberIcon } from "@/components/layout/site-nav/Contacts";
 import { aiHref } from "@/components/ai/links";
 import { FooterCases } from "./FooterCases";
+import { SalePrice } from "@/components/promo/SalePrice";
 
 /**
  * The footer's map of the site, on every page: the services with their «від» prices, the clients' cases, the studio's
@@ -31,7 +32,7 @@ export async function FooterMap() {
             <li key={s.n}>
               <a className="footer__link" href={s.href}>
                 <span>{s.name}</span>
-                {s.price && <b data-promo-price={s.promo ? "" : undefined}>{s.price}</b>}
+                {s.price && <b>{s.sale ? <SalePrice {...s.sale} /> : s.price}</b>}
               </a>
             </li>
           ))}

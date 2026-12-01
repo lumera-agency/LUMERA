@@ -7,13 +7,16 @@ const MONEY = /\$\d+(?:[\s  ]\d{3})*/g;
 const FORMAT_PRICES = new Set(Object.values(PRICING.formats).map((format) => format.price).filter(Boolean));
 const escapeHtml = (text) => String(text).replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
 
-export const PROMO_EARLY = `(function(){var path=location.pathname.replace(/\\/+$/,'');var page=/^(\\/ru)?$/.test(path)?'home':/^(\\/ru)?\\/dyzain-i-saity$/.test(path)?'sites':'';var now=Date.now();if(page&&now>=${PROMO_START}&&now<=${PROMO_UNTIL})document.documentElement.dataset.promo=page})()`;
+export const PROMO_EARLY = `(function(){var path=location.pathname.replace(/\\/+$/,'');var page=/^(\\/ru)?$/.test(path)?'home':/^(\\/ru)?\\/dyzain-i-saity$/.test(path)?'sites':'';var now=Date.now();if(now<${PROMO_START}||now>${PROMO_UNTIL})return;document.documentElement.dataset.sale='';if(page)document.documentElement.dataset.promo=page})()`;
 
-export function promoOn() {
-  if (typeof location === 'undefined') return false;
+export const PROMO_FILL = `(function(){var ms=Math.max(0,${PROMO_UNTIL}-Date.now()),v=[Math.floor(ms/864e5),Math.floor(ms%864e5/36e5),Math.floor(ms%36e5/6e4),Math.floor(ms%6e4/1e3)];document.querySelectorAll('[data-promo-part]').forEach(function(e){e.textContent=String(v[+e.dataset.promoPart]).padStart(2,'0')})})()`;
+
+export function saleNow() {
   const now = Date.now();
   return now >= PROMO_START && now <= PROMO_UNTIL;
 }
+export const promoOn = () => typeof location !== 'undefined' && saleNow();
+export const saleSum = (price) => (saleNow() ? promoPrice(price) : price);
 export const promoPrice = (price) => Math.round(price * (1 - PROMO_OFF));
 export const promoPair = (wasHtml, nowHtml) => '<s class="promo-was" aria-hidden="true">' + wasHtml + '</s> <b class="promo-now">' + nowHtml + '</b>';
 
@@ -29,13 +32,11 @@ export function applyPromoPrices(root = document) {
 }
 
 export function startPromoTimer() {
-  const parts = [...document.querySelectorAll('[data-promo-part]')];
-  if (!parts.length) return () => {};
   const pad = (value) => String(value).padStart(2, '0');
   const tick = () => {
     const ms = Math.max(0, PROMO_UNTIL - Date.now());
     const values = [Math.floor(ms / 864e5), Math.floor((ms % 864e5) / 36e5), Math.floor((ms % 36e5) / 6e4), Math.floor((ms % 6e4) / 1e3)];
-    for (const el of parts) {
+    for (const el of document.querySelectorAll('[data-promo-part]')) {
       const text = pad(values[Number(el.dataset.promoPart)]);
       if (el.textContent !== text) el.textContent = text;
     }

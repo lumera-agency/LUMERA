@@ -1,14 +1,15 @@
 html[data-promo] .promo-was { margin-right: 0.15em; font-weight: 400; text-decoration: line-through; text-decoration-thickness: 1px; opacity: 0.5; }
 html[data-promo] .promo-now { font-family: var(--font-sans); font-weight: 700; color: var(--promo-now, var(--lime)); }
 html[data-promo="sites"] { --promo-now: var(--ember); }
+.sale-now { display: none; }
+html[data-sale] .sale-was { font-weight: 400; text-decoration: line-through; text-decoration-thickness: 1px; opacity: 0.5; }
+html[data-sale] .sale-now { display: inline; font-family: var(--font-sans); font-weight: 700; color: var(--promo-now, var(--lime)); }
 html[data-promo] { --topbar-h: 6rem; }
-html[data-promo] .topbar { height: 4rem; }
+html[data-promo] .topbar { top: 2rem; height: 4rem; }
 
-html[data-promo="home"] .st-promo-bar--home { display: flex; }
-.st-promo-bar--home { color: #0d0d0d; background: var(--lime); transform: translateY(calc(var(--promo-head, 4rem) - 4rem)); }
-.st-promo-bar--home :is(.st-promo-bar__line, .st-promo-bar__left) { color: rgb(13 13 13 / 0.7); }
-html[data-promo-ready] .st-promo-bar--home { transition: transform 0.3s var(--ease-out); }
-html[data-promo-head="covered"] .topbar.is-visible ~ .st-promo-bar--home { transform: none; }
+html[data-promo="home"] .st-promo-bar.st-promo-bar--home { display: flex; color: #0d0d0d; background: var(--lime); }
+.st-promo-bar.st-promo-bar--home :is(.st-promo-bar__line, .st-promo-bar__left) { color: rgb(13 13 13 / 0.7); }
+html[data-promo="home"] .hero { padding-top: 2rem; }
 
 html[data-promo] :is(.cfg-bundle[aria-checked="true"], .cfg-break, .cfg-sheet, .cfg-bar, .cfg-editor) .promo-now { padding: 0 0.15em; border-radius: 0.12em; color: #0d0d0d; background: var(--lime); }
 html[data-promo] .cfg-bundle__price { white-space: nowrap; }
@@ -17,3 +18,8 @@ html[data-promo] :is(.cfg-bar__price, .cfg-editor__price) .promo-was { display: 
 .cfg-sum__unit { display: inline-flex; align-items: baseline; gap: 0.5rem; }
 html[data-promo] .cfg-sum__was { margin: 0; font: 400 0.875rem/1 var(--font-mono); white-space: nowrap; }
 .cfg-sum__was[hidden] { display: none; }
+@media (max-width: 700px) {
+  html[data-promo] .topbar { top: 0; }
+  html[data-promo] .st-promo-bar { top: 4rem; }
+  html[data-promo="home"] .hero { padding-top: 0; }
+}

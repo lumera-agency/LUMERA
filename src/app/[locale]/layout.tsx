@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
+import "@/components/promo/promo.css";
 import { allowIndexing, siteUrl, studioName } from "@/config/site";
 import { LogoSprite } from "@/components/ui/logo/LogoSprite";
 import { InvertCursor } from "@/components/fx/invert-cursor/InvertCursor";
@@ -10,7 +11,7 @@ import { SiteNavProvider } from "@/components/layout/site-nav/SiteNavProvider";
 import { ContactDock } from "@/components/layout/dock/ContactDock";
 import { CallPanel } from "@/components/layout/call/CallPanel";
 import { getSiteNav } from "@/content/site-nav";
-import { PRICES } from "@/components/sections/services/copy";
+import { pricesNow } from "@/components/sections/services/copy";
 import "../globals.css";
 import "@/components/layout/page/page.css";
 import { RootKeep } from "@/components/layout/RootKeep";
@@ -33,6 +34,7 @@ export function generateStaticParams() {
 /** Only uk and ru are pages: any other first segment is a 404 that renders nothing (the 13 Nov audit: a crafted
  *  /<something with a dot> reached generateMetadata and came out with a canonical and og:url on a foreign host). */
 export const dynamicParams = false;
+export const revalidate = 3600;
 
 export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Promise<Metadata> {
   const { locale } = await params;
@@ -40,8 +42,9 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
   const t = await getTranslations({ locale, namespace: "meta" });
   const path = locale === routing.defaultLocale ? "/" : `/${locale}`;
   // a sum in the title or the description ({landing} …) is the configurator engine's, as on the page (services/copy)
-  const title = t("title", PRICES);
-  const description = t("description", PRICES);
+  const prices = pricesNow();
+  const title = t("title", prices);
+  const description = t("description", prices);
   return {
     // every page's canonical, hreflang and og:url are paths: they resolve against the site's address (config/site)
     metadataBase: new URL(siteUrl),

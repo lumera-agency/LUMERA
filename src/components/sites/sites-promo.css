@@ -1,7 +1,7 @@
 [data-promo-v], [data-promo-only], .st-promo-now { display: none; }
 html[data-promo="sites"] [data-promo-v="sites"] { display: flex; }
 html[data-promo="sites"] [data-promo-only] { display: block; }
-html[data-promo="sites"] .st-promo-now { display: inline; padding: 0 0.15em; border-radius: 0.12em; color: #0d0d0d; background: var(--lime); }
+html[data-promo="sites"] .st-promo-now { display: inline; padding: 0 0.15em; border-radius: 0.12em; color: #0d0d0d !important; background: var(--lime); }
 
 html[data-promo="sites"] .is-was {
   margin-right: 0.4em;
@@ -16,12 +16,12 @@ html[data-promo="sites"] .st-stage__price .is-was { font-size: 1.25rem; }
 html[data-promo="sites"] .st-sum .ai-calc__price .is-was { font-size: 1.5rem; }
 html[data-promo="sites"] .st-sum .ai-calc__price { flex-wrap: wrap; row-gap: 4px; }
 html[data-promo="sites"] .st-hg__pp .is-was { font-size: 0.92em; }
-html[data-promo="sites"] .st-hg__pp .st-promo-now { padding: 0; font-family: var(--font-sans); font-weight: 700; color: var(--ember); background: none; }
+html[data-promo="sites"] .st-hg__pp .st-promo-now { padding: 0; font-family: var(--font-sans); font-weight: 700; color: var(--ember) !important; background: none; }
 
 html[data-promo="sites"] .st-seg__o { grid-template-columns: auto auto; justify-content: center; align-items: baseline; column-gap: 7px; }
 html[data-promo="sites"] .st-seg__o > span { grid-column: 1 / -1; }
-html[data-promo="sites"] .st-seg__o .st-promo-now { grid-row: 2; grid-column: 1; padding: 0; font: 700 1rem/1 var(--font-sans); color: var(--ember); background: none; }
-html[data-promo="sites"] .st-seg__o.is-on .st-promo-now { color: var(--ember-ink); }
+html[data-promo="sites"] .st-seg__o .st-promo-now { grid-row: 2; grid-column: 1; padding: 0; font: 700 1rem/1 var(--font-sans); color: var(--ember) !important; background: none; }
+html[data-promo="sites"] .st-seg__o.is-on .st-promo-now { color: var(--ember-ink) !important; }
 html[data-promo="sites"] .st-seg__o .is-was { grid-row: 2; grid-column: 2; margin: 0; font: 400 12px/1 var(--font-mono); opacity: 0.75; }
 
 .st-promo-save { margin: 6px 0 0; font: 400 0.8125rem/1.4 var(--font-mono); color: var(--lime); }
@@ -30,10 +30,10 @@ html[data-promo="sites"] .st-seg__o .is-was { grid-row: 2; grid-column: 2; margi
 
 .st-promo-bar {
   position: fixed;
-  top: 4rem;
+  top: 0;
   left: 0;
   right: 0;
-  z-index: 59;
+  z-index: 61;
   align-items: center;
   justify-content: center;
   gap: 4px 14px;
@@ -63,4 +63,11 @@ html[data-promo="sites"] .st-seg__o .is-was { grid-row: 2; grid-column: 2; margi
   html[data-promo="sites"] .st-seg__o { grid-template-columns: auto; row-gap: 3px; }
   html[data-promo="sites"] .st-seg__o > span { grid-column: 1; }
   html[data-promo="sites"] .st-seg__o .is-was { grid-row: 3; grid-column: 1; }
+}
+html[data-promo="sites"] .st-add.is-on .promo-now { color: var(--ember-ink); }
+@media (min-width: 601px) and (max-width: 1023px) {
+  html[data-promo="sites"] .st-rail__price .st-promo-now { display: block; width: fit-content; margin-top: 4px; font-size: 1.125rem; }
+}
+@media (min-width: 601px) and (max-width: 760px) {
+  html[data-promo="sites"] .st-rail__price { margin-bottom: 2.75rem; }
 }

@@ -78,14 +78,14 @@ export function Header() {
               <NavPanel kind="services" id="navp-services" />
               <NavPanel kind="cases" id="navp-cases" />
             </li>
-            <li className="nav__item--how">
-              <a className="nav__link" href="#approach" data-navp-plain="" data-reveal="nav">
-                <RollText>{nav.labels.how}</RollText>
-              </a>
-            </li>
             <li>
               <a className="nav__link" href="#pricing" data-navp-plain="" data-reveal="nav">
                 <RollText>{nav.labels.pricing}</RollText>
+              </a>
+            </li>
+            <li className="nav__item--how">
+              <a className="nav__link" href="#approach" data-navp-plain="" data-reveal="nav">
+                <RollText>{nav.labels.how}</RollText>
               </a>
             </li>
             {nav.about && (

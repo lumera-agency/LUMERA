@@ -16,7 +16,7 @@ import { STRINGS } from '@/components/sections/pricing/configurator/strings.js';
 import { leadForm, goToForm as glideToForm, sendLead, contactOk } from '@/components/sections/contact/lead-form.js';
 import { restorePlace, restoreScroll } from '@/lib/boot';
 import { getLenis } from '@/lib/scroll';
-import { applyPromoPrices, promoOn, promoPrice, startPromoTimer } from '@/components/promo/promo.js';
+import { applyPromoPrices, promoOn, promoPair, promoPrice } from '@/components/promo/promo.js';
 import { SPRING, slideIn, rollNumber } from './sites-rb.js';
 import { spotlight, initTilt, mountGlide, beam, beamOnView, deltaChip } from './fx-page.js';
 import { mountHow } from './fx-how.js';
@@ -134,11 +134,12 @@ function estimate({ format, design, motion: anim, three, second }) {
   return { sum, min: row.weeks[0] > 0 ? row.weeks[0] + Math.floor(extra) : 0, max: row.weeks[1] + Math.max(0, Math.ceil(extra - 0.25)) };
 }
 
-let started = false;
-/** Once per page load (React's dev double effects run it twice). */
+let startedOn = null;
+
 export function startSites({ strings = {} } = {}) {
-  if (started) return;
-  started = true;
+  const page = document.querySelector('main#main');
+  if (!page || startedOn === page) return;
+  startedOn = page;
   words = strings;
   boot();
 }
@@ -193,7 +194,6 @@ function initPromo() {
     was.after(now);
   }
   applyPromoPrices();
-  startPromoTimer();
 }
 
 function promoCalc(sum) {
@@ -987,7 +987,11 @@ function initCalc() {
     // the prices that depend on the format
     const row = TABLE[state.format];
     const optPrice = { design: row.design[0], motion: row.motion[0], three: TABLE.three[0], lang: row.lang[0] };
-    for (const el of $$('[data-oprice]', form)) el.textContent = `+${money(optPrice[el.dataset.oprice])}`;
+    for (const el of $$('[data-oprice]', form)) {
+      const price = optPrice[el.dataset.oprice];
+      if (promoActive && price) el.innerHTML = `+${promoPair(money(price), money(promoPrice(price)))}`;
+      else el.textContent = `+${money(price)}`;
+    }
     // the sample site of this format and design, with the extras on it
     preview?.update({
       // (owner, 14 Oct: animation is in every format's price: every sample moves)

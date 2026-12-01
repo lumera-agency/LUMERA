@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { BUNDLES, DEFAULT_CONFIG, PRICING, calculateProject, money } from "@/components/sections/pricing/configurator/engine.js";
 import { LANDING_PLUS } from "@/components/sites/facts";
 import { AUDIT, PRODUCTS } from "@/components/sections/ai-page/prices";
+import { saleSum } from "@/components/promo/promo.js";
 
 /**
  * The studio's services as the structured data (components/seo/graph) and /llms.txt describe them: each one's name and
@@ -45,10 +46,10 @@ export async function services(locale: string): Promise<ServiceInfo[]> {
       desc: t("what.1.desc"),
       // the formats, «від» on the page (sites/facts: the engine's, Лендінг+ the page's own)
       prices: [
-        { name: t("sites.f.landing.t"), sum: f.landing.price, from: true },
-        { name: t("sites.f.plus.t"), sum: LANDING_PLUS.price, from: true },
-        { name: t("sites.f.corp.t"), sum: f.corporate.price, from: true },
-        { name: t("sites.f.shop.t"), sum: f.ecommerce.price, from: true },
+        { name: t("sites.f.landing.t"), sum: saleSum(f.landing.price), from: true },
+        { name: t("sites.f.plus.t"), sum: saleSum(LANDING_PLUS.price), from: true },
+        { name: t("sites.f.corp.t"), sum: saleSum(f.corporate.price), from: true },
+        { name: t("sites.f.shop.t"), sum: saleSum(f.ecommerce.price), from: true },
       ],
     },
     {
