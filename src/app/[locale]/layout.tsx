@@ -34,7 +34,6 @@ export function generateStaticParams() {
 /** Only uk and ru are pages: any other first segment is a 404 that renders nothing (the 13 Nov audit: a crafted
  *  /<something with a dot> reached generateMetadata and came out with a canonical and og:url on a foreign host). */
 export const dynamicParams = false;
-export const revalidate = 3600;
 
 export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Promise<Metadata> {
   const { locale } = await params;
