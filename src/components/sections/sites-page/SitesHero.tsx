@@ -24,6 +24,8 @@ import { TitleFx } from "@/components/sites/hero-fx/TitleFx";
  * from the start here). Rules: sites-hero.css.
  */
 const FORMATS = [
+  // «Шаблон від $200» first (the owner, 1 Dec 2026: «добавь также к херо новый формат за 200»)
+  { key: "template", name: "hg.f0" },
   { key: "landing", name: "hg.f1" },
   { key: "corporate", name: "hg.f2" },
   { key: "ecommerce", name: "hg.f3" },

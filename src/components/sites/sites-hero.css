@@ -662,10 +662,10 @@ html.motion .st-hg .ai-hero__rock.is-live .ai-hero__canvas { animation: st-drop-
   html:lang(ru) .st-hg .st-h1--two :is(.st-h1__a, .st-h1__b) { top: calc(var(--oy) - 51 * var(--v)); font-size: 2.6em; }
   html:lang(uk) .st-hg .st-h1--two .st-h1__b { left: calc(var(--ox) + 1048 * var(--u)); }
   html:lang(ru) .st-hg .st-h1--two .st-h1__b { left: calc(var(--ox) + 974 * var(--u)); }
-  /* «ПІД КЛЮЧ.» to the right of the droplet: wider than «САЙТІВ.» was, at the old size the droplet hid its «П»; the same
-     middle line as before */
-  html:lang(uk) .st-hg .st-h1--two .st-h1__s { top: calc(var(--oy) + 450 * var(--v) - 177 * var(--u)); font-size: 1.98em; }
-  html:lang(ru) .st-hg .st-h1--two .st-h1__s { top: calc(var(--oy) + 450 * var(--v) - 172 * var(--u)); font-size: 1.85em; }
+  /* «ПІД КЛЮЧ.» to the right of the droplet: wider than «САЙТІВ.» was, at the old size the droplet hid its «П». A little
+     above the old middle line: the line under it went up a price row (four prices) */
+  html:lang(uk) .st-hg .st-h1--two .st-h1__s { top: calc(var(--oy) + 450 * var(--v) - 197 * var(--u)); font-size: 1.98em; }
+  html:lang(ru) .st-hg .st-h1--two .st-h1__s { top: calc(var(--oy) + 450 * var(--v) - 192 * var(--u)); font-size: 1.85em; }
 }
 @media (max-width: 760px), (min-width: 761px) and (max-aspect-ratio: 999/1000), (orientation: landscape) and (max-height: 500px) {
   /* upright: «СТВОРЕННЯ» and «ПІД КЛЮЧ.» never wider than the column (the screen less 2 × 20 px) */
@@ -678,4 +678,10 @@ html.motion .st-hg .ai-hero__rock.is-live .ai-hero__canvas { animation: st-drop-
    facts starts right below the field, so the line stays out there (the thanks say the 15 minutes anyway) */
 @media (min-width: 761px) and (min-aspect-ratio: 1/1) and (min-height: 501px) and (max-height: 760px) {
   .st-hg .st-ask__note { display: none !important; }
+}
+/* four prices since 1 Dec 2026 («Шаблон від $200» first): on the computer's sheet the price corner is one row (57 units)
+   taller, so its top and the line above it go up by that much; the sheet's bottom stays where it was */
+@media (min-width: 761px) and (min-aspect-ratio: 1/1) and (min-height: 501px) {
+  .st-hg .st-hg__corner--bl { top: calc(var(--oy) + 900 * var(--v) - 307 * var(--u)); }
+  .st-hg .st-hg__sub { bottom: calc(var(--hg-h) - var(--oy) - 900 * var(--v) + 307 * var(--u) + 40 * var(--u)); }
 }
