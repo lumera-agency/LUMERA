@@ -477,6 +477,7 @@ function initScenes() {
     'stage-plus': playDev,
     'stage-corp': playDev, // (16 Oct: the fan of cards is gone; the site scrolls through its pages)
     'stage-shop': playDev,
+    'stage-tpl': playDev, // («Шаблон», 1 Dec 2026: the client site the switch shows tours as the samples do)
     how: playHow,
   };
   for (const el of $$('[data-scene]')) {
@@ -710,7 +711,8 @@ function initStagePages(room) {
 }
 
 function playDev(scene) {
-  const art = scene.el;
+  // (the template's two client sites share one frame: the one the switch shows is the one that tours)
+  const art = $('.st-ex__item:not([hidden])', scene.el) || scene.el;
   const deskImg = $('.st-dev__desk .st-dev__img', art);
   const desk = $('.st-dev__desk .st-dev__col', art) || deskImg;
   const deskVp = $('.st-dev__desk .st-dev__vp', art);
@@ -735,12 +737,14 @@ function playDev(scene) {
 function runDev(scene, desk, deskVp, phoneImg, phoneVp, ruler) {
   const range = desk && deskVp ? Math.max(0, desk.getBoundingClientRect().height - deskVp.clientHeight) : 0;
   if (!range) return null;
-  const down = Math.min(9000, (range / 150) * 1000); // about 150 px a second on the computer
-  const hold = 900, rest = 800, back = 1100;
+  // (the owner, 1 Dec 2026: «плавнее, не так быстро» on every format: about 95 px a second, at least 4 s and at most
+  // 15 s down (it was 150 px and 9 s: a long page ran at 450 px a second); longer rests and a softer way back)
+  const down = Math.min(15000, Math.max(4000, (range / 95) * 1000));
+  const hold = 1200, rest = 1200, back = 2000;
   const T = hold + down + rest + back;
   const frames = (r) => [
     { transform: 'none' },
-    { transform: 'none', offset: hold / T, easing: 'cubic-bezier(0.45, 0, 0.25, 1)' },
+    { transform: 'none', offset: hold / T, easing: 'cubic-bezier(0.37, 0, 0.63, 1)' },
     { transform: `translateY(${-r}px)`, offset: (hold + down) / T },
     { transform: `translateY(${-r}px)`, offset: (hold + down + rest) / T, easing: EASE_IO },
     { transform: 'none' },
@@ -1253,7 +1257,15 @@ function initExamples() {
     }
   };
   for (const box of boxes) {
-    for (const b of $$('[data-ex-show]', box)) b.addEventListener('click', () => show(b.dataset.exShow));
+    for (const b of $$('[data-ex-show]', box)) {
+      b.addEventListener('click', () => {
+        if (b.getAttribute('aria-pressed') === 'true') return;
+        show(b.dataset.exShow);
+        // block 2's frame tours the site just shown, from its top (the calculator's shows the first screen only)
+        const scene = scenes.find((s) => s.el.dataset.scene === 'stage-tpl');
+        if (scene && !scene.el.closest('.st-stage')?.hidden) { finish(scene); setTimeout(() => request(scene, true), 80); }
+      });
+    }
     for (const a of $$('[data-ex-open]', box)) {
       a.addEventListener('click', () => {
         try { window.ecloTrack?.('example_open', { format: 'template', target: a.dataset.exOpen }); } catch { /* the link opens anyway */ }
@@ -1327,9 +1339,10 @@ function initTabs() {
   // with the page's load (block 2 is a screen down), about 1.1 MB the first screen never shows (10 Nov 2026). On a
   // phone another format's as its tab is pressed (the phone audit: all ten, 2.2 MB, came at the page's load). The
   // blurred stand-in covers the moment either way
-  const stills = $$('.st-stage img:not(.st-ex__img)', room);
+  const stills = $$('.st-stage img:not(.st-ex__still)', room);
   const eager = (imgs) => { for (const img of imgs) img.loading = 'eager'; };
-  const stageImgs = (f) => $$(`.st-stage[data-fmt="${f}"] img`, room);
+  // (the template's: only the client site its switch shows)
+  const stageImgs = (f) => $$(`.st-stage[data-fmt="${f}"] img`, room).filter((img) => !img.closest('.st-ex__item[hidden]'));
   let near2 = false;
   const near = new IntersectionObserver((es) => {
     if (!es.some((e) => e.isIntersecting)) return;

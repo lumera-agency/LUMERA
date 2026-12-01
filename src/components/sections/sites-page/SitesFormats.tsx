@@ -61,7 +61,8 @@ export async function SitesFormats({ facts: F }: { facts: SitesFacts }) {
           {/* 01 «Шаблон» (the owner, 1 Dec 2026): first, as the prices go up; «Лендінг» stays the one open at the start */}
           <button className="st-rail__t" type="button" role="tab" id="fmt-tab-template" aria-controls="fmt-stage-template" aria-selected="false" tabIndex={-1} data-tab="template">
             <span className="st-rail__n" aria-hidden="true">01</span>
-            <b className="st-rail__name">{t("f.tpl.t")}</b>
+            {/* (the owner, 1 Dec 2026: «это тоже лендинг», with «шаблон» under it, as «унікальний дизайн» is under the $500 one) */}
+            <b className="st-rail__name">{t("f.landing.t")}</b>
             <span className="st-rail__vol">{t("f.tpl.s")}</span>
             <span className="st-rail__price"><span>{t("from")}</span> <b data-fprice="template">{F.template}</b></span>
             <span className="st-rail__go" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#ico-arrow" /></svg></span>

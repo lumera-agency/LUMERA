@@ -153,7 +153,7 @@
       "landing": {
         "m": "Односторінковий сайт (лендінг пейдж) або <nw>сайт-візитка · до 10 блоків</nw>",
         "p": "Коли треба розповісти про одну послугу.",
-        "s": "до 10 блоків",
+        "s": "унікальний дизайн",
         "t": "Лендінг"
       },
       "plus": {
@@ -172,7 +172,7 @@
       },
       "tpl": {
         "t": "Шаблон",
-        "s": "готовий сайт під вашу нішу",
+        "s": "шаблон",
         "m": "Готовий сайт під вашу нішу · 7 блоків",
         "p": "Коли сайт потрібен швидко й недорого. Беремо перевірену структуру й ставимо ваш логотип, кольори, фото й тексти.",
         "no": "Без унікального дизайну, квізу, калькулятора й анімацій — це у форматі «Лендінг».",
@@ -381,11 +381,19 @@
       "tpl": {
         "volter": {
           "d": "/img/sites/tpl-volter-d.webp",
-          "m": "/img/sites/tpl-volter-m.webp"
+          "m": "/img/sites/tpl-volter-m.webp",
+          "full": "/img/sites/tpl-volter-full.webp",
+          "fullm": "/img/sites/tpl-volter-full-m.webp",
+          "dh": "5625",
+          "mh": "8462"
         },
         "airfrost": {
           "d": "/img/sites/tpl-airfrost-d.webp",
-          "m": "/img/sites/tpl-airfrost-m.webp"
+          "m": "/img/sites/tpl-airfrost-m.webp",
+          "full": "/img/sites/tpl-airfrost-full.webp",
+          "fullm": "/img/sites/tpl-airfrost-full-m.webp",
+          "dh": "5073",
+          "mh": "8462"
         }
       }
     },
@@ -697,7 +705,7 @@
           "n": "Volter",
           "t": "Приклад: Volter — резервне живлення для дому",
           "d": "Сайт, який ми зробили для клієнта. Квіз і калькулятор на ньому — додаткові блоки.",
-          "alt": "Перший екран сайту Volter",
+          "alt": "Сторінка сайту Volter",
           "url": "https://volter.co.ua",
           "host": "volter.co.ua"
         },
@@ -705,7 +713,7 @@
           "n": "Airfrost",
           "t": "Приклад: Airfrost — чистка й заправка кондиціонерів у Дніпрі та Києві",
           "d": "Сайт, який ми зробили для клієнта.",
-          "alt": "Перший екран сайту Airfrost",
+          "alt": "Сторінка сайту Airfrost",
           "url": "https://airfrost.com.ua/",
           "host": "airfrost.com.ua"
         }

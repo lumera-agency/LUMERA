@@ -153,7 +153,7 @@
       "landing": {
         "m": "Одностраничный сайт (лендинг пейдж) или <nw>сайт-визитка · до 10 блоков</nw>",
         "p": "Когда нужно рассказать об одной услуге.",
-        "s": "до 10 блоков",
+        "s": "уникальный дизайн",
         "t": "Лендинг"
       },
       "plus": {
@@ -172,7 +172,7 @@
       },
       "tpl": {
         "t": "Шаблон",
-        "s": "готовый сайт под вашу нишу",
+        "s": "шаблон",
         "m": "Готовый сайт под вашу нишу · 7 блоков",
         "p": "Когда сайт нужен быстро и недорого. Берём проверенную структуру и ставим ваш логотип, цвета, фото и тексты.",
         "no": "Без уникального дизайна, квиза, калькулятора и анимаций — это в формате «Лендинг».",
@@ -381,11 +381,19 @@
       "tpl": {
         "volter": {
           "d": "/img/sites/tpl-volter-d-ru.webp",
-          "m": "/img/sites/tpl-volter-m-ru.webp"
+          "m": "/img/sites/tpl-volter-m-ru.webp",
+          "full": "/img/sites/tpl-volter-full-ru.webp",
+          "fullm": "/img/sites/tpl-volter-full-m-ru.webp",
+          "dh": "5625",
+          "mh": "8462"
         },
         "airfrost": {
           "d": "/img/sites/tpl-airfrost-d-ru.webp",
-          "m": "/img/sites/tpl-airfrost-m-ru.webp"
+          "m": "/img/sites/tpl-airfrost-m-ru.webp",
+          "full": "/img/sites/tpl-airfrost-full-ru.webp",
+          "fullm": "/img/sites/tpl-airfrost-full-m-ru.webp",
+          "dh": "5070",
+          "mh": "8462"
         }
       }
     },
@@ -697,7 +705,7 @@
           "n": "Volter",
           "t": "Пример: Volter — резервное питание для дома",
           "d": "Сайт, который мы сделали для клиента. Квиз и калькулятор на нём — дополнительные блоки.",
-          "alt": "Первый экран сайта Volter",
+          "alt": "Страница сайта Volter",
           "url": "https://volter.co.ua/ru",
           "host": "volter.co.ua/ru"
         },
@@ -705,7 +713,7 @@
           "n": "Airfrost",
           "t": "Пример: Airfrost — чистка и заправка кондиционеров в Днепре и Киеве",
           "d": "Сайт, который мы сделали для клиента.",
-          "alt": "Первый экран сайта Airfrost",
+          "alt": "Страница сайта Airfrost",
           "url": "https://airfrost.com.ua/ru/",
           "host": "airfrost.com.ua/ru"
         }

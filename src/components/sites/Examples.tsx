@@ -15,7 +15,7 @@ type T = Awaited<ReturnType<typeof getTranslations<"sites">>>;
  */
 export function Examples({ t, compact = false }: { t: T; compact?: boolean }) {
   return (
-    <div className={compact ? "st-ex st-ex--calc" : "st-stage__art st-ex"} data-ex="">
+    <div className={compact ? "st-ex st-ex--calc" : "st-stage__art st-ex"} data-ex="" data-scene={compact ? undefined : "stage-tpl"}>
       {/* the switch first: which site the frame shows (the same one in block 2 and in the calculator) */}
       <div className="st-ex__sw" role="group" aria-label={t("tpl.ex.label")}>
         {EXAMPLES.map((k, i) => (
@@ -28,12 +28,22 @@ export function Examples({ t, compact = false }: { t: T; compact?: boolean }) {
             <div className="st-dev__desk">
               <div className="st-dev__bar"><i /><i /><i /><span>{t(`tpl.ex.${k}.host`)}</span></div>
               <div className="st-dev__vp st-ex__vp">
-                <img className="st-ex__img" src={t(`img.tpl.${k}.d`)} width={1440} height={936} alt={t(`tpl.ex.${k}.alt`)} loading="lazy" decoding="async" />
+                {/* block 2: the whole page, toured as the other formats' samples are (sites-runtime: the address set and the
+                    still sliced with theirs, playDev); the calculator: the first screen only */}
+                {compact ? (
+                  <img className="st-ex__img" src={t(`img.tpl.${k}.d`)} width={1440} height={936} alt={t(`tpl.ex.${k}.alt`)} loading="lazy" decoding="async" />
+                ) : (
+                  <img className="st-dev__img st-ex__still" width={900} height={Number(t(`img.tpl.${k}.dh`))} alt={t(`tpl.ex.${k}.alt`)} loading="lazy" decoding="async" data-src={t(`img.tpl.${k}.full`)} />
+                )}
               </div>
             </div>
             <div className="st-dev__phone">
               <div className="st-dev__vp st-ex__vp">
-                <img className="st-ex__img" src={t(`img.tpl.${k}.m`)} width={450} height={950} alt="" loading="lazy" decoding="async" />
+                {compact ? (
+                  <img className="st-ex__img" src={t(`img.tpl.${k}.m`)} width={450} height={950} alt="" loading="lazy" decoding="async" />
+                ) : (
+                  <img className="st-dev__img st-ex__still" width={300} height={Number(t(`img.tpl.${k}.mh`))} alt="" loading="lazy" decoding="async" data-src={t(`img.tpl.${k}.fullm`)} />
+                )}
               </div>
             </div>
           </div>
