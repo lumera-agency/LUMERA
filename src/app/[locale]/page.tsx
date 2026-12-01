@@ -17,7 +17,7 @@ import { Contact } from "@/components/sections/contact/Contact";
 import { mainFaqItems } from "@/components/sections/faq/items";
 import { PageJsonLd } from "@/components/seo/graph";
 import { PromoBar } from "@/components/sites/SitesPromo";
-import { PromoPage } from "@/components/promo/PromoPage";
+import { PromoPage } from "@/components/sale/PromoPage";
 import { aiHref } from "@/components/ai/links";
 
 /**

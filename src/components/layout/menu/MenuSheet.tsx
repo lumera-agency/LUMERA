@@ -19,7 +19,7 @@ import { LogoContent } from "@/components/ui/logo/Logo";
 import { ButtonLink } from "@/components/ui/button/Button";
 import { LangSwitch } from "@/components/layout/lang-switch/LangSwitch";
 import { useSiteNav } from "@/components/layout/site-nav/SiteNavProvider";
-import { SalePrice } from "@/components/promo/SalePrice";
+import { SalePrice } from "@/components/sale/SalePrice";
 import { PhoneIcon, TelegramIcon, ViberIcon } from "@/components/layout/site-nav/Contacts";
 import { menu, useMenuOpen } from "./menu-store";
 import "./menu-sheet.css";

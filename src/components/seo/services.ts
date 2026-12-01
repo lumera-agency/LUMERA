@@ -2,7 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { BUNDLES, DEFAULT_CONFIG, PRICING, calculateProject, money } from "@/components/sections/pricing/configurator/engine.js";
 import { LANDING_PLUS } from "@/components/sites/facts";
 import { AUDIT, PRODUCTS } from "@/components/sections/ai-page/prices";
-import { saleSum } from "@/components/promo/promo.js";
+import { saleSum } from "@/components/sale/promo.js";
 
 /**
  * The studio's services as the structured data (components/seo/graph) and /llms.txt describe them: each one's name and

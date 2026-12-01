@@ -3,7 +3,7 @@ import { getSiteNav } from "@/content/site-nav";
 import { MailIcon, PhoneIcon, TelegramIcon, ViberIcon } from "@/components/layout/site-nav/Contacts";
 import { aiHref } from "@/components/ai/links";
 import { FooterCases } from "./FooterCases";
-import { SalePrice } from "@/components/promo/SalePrice";
+import { SalePrice } from "@/components/sale/SalePrice";
 
 /**
  * The footer's map of the site, on every page: the services with their «від» prices, the clients' cases, the studio's

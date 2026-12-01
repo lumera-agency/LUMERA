@@ -2,8 +2,8 @@ import { getTranslations } from "next-intl/server";
 import { getPathname } from "@/i18n/navigation";
 import { PRICING, money } from "@/components/sections/pricing/configurator/engine.js";
 import { PRODUCTS } from "@/components/sections/ai-page/prices";
-import { promoPrice } from "@/components/promo/promo.js";
-import type { Sale } from "@/components/promo/SalePrice";
+import { promoPrice } from "@/components/sale/promo.js";
+import type { Sale } from "@/components/sale/SalePrice";
 import { CONTACTS, phoneText, telHref, telegramHref, viberHref } from "@/config/contacts";
 import { SITE_NAV } from "./nav";
 

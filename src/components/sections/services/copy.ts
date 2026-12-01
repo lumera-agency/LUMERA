@@ -6,7 +6,7 @@
 import { PRICING, money, applyBundle, calculateProject } from "@/components/sections/pricing/configurator/engine.js";
 import { STRINGS } from "@/components/sections/pricing/configurator/strings.js";
 import { PRODUCTS } from "@/components/sections/ai-page/prices";
-import { saleSum } from "@/components/promo/promo.js";
+import { saleSum } from "@/components/sale/promo.js";
 
 const once = (id: string) => calculateProject(applyBundle(id)).once as number;
 

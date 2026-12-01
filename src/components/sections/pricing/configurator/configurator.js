@@ -30,7 +30,7 @@ import { STRINGS } from './strings.js';
 import { mountPreview } from '@/components/sites/runtime/sites-pv.js';
 import { getLenis } from '@/lib/scroll';
 import { mountAdsFlow } from './ads-flow.js';
-import { promoOn, promoPair, promoPrice } from '@/components/promo/promo.js';
+import { promoOn, promoPair, promoPrice } from '@/components/sale/promo.js';
 import { telegramHref } from '@/config/contacts';
 import '@/components/sites/sites-pv.css';
 import '@/components/sites/clinic/clinic.css';

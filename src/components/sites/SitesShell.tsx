@@ -11,7 +11,7 @@ import { AiSprite } from "@/components/ai/parts";
 import { aiHref } from "@/components/ai/links";
 import { SitesRuntime } from "./SitesRuntime";
 import { PromoBar } from "./SitesPromo";
-import { PromoPage } from "@/components/promo/PromoPage";
+import { PromoPage } from "@/components/sale/PromoPage";
 import { sitesFacts } from "./facts";
 // the main page's header styles, the AI pages' blocks (this page is built from the same kit), then this page's own.
 // The samples' styles (sites-pv.css, clinic, shop) come with the page's script, not in its HTML: runtime/sites-runtime.js

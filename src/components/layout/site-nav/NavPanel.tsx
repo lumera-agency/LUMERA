@@ -10,7 +10,7 @@
 import { usePathname } from "@/i18n/navigation";
 import { useSiteNav } from "./SiteNavProvider";
 import type { NavPanelId } from "./disclosure";
-import { SalePrice } from "@/components/promo/SalePrice";
+import { SalePrice } from "@/components/sale/SalePrice";
 import "./nav-panel.css";
 
 function Arrow() {

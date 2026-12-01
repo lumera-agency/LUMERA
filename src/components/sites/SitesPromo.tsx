@@ -1,8 +1,8 @@
 import { getTranslations } from "next-intl/server";
 import { ArrowIcon } from "@/components/ui/icons/ArrowIcon";
 import "./sites-promo.css";
-import "@/components/promo/promo.css";
-import { PROMO_FILL } from "@/components/promo/promo.js";
+import "@/components/sale/promo.css";
+import { PROMO_FILL } from "@/components/sale/promo.js";
 
 type T = Awaited<ReturnType<typeof getTranslations<"sites">>>;
 

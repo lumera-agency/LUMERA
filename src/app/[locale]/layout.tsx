@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
-import "@/components/promo/promo.css";
+import "@/components/sale/promo.css";
 import { allowIndexing, siteUrl, studioName } from "@/config/site";
 import { LogoSprite } from "@/components/ui/logo/LogoSprite";
 import { InvertCursor } from "@/components/fx/invert-cursor/InvertCursor";
@@ -20,7 +20,7 @@ import { Preloader } from "@/components/fx/preloader/Preloader";
 import { PreloaderRelease } from "@/components/fx/preloader/PreloaderRelease";
 import { PerfProbe } from "@/components/fx/lite/PerfProbe";
 import { EARLY_SCRIPT } from "@/lib/perf/early";
-import { PROMO_EARLY } from "@/components/promo/promo.js";
+import { PROMO_EARLY } from "@/components/sale/promo.js";
 import { GA4_SCRIPT } from "@/lib/analytics/ga4";
 import { CLARITY_SCRIPT } from "@/lib/analytics/clarity";
 

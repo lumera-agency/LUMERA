@@ -16,7 +16,7 @@ import { STRINGS } from '@/components/sections/pricing/configurator/strings.js';
 import { leadForm, goToForm as glideToForm, sendLead, contactOk } from '@/components/sections/contact/lead-form.js';
 import { restorePlace, restoreScroll } from '@/lib/boot';
 import { getLenis } from '@/lib/scroll';
-import { applyPromoPrices, promoOn, promoPair, promoPrice } from '@/components/promo/promo.js';
+import { applyPromoPrices, promoOn, promoPair, promoPrice } from '@/components/sale/promo.js';
 import { SPRING, slideIn, rollNumber } from './sites-rb.js';
 import { spotlight, initTilt, mountGlide, beam, beamOnView, deltaChip } from './fx-page.js';
 import { mountHow } from './fx-how.js';
