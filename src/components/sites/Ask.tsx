@@ -11,7 +11,7 @@ export type AskText = { btn: string; label: string; send: string; err: string; f
  * `id` prefixes the ids the field and its error refer to by (the first screen's stay st-ask-row, st-ask-in, st-ask-err).
  * Without scripts the pill does nothing: the page's other ways to write stay.
  */
-export function Ask({ id, form, pkg, locale, text, className }: { id: string; form: string; pkg?: string; locale: string; text: AskText; className?: string }) {
+export function Ask({ id, form, pkg, locale, text, className, variant = "primary" }: { id: string; form: string; pkg?: string; locale: string; text: AskText; className?: string; variant?: "primary" | "line" }) {
   return (
     <form className={className ? `st-ask ${className}` : "st-ask"} data-ask={form} data-endpoint="/api/lead" data-clarity-mask="true" noValidate aria-label={text.btn}>
       <input type="hidden" name="lang" defaultValue={locale} />
@@ -24,7 +24,8 @@ export function Ask({ id, form, pkg, locale, text, className }: { id: string; fo
           Fax <input type="text" name="fax" tabIndex={-1} autoComplete="off" />
         </label>
       </div>
-      <button className="btn btn--primary st-ask__open" type="button" aria-expanded="false" aria-controls={`${id}-row`} data-ask-open="">
+      {/* (a second way to ask beside a filled one is the outlined button: «Шаблон чи свій дизайн») */}
+      <button className={`btn ${variant === "line" ? "btn--line" : "btn--primary"} st-ask__open`} type="button" aria-expanded="false" aria-controls={`${id}-row`} data-ask-open="">
         <span className="btn__label">{text.btn}</span>
         <ArrowIcon />
       </button>

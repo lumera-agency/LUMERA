@@ -6,6 +6,7 @@ import { aiRich as R } from "@/components/ai/rich";
 import type { SitesFacts } from "@/components/sites/facts";
 import { Ask } from "@/components/sites/Ask";
 import { Examples } from "@/components/sites/Examples";
+import { Compare, CompareOpen } from "@/components/sites/Compare";
 
 /**
  * 2 · Формати (ivory): the four formats as a rail of tabs (all four prices at once) and one stage with the sample
@@ -118,8 +119,10 @@ export async function SitesFormats({ facts: F }: { facts: SitesFacts }) {
                   text={{ btn: t("tpl.ask.btn"), label: t("hg.ask.l"), send: t("hg.ask.send"), err: t("hg.ask.err"), fail: t("x.form.fail._"), done: t("hg.ask.done"), note: t("tpl.ask.note") }}
                 />
               </div>
+              <CompareOpen t={t} from="template" />
             </div>
             <Examples t={t} />
+            <Compare t={t} F={F} locale={locale} from="template" />
           </div>
           <div className="st-stage" id="fmt-stage-landing" role="tabpanel" aria-labelledby="fmt-tab-landing" data-fmt="landing">
             <div className="st-stage__copy">
@@ -134,6 +137,7 @@ export async function SitesFormats({ facts: F }: { facts: SitesFacts }) {
                 <button className="st-more2" type="button" aria-haspopup="dialog" aria-controls="dlg-landing" data-open="dlg-landing"><span>{t("more")}</span><i aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ico-plus" /></svg></i></button>
                 <button className="st-ghost" type="button" data-calc-format="landing"><span>{t("count")}</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4.5v15M6 13.5l6 6 6-6" /></svg></button>
               </div>
+              <CompareOpen t={t} from="landing" />
             </div>
             <div className="st-stage__art" data-scene="stage-landing" aria-hidden="true">
               <div className="st-dev st-dev--landing">
@@ -143,6 +147,7 @@ export async function SitesFormats({ facts: F }: { facts: SitesFacts }) {
                 
               </div>
             </div>
+            <Compare t={t} F={F} locale={locale} from="landing" />
           </div>
           <div className="st-stage" id="fmt-stage-landingPlus" role="tabpanel" aria-labelledby="fmt-tab-landingPlus" data-fmt="landingPlus" hidden>
             <div className="st-stage__copy">

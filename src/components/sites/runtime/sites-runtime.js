@@ -163,6 +163,7 @@ async function boot() {
   initCalcLead();
   initAsk();
   initExamples();
+  initCompare();
   initFormatLinks();
   initHow();
   initTabs();
@@ -1216,6 +1217,28 @@ function askBox(box) {
       go.removeAttribute('aria-busy');
     }
   });
+}
+
+/* ---------- 2 · «Шаблон чи свій дизайн» (the owner's spec, 1 Dec 2026, stage 2): the link under the template's stage
+   and under the landing's opens that stage's table across it (the button says so; a second press closes it). Each
+   opening counts as compare_open {from}; the table's two ways to ask are the page's one-field requests (initAsk). When
+   the table starts below the screen, the page brings its top into sight under the header ---------- */
+function initCompare() {
+  for (const btn of $$('[data-cmp-open]')) {
+    const panel = document.getElementById(btn.getAttribute('aria-controls'));
+    if (!panel) continue;
+    btn.addEventListener('click', () => {
+      const open = btn.getAttribute('aria-expanded') !== 'true';
+      btn.setAttribute('aria-expanded', String(open));
+      panel.hidden = !open;
+      if (!open) return;
+      try { window.ecloTrack?.('compare_open', { from: btn.dataset.cmpOpen }); } catch { /* the table opens anyway */ }
+      requestAnimationFrame(() => {
+        const top = panel.getBoundingClientRect().top;
+        if (top > window.innerHeight - 140) window.scrollBy({ top: top - 96, behavior: motion ? 'smooth' : 'instant' });
+      });
+    });
+  }
 }
 
 /* ---------- 2 · «Шаблон»'s two client sites (the owner, 1 Dec 2026: Volter and Airfrost, «один ценой сегмент»): one at
