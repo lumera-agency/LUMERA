@@ -253,7 +253,7 @@ export function MenuSheet({ links, cta, home }: { links?: readonly NavLink[]; ct
                       <span>{s.short}</span>
                     </span>
                     {s.price ? (
-                      <span className="menu-sheet__price" data-menu-fade="">
+                      <span className="menu-sheet__price" data-menu-fade="" data-promo-price={s.promo ? "" : undefined}>
                         {s.price}
                       </span>
                     ) : (

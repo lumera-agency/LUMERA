@@ -16,6 +16,7 @@ import { STRINGS } from '@/components/sections/pricing/configurator/strings.js';
 import { leadForm, goToForm as glideToForm, sendLead, contactOk } from '@/components/sections/contact/lead-form.js';
 import { restorePlace, restoreScroll } from '@/lib/boot';
 import { getLenis } from '@/lib/scroll';
+import { applyPromoPrices, promoOn, promoPrice, startPromoTimer } from '@/components/promo/promo.js';
 import { SPRING, slideIn, rollNumber } from './sites-rb.js';
 import { spotlight, initTilt, mountGlide, beam, beamOnView, deltaChip } from './fx-page.js';
 import { mountHow } from './fx-how.js';
@@ -149,6 +150,7 @@ async function boot() {
   readEngine(e);
   strings = s?.[lang()] ?? null;
   fillFacts();
+  initPromo();
   initPicks();
   initSticky();
   initToTop();
@@ -165,6 +167,39 @@ async function boot() {
   initCards();
   initMarks();
   arrive();
+}
+
+let promoActive = false;
+
+function initPromo() {
+  if (!promoOn()) return;
+  promoActive = true;
+  document.documentElement.dataset.promo = 'sites';
+  for (const was of $$('[data-fprice]')) {
+    const base = estimate({ format: was.dataset.fprice, design: 'essential' });
+    was.classList.add('is-was');
+    was.setAttribute('aria-hidden', 'true');
+    const now = document.createElement(was.tagName === 'EM' ? 'em' : 'b');
+    now.className = 'st-promo-now';
+    now.textContent = money(promoPrice(base.sum));
+    was.after(now);
+  }
+  for (const was of [$('[data-calc-price]'), $('[data-sumbar-price]')].filter(Boolean)) {
+    was.classList.add('is-was');
+    was.setAttribute('aria-hidden', 'true');
+    const now = document.createElement('b');
+    now.className = 'st-promo-now';
+    now.dataset.promoCalc = '';
+    was.after(now);
+  }
+  applyPromoPrices();
+  startPromoTimer();
+}
+
+function promoCalc(sum) {
+  if (!promoActive) return;
+  for (const el of $$('[data-promo-calc]')) el.textContent = money(promoPrice(sum));
+  for (const el of $$('[data-promo-save]')) el.textContent = money(sum - promoPrice(sum));
 }
 
 /* ---------- prices and weeks on the page: [data-fprice] / [data-fweeks] = a format; [data-price-line] = text with
@@ -929,8 +964,9 @@ function initCalc() {
       groups.push([`${n} · +${money(row.lang[0])}`, list('secondLanguage', 'sites.inc.lang', 3)]);
     }
     const weeks = weeksText(est.min, est.max);
-    lines.push(`${t('sites.calc.total', 'Разом')} — ${money(est.sum)} ${text('sites.once', 'разово')}, ${weeks}`);
-    return { ...est, title: fName, extras, lines, groups, weeks, priceText: money(est.sum) };
+    const leadPrice = promoActive ? `${money(promoPrice(est.sum))} (−50%, ${money(est.sum)})` : money(est.sum);
+    lines.push(`${t('sites.calc.total', 'Разом')} — ${leadPrice} ${text('sites.once', 'разово')}, ${weeks}`);
+    return { ...est, title: fName, extras, lines, groups, weeks, priceText: money(est.sum), leadPrice };
   };
 
   let last = '';
@@ -963,6 +999,7 @@ function initCalc() {
     out.extra.hidden = !r.extras.length;
     out.extra.textContent = r.extras.join(', ');
     const anims = rollNumber(out.price, r.priceText, { roll: roll && motion });
+    promoCalc(r.sum);
     // the payments under the sum (the owner, 30 Nov 2026): a company site and a shop in three, a landing in two
     const three = state.format === 'corporate' || state.format === 'ecommerce';
     for (const el of out.pay) el.hidden = (el.dataset.pay === 'three') !== three;
@@ -1025,7 +1062,7 @@ function initCalc() {
   calcPlan = () => {
     const r = renderCalc(false);
     return {
-      summary: [r.title, r.extras.join(', '), `${r.priceText} ${text('sites.once', 'разово')}`, r.weeks].filter(Boolean).join(' · '),
+      summary: [r.title, r.extras.join(', '), `${r.leadPrice} ${text('sites.once', 'разово')}`, r.weeks].filter(Boolean).join(' · '),
       details: r.lines.join('\n'),
     };
   };

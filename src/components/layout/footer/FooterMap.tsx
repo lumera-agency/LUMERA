@@ -31,7 +31,7 @@ export async function FooterMap() {
             <li key={s.n}>
               <a className="footer__link" href={s.href}>
                 <span>{s.name}</span>
-                {s.price && <b>{s.price}</b>}
+                {s.price && <b data-promo-price={s.promo ? "" : undefined}>{s.price}</b>}
               </a>
             </li>
           ))}

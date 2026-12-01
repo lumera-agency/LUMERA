@@ -67,7 +67,7 @@ export function NavPanel({ kind, id }: { kind: NavPanelId; id: string }) {
                         <span className="navp__sub" key={sub.text}>
                           <span data-line="">
                             <span>{sub.text}</span>
-                            {sub.price ? <b>{sub.price}</b> : sub.tag ? <i className="navp__tag">{sub.tag}</i> : null}
+                            {sub.price ? <b data-promo-price={sub.promo ? "" : undefined}>{sub.price}</b> : sub.tag ? <i className="navp__tag">{sub.tag}</i> : null}
                           </span>
                         </span>
                       ))}
@@ -79,7 +79,7 @@ export function NavPanel({ kind, id }: { kind: NavPanelId; id: string }) {
                   )}
                   <span className="navp__foot">
                     <span data-line="">
-                      {s.price ? <span className="navp__price">{s.price}</span> : <span />}
+                      {s.price ? <span className="navp__price" data-promo-price={s.promo ? "" : undefined}>{s.price}</span> : <span />}
                       <span className="navp__go">
                         {L.more}
                         <span className="navp__disc">

@@ -19,6 +19,7 @@ import { Preloader } from "@/components/fx/preloader/Preloader";
 import { PreloaderRelease } from "@/components/fx/preloader/PreloaderRelease";
 import { PerfProbe } from "@/components/fx/lite/PerfProbe";
 import { EARLY_SCRIPT } from "@/lib/perf/early";
+import { PROMO_EARLY } from "@/components/promo/promo.js";
 import { GA4_SCRIPT } from "@/lib/analytics/ga4";
 import { CLARITY_SCRIPT } from "@/lib/analytics/clarity";
 
@@ -110,7 +111,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
       <body>
         {/* the early script (lib/perf/early.ts: the page's mode, the intro's guard) as the body's first markup, not a React <script>: it runs as the page is parsed, before anything is
             drawn, and a render in the browser (a language switch) neither runs it again nor warns about a script tag */}
-        <div style={{ display: "contents" }} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: `<script>${EARLY_SCRIPT}</script><script type="speculationrules">${PREFETCH}</script>${ANALYTICS}` }} />
+        <div style={{ display: "contents" }} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: `<script>${EARLY_SCRIPT}</script><script>${PROMO_EARLY}</script><script type="speculationrules">${PREFETCH}</script>${ANALYTICS}` }} />
         {/* the preloader on whichever page a visit starts (the owner, 12 Nov 2026: ads lead to every part of the site);
             later pages of the visit come up without it (its own clock decides). The home page's start-up leads it out
             (hero/useBoot), any other page's once it has loaded (PreloaderRelease) */}

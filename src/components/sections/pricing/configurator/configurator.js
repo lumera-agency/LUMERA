@@ -30,12 +30,17 @@ import { STRINGS } from './strings.js';
 import { mountPreview } from '@/components/sites/runtime/sites-pv.js';
 import { getLenis } from '@/lib/scroll';
 import { mountAdsFlow } from './ads-flow.js';
+import { promoOn, promoPair, promoPrice } from '@/components/promo/promo.js';
 import { telegramHref } from '@/config/contacts';
 import '@/components/sites/sites-pv.css';
 import '@/components/sites/clinic/clinic.css';
 import '@/components/sites/shop/shop.css';
 
 const escU = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const SITE_PART = /^(format|design|threeDHero|secondLanguage)\b/;
+const promoOff = (p) => (promoOn() ? p.lines.filter((l) => l.period === 'once' && l.price && SITE_PART.test(l.id)).reduce((sum, l) => sum + l.price - promoPrice(l.price), 0) : 0);
+const promoMoney = (price) => (promoOn() && price ? promoPair(money(price), money(promoPrice(price))) : money(price));
+const promoAddon = (price) => (promoOn() && price ? '+\u00a0' + promoMoney(price) : escU(addonTag(price)));
 const CHEV = '<svg width="8" height="8" viewBox="0 0 8 8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 1.5L5.5 4 3 6.5"/></svg>';
 // the site's own arrow (index.html .btn__icon): two copies, the second slides in on hover
 const ARROW = '<span class="btn__icon" aria-hidden="true"><svg class="arrow arrow--a" viewBox="0 0 24 24"><path d="M7 17 17 7M8.5 7H17v8.5"/></svg><svg class="arrow arrow--b" viewBox="0 0 24 24"><path d="M7 17 17 7M8.5 7H17v8.5"/></svg></span>';
@@ -72,6 +77,10 @@ export function mountConfigurator(el, { lang = 'uk', assets = {}, reducedMotion 
   // the sum as the AI page says it: «від $1 300» when the automation's volume varies, «після аудиту» when nothing is priced yet
   const sumText = (p) => (p.once === 0 && p.after ? t.after : (p.from ? t.from + '\u00a0' : '') + money(p.once));
   const lineText = (l) => (l.price == null ? t.after : l.price === 0 ? t.included : (l.from ? t.from + '\u00a0' : '') + money(l.price) + (l.period === 'month' ? t.perMonth : ''));
+  const nowText = (p) => sumText({ ...p, once: p.once - promoOff(p) });
+  const sumHtml = (p) => (promoOff(p) ? promoPair(escU(money(p.once)), escU(nowText(p))) : escU(sumText(p)));
+  const lineHtml = (l) => (promoOn() && l.price && SITE_PART.test(l.id) ? promoMoney(l.price) : escU(lineText(l)));
+  const lineNow = (l) => (promoOn() && l.price && SITE_PART.test(l.id) ? money(promoPrice(l.price)) + ' (−50%)' : lineText(l));
 
   /* ---------- input ---------- */
   const onClick = (e) => {
@@ -184,7 +193,7 @@ export function mountConfigurator(el, { lang = 'uk', assets = {}, reducedMotion 
     state.opener = opener;
     const p = calculateProject(state.cfg);
     ref('sheet-name').textContent = t.name(p.nameParts);
-    ref('sheet-price').textContent = sumText(p) + (p.once ? ' ' + t.once : '') + (p.monthly ? ' · +' + money(p.monthly) + t.perMonth : '');
+    ref('sheet-price').innerHTML = sumHtml(p) + (p.once ? ' ' + escU(t.once) : '') + (p.monthly ? ' · +' + money(p.monthly) + escU(t.perMonth) : '');
     sheet.showModal();
     syncPause();
     bar.classList.add('is-hidden');
@@ -340,11 +349,11 @@ export function mountConfigurator(el, { lang = 'uk', assets = {}, reducedMotion 
     const p = calculateProject(state.cfg);
     const name = t.name(p.nameParts);
     // what sections.js puts into the contact form's plan box (each part unbreakable)
-    const parts = [name, sumText(p) + (p.once ? ' ' + t.once : '')];
+    const parts = [name, nowText(p) + (p.once ? ' ' + t.once : '') + (promoOff(p) ? ' (−50%)' : '')];
     if (p.monthly) parts.push('+' + money(p.monthly) + t.perMonth);
     if (p.estimatedWeeksMin != null) parts.push(t.weeks(p.estimatedWeeksMin, p.estimatedWeeksMax));
     // and what the sum is made of, item by item, so whoever answers the request sees the whole project
-    const details = p.lines.map((l) => t.items[l.id][0] + ' — ' + lineText(l));
+    const details = p.lines.map((l) => t.items[l.id][0] + ' — ' + lineNow(l));
     if (p.aiMonthly) details.push(t.aiMonthly);
     onDiscuss?.(parts.join(' · '), { config: { ...state.cfg }, estimate: p, name, details });
   }
@@ -413,7 +422,7 @@ export function mountConfigurator(el, { lang = 'uk', assets = {}, reducedMotion 
       g.querySelectorAll('[role="radio"]').forEach((r) => { r.tabIndex = r === stop ? 0 : -1; });
     }
     // the add-ons that grow with the site show their price for the chosen format
-    ref('price-secondLanguage').textContent = addonTag(optionPrice('secondLanguage', null, cfg));
+    ref('price-secondLanguage').innerHTML = promoAddon(optionPrice('secondLanguage', null, cfg));
     // «Сайт · Реклама · Автоматизація» under the frame while ads, analytics or the automation are chosen
     ref('views').hidden = views(cfg).length < 2;
     syncView();
@@ -423,12 +432,15 @@ export function mountConfigurator(el, { lang = 'uk', assets = {}, reducedMotion 
     ref('notes').dataset.state = cfg.format === 'existing' ? 'existing' : 'site';
 
     // summary, bar
-    const once = sumText(p);
+    const once = nowText(p);
     const talk = p.once === 0 && p.after;
     ref('name').textContent = name;
     ref('name').title = name;
     ref('weeks').textContent = p.estimatedWeeksMin == null ? '' : t.weeks(p.estimatedWeeksMin, p.estimatedWeeksMax);
     ref('once').textContent = once;
+    ref('once').classList.toggle('promo-now', promoOff(p) > 0);
+    ref('was').hidden = !promoOff(p);
+    ref('was').textContent = money(p.once);
     el.classList.toggle('is-talk', talk); // nothing priced yet: «після аудиту» without «разово»
     // the assistant's support, or the part priced after the audit, under the sum
     const x = [p.aiMonthly && t.aiMonthly, p.after && !talk && t.aiAfter(t.options.ai.custom[0].toLocaleLowerCase(lang))].filter(Boolean).join(' · ');
@@ -441,10 +453,10 @@ export function mountConfigurator(el, { lang = 'uk', assets = {}, reducedMotion 
     ref('mnum').textContent = !hasAds(cfg) ? '—' : (cfg.adsManagement ? '' : '+') + money(optionPrice('adsManagement')) + t.perMonth;
     ref('mnum').dataset.tgLine = hasAds(cfg) && cfg.adsManagement ? '4' : '';
     ref('bar-name').textContent = name;
-    ref('bar-price').textContent = once;
+    ref('bar-price').innerHTML = sumHtml(p);
     ref('bar-month').textContent = p.monthly ? '+' + money(p.monthly) + t.perMonth : '';
     ref('ed-name').textContent = name;
-    ref('ed-price').textContent = once;
+    ref('ed-price').innerHTML = sumHtml(p);
     ref('ed-month').textContent = ref('bar-month').textContent;
     // the editor's card: an invitation, or (no bundle matches any more) the project put together
     const mine = !p.bundle;
@@ -454,7 +466,7 @@ export function mountConfigurator(el, { lang = 'uk', assets = {}, reducedMotion 
     ref('pnote-t').textContent = views(cfg).length > 1 ? t.previewNote.both : t.previewNote[cfg.format !== 'existing' ? 'site' : cfg.growth === 'analytics' ? 'existingStats' : 'existing'];
 
     // breakdown: the same list in both hosts (face ≥701, sheet ≤700)
-    const html = breakdown(t, p, lineText, sumText);
+    const html = breakdown(t, p, lineHtml, sumHtml);
     for (const host of all('[data-break-list]')) {
       const open = new Set([...host.querySelectorAll('.cfg-line[open]')].map((d) => d.dataset.id));
       host.innerHTML = html;
@@ -531,17 +543,17 @@ export function mountConfigurator(el, { lang = 'uk', assets = {}, reducedMotion 
 /* ---------------------------------------------------------------------------
    Breakdown rows (shared by the face and the sheet)
    --------------------------------------------------------------------------- */
-function breakdown(t, p, lineText, sumText) {
+function breakdown(t, p, lineHtml, sumHtml) {
   const row = (l) => {
     const [name, includes, note] = t.items[l.id];
-    const price = lineText(l);
+    const price = lineHtml(l);
     return '<li><details class="cfg-line" data-id="' + l.id + '"><summary><span class="cfg-line__chev">' + CHEV + '</span><span class="cfg-line__name">' + escU(name) + '</span><span class="cfg-line__price">' + price + '</span></summary>'
       + '<ul class="cfg-line__inc">' + includes.map((x) => '<li>' + escU(x) + '</li>').join('') + '</ul>' + (note ? '<p class="cfg-line__note">' + escU(note) + '</p>' : '') + '</details></li>';
   };
   const once = p.lines.filter((l) => l.period === 'once');
   const month = p.lines.filter((l) => l.period === 'month');
   return '<ul class="cfg-break__list">' + once.map(row).join('') + '</ul>'
-    + '<div class="cfg-total"><span>' + escU(t.breakdown.once) + '</span><span class="cfg-total__price">' + escU(sumText(p)) + '</span></div>'
+    + '<div class="cfg-total"><span>' + escU(t.breakdown.once) + '</span><span class="cfg-total__price">' + sumHtml(p) + '</span></div>'
     + (month.length ? '<ul class="cfg-break__list">' + month.map(row).join('') + '</ul><div class="cfg-total"><span>' + escU(t.breakdown.monthly) + '</span><span class="cfg-total__price">' + money(p.monthly) + t.perMonth + '</span></div>' : '')
     + '<div class="cfg-extras"><span class="cfg-mono">' + escU(t.breakdown.extras) + '</span><ul>' + t.breakdown.extrasList.map(([a, b]) => '<li>' + escU(a) + '<span>' + escU(b) + '</span></li>').join('') + '</ul></div>'
     + '<p class="cfg-small cfg-break__note">' + escU(t.priceNote) + '</p>';
@@ -557,17 +569,17 @@ function template(t) {
     const [name, sub] = t.bundles[b.id];
     return '<button type="button" class="cfg-bundle' + (b.alt ? ' cfg-bundle--alt' : '') + '" role="radio" aria-checked="false" data-bundle="' + b.id + '">'
       + '<span class="cfg-bundle__t"><span class="cfg-bundle__name">' + escU(name) + '<span class="cfg-bundle__changed">' + escU(t.changed) + '</span></span><span class="cfg-bundle__sub">' + escU(sub) + '</span></span>'
-      + '<span class="cfg-bundle__p"><span class="cfg-bundle__price">' + money(p.once) + '</span><span class="cfg-mono">' + escU(t.once) + '</span></span></button>';
+      + '<span class="cfg-bundle__p"><span class="cfg-bundle__price">' + (promoOff(p) ? promoPair(money(p.once), money(p.once - promoOff(p))) : money(p.once)) + '</span><span class="cfg-mono">' + escU(t.once) + '</span></span></button>';
   };
   const card = (group, value, [name, sub], tag) =>
     '<button type="button" class="cfg-card" role="radio" aria-checked="false" data-group="' + group + '" data-value="' + value + '">'
     + '<span class="cfg-card__t"><span class="cfg-card__name">' + escU(name) + '</span><span class="cfg-card__sub">' + escU(sub) + '</span></span>'
-    + '<span class="cfg-card__b"><span class="cfg-price">' + escU(tag) + '</span><span class="cfg-radio" aria-hidden="true"></span></span></button>';
+    + '<span class="cfg-card__b"><span class="cfg-price">' + tag + '</span><span class="cfg-radio" aria-hidden="true"></span></span></button>';
   const row = (kind, group, value, [name, sub], tag, reason = '') =>
     '<button type="button" class="cfg-row" role="' + kind + '" aria-checked="false" data-group="' + group + '"' + (value ? ' data-value="' + value + '"' : '') + '>'
     + '<span class="' + (kind === 'switch' ? 'cfg-switch' : 'cfg-radio') + '" aria-hidden="true"></span>'
     + '<span class="cfg-row__t"><span class="cfg-row__name">' + escU(name) + (reason ? '<span class="cfg-tag cfg-row__why">' + escU(reason) + '</span>' : '') + '</span><span class="cfg-row__sub">' + escU(sub) + '</span></span>'
-    + '<span class="cfg-price"' + (group === 'secondLanguage' ? ' data-ref="price-' + group + '"' : '') + '>' + escU(tag) + '</span></button>';
+    + '<span class="cfg-price"' + (group === 'secondLanguage' ? ' data-ref="price-' + group + '"' : '') + '>' + (typeof tag === 'object' ? tag.html : escU(tag)) + '</span></button>';
   // the automation's tag: «+ від $800», «+ $450», «після аудиту»
   const aiTag = (v) => {
     const a = PRICING.ai[v];
@@ -608,13 +620,13 @@ function template(t) {
         <div class="cfg__group">
           ${head('cfg-l-format', t.groups.format)}
           <div class="cfg__cards cfg__cards--5" role="radiogroup" aria-labelledby="cfg-l-format">
-            ${['landing', 'landingPlus', 'corporate', 'ecommerce'].map((v) => card('format', v, o.format[v], money(optionPrice('format', v)))).join('')}
-            ${card('format', 'existing', o.format.existing, t.noBuild)}
+            ${['landing', 'landingPlus', 'corporate', 'ecommerce'].map((v) => card('format', v, o.format[v], promoMoney(optionPrice('format', v)))).join('')}
+            ${card('format', 'existing', o.format.existing, escU(t.noBuild))}
           </div>
         </div>
         <div class="cfg__group cfg__group--list" data-new-only role="group" aria-labelledby="cfg-l-look">
           ${head('cfg-l-look', t.groups.look, true)}
-          ${row('switch', 'threeDHero', '', o.threeDHero, addonTag(optionPrice('threeDHero')))}
+          ${row('switch', 'threeDHero', '', o.threeDHero, { html: promoAddon(optionPrice('threeDHero')) })}
           ${row('switch', 'secondLanguage', '', o.secondLanguage, '')}
         </div>
         <div class="cfg__group cfg__group--list">
@@ -639,7 +651,7 @@ function template(t) {
       <div class="cfg-sum__top"><span class="cfg-mono">${escU(t.summary.kicker)}</span><span class="cfg-mono cfg-sum__weeks" data-ref="weeks" data-tg-line="5"></span></div>
       <p class="cfg-sum__name" data-ref="name" data-tg-line="1"></p>
       <div class="cfg-sum__price">
-        <div class="cfg-sum__once"><span class="cfg-sum__num" data-ref="once" data-tg-line="2"></span><span class="cfg-mono" data-tg-line="2">${escU(t.once)}</span><span class="cfg-small cfg-sum__x" data-ref="x" data-tg-line="3" hidden></span></div>
+        <div class="cfg-sum__once"><span class="cfg-sum__num" data-ref="once" data-tg-line="2"></span><span class="cfg-sum__unit"><s class="promo-was cfg-sum__was" data-ref="was" aria-hidden="true" hidden></s><span class="cfg-mono" data-tg-line="2">${escU(t.once)}</span></span><span class="cfg-small cfg-sum__x" data-ref="x" data-tg-line="3" hidden></span></div>
         <div class="cfg-sum__month" data-ref="month" data-state="none">
           <span class="cfg-sum__mnum" data-ref="mnum" data-tg-line=""></span>
           <span class="cfg-sum__mlabel cfg-mono">${escU(t.monthly)}</span>
