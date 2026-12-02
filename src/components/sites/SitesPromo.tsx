@@ -6,9 +6,17 @@ import { PROMO_FILL } from "@/components/sale/promo.js";
 
 type T = Awaited<ReturnType<typeof getTranslations<"sites">>>;
 
-export function PromoBar({ t, home }: { t: T; home?: string }) {
+export function PromoBar({ t, home, inHero = false }: { t: T; home?: string; inHero?: boolean }) {
+  const homeClass = inHero ? "st-promo-bar st-promo-bar--home st-promo-bar--in-hero" : "st-promo-bar st-promo-bar--home";
   return (
-    <a className={home ? "st-promo-bar st-promo-bar--home" : "st-promo-bar"} href={home ?? "#kalkuliator"} data-promo-v={home ? "home" : "sites"} data-clarity-unmask="true">
+    <a
+      className={home ? homeClass : "st-promo-bar"}
+      href={home ?? "#kalkuliator"}
+      data-promo-v={home ? "home" : "sites"}
+      data-clarity-unmask="true"
+      aria-hidden={inHero || undefined}
+      tabIndex={inHero ? -1 : undefined}
+    >
       <span className="st-promo-bar__head">
         <b className="st-promo-bar__off">{t("promo.off")}</b>
         <span className="st-promo-bar__what">{t("promo.barWhat")}</span>

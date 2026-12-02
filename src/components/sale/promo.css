@@ -18,3 +18,12 @@ html[data-promo] :is(.cfg-bar__price, .cfg-editor__price) .promo-was { display: 
 .cfg-sum__unit { display: inline-flex; align-items: baseline; gap: 0.5rem; }
 html[data-promo] .cfg-sum__was { margin: 0; font: 400 0.875rem/1 var(--font-mono); white-space: nowrap; }
 .cfg-sum__was[hidden] { display: none; }
+html[data-promo="home"] .st-promo-bar.st-promo-bar--in-hero { display: none; }
+@media (max-width: 700px) {
+  html[data-promo] .topbar { top: 0; }
+  html[data-promo] .st-promo-bar { top: 4rem; }
+  html[data-promo="home"] .hero { padding-top: 0; }
+  html[data-promo="home"] .st-promo-bar.st-promo-bar--home { z-index: 59; transform: translateY(calc(-100% - 4rem)); }
+  html[data-promo="home"] .topbar.is-visible ~ .st-promo-bar.st-promo-bar--home { transform: none; transition: transform 0.6s var(--ease-out); }
+  html[data-promo="home"] .st-promo-bar.st-promo-bar--in-hero { display: flex; position: absolute; top: var(--header-h); z-index: 6; transform: none; }
+}
