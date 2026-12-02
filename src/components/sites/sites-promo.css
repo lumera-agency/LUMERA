@@ -2,6 +2,8 @@
 html[data-promo="sites"] [data-promo-v="sites"] { display: flex; }
 html[data-promo="sites"] [data-promo-only] { display: block; }
 html[data-promo="sites"] .st-promo-now { display: inline; padding: 0 0.15em; border-radius: 0.12em; color: #0d0d0d !important; background: var(--lime); }
+/* «Шаблон» is out of the sale (the owner, 2 Dec 2026): while it is the calculator's format, no sale price, no «Ваша знижка» */
+html[data-promo="sites"] .st-promo-now[hidden], html[data-promo="sites"] [data-promo-only][hidden] { display: none; }
 
 html[data-promo="sites"] .is-was {
   margin-right: 0.4em;

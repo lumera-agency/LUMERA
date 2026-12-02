@@ -2,7 +2,7 @@
 const COVER_EDGE = 20;
 
 /**
- * Whether block 2 covers the pinned first screen (it slides over it): told now and on every change as the page
+ * Whether the next block (block 2; on phones «Як працюємо») covers the pinned first screen (it slides over it): told now and on every change as the page
  * scrolls or resizes. Returns the stop.
  *
  * (10 Nov 2026: the next block's place in the document and the topbar's foot are measured when they can change, not
@@ -10,14 +10,21 @@ const COVER_EDGE = 20;
  * frame, the ads page's costliest script of a scroll. The next block lies in the page's flow, the first screen only
  * pinned over it, so its place moves with the page alone.)
  */
-export function watchCover(onChange: (covered: boolean) => void, under = "#formats") {
-  const next = document.querySelector<HTMLElement>(under);
+/** The first of the matches that is laid out: block 2 is not shown on phones, where «Як працюємо» (#how-m) follows the
+ *  first screen instead (the owner, 2 Dec 2026); a hidden block measures 0 and would count as covering at once */
+export const firstShown = (selector: string) =>
+  [...document.querySelectorAll<HTMLElement>(selector)].find((el) => el.getClientRects().length > 0) ?? null;
+
+export function watchCover(onChange: (covered: boolean) => void, under = "#formats, #how-m") {
+  let next = firstShown(under);
   const bar = document.querySelector<HTMLElement>("[data-topbar]");
   let covered: boolean | null = null;
   let raf = 0;
   let nextTop = Infinity;
   let edge = COVER_EDGE;
   const measure = () => {
+    // (picked again: the block after the first screen changes with the layout)
+    next = firstShown(under);
     nextTop = next ? next.getBoundingClientRect().top + window.scrollY : Infinity;
     edge = Math.max(0, bar?.getBoundingClientRect().bottom ?? 0) + COVER_EDGE;
   };

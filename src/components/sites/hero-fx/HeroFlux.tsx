@@ -11,6 +11,7 @@
 import { useEffect, useState } from "react";
 import FluxLines from "./FluxLines";
 import { useLite } from "@/lib/lite";
+import { firstShown } from "./hero-cover";
 
 /** The first screen counts as covered once less than this much of it shows under the topbar (px; QA 19 Oct, N-05). */
 const COVER_EDGE = 20;
@@ -26,7 +27,7 @@ const TONES = {
  * `tone`: the lines' colours. `still`: the lines don't answer the pointer (no magnet, no click swirl; the sites page,
  * the owner, 20 Oct: the droplet is what answers it there).
  */
-export function HeroFlux({ under = "#formats", tone = "ember", still = false }: { under?: string; tone?: keyof typeof TONES; still?: boolean } = {}) {
+export function HeroFlux({ under = "#formats, #how-m", tone = "ember", still = false }: { under?: string; tone?: keyof typeof TONES; still?: boolean } = {}) {
   const [covered, setCovered] = useState(false);
   // LITE (lib/lite): the lines are their still picture (flux-lines.css), the component makes no context. A page that
   // goes LITE while they run mounts them anew, which stops the running ones and lets their canvas go
@@ -34,7 +35,8 @@ export function HeroFlux({ under = "#formats", tone = "ember", still = false }: 
   // (read once on the client: the component mounts after hydration, so the first render already knows the screen)
   const [dpr] = useState(() => (typeof matchMedia === "function" && matchMedia("(max-width: 600px)").matches ? 0.85 : 1));
   useEffect(() => {
-    const next = document.querySelector<HTMLElement>(under);
+    // (the first shown of them: on phones block 2 is not shown and «Як працюємо» follows the first screen, 2 Dec 2026)
+    let next = firstShown(under);
     if (!next) return;
     const bar = document.querySelector<HTMLElement>("[data-topbar]");
     let raf = 0;
@@ -43,17 +45,21 @@ export function HeroFlux({ under = "#formats", tone = "ember", still = false }: 
     const check = () => {
       raf = 0;
       const edge = Math.max(0, bar?.getBoundingClientRect().bottom ?? 0) + COVER_EDGE;
-      setCovered(next.getBoundingClientRect().top <= edge);
+      if (next) setCovered(next.getBoundingClientRect().top <= edge);
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(check);
     };
+    const onResize = () => {
+      next = firstShown(under) ?? next;
+      onScroll();
+    };
     check();
     addEventListener("scroll", onScroll, { passive: true });
-    addEventListener("resize", onScroll);
+    addEventListener("resize", onResize);
     return () => {
       removeEventListener("scroll", onScroll);
-      removeEventListener("resize", onScroll);
+      removeEventListener("resize", onResize);
       cancelAnimationFrame(raf);
     };
   }, [under]);

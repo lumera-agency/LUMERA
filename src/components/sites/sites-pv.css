@@ -3944,3 +3944,7 @@ html.pv-full :is(.to-top, .ai-sticky, .st-sumbar, .cfg-bar) { visibility: hidden
 
 .pvw__full::after { inset: calc(50% - 22px) min(-4px, calc(50% - 22px)); }
 .pvw__you::after { inset: calc(50% - 22px) 0; }
+
+/* (2 Dec 2026) the whole screen on a phone: no pinch or double-tap zoom over the sample (it would zoom the whole page
+   under it, still zoomed after «Закрити»); its scroll is the sample's own, a finger and a fling (runtime/sites-pv-fx.js) */
+.pvw.is-full { touch-action: pan-x pan-y; }

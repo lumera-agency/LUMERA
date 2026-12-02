@@ -76,7 +76,7 @@ export function Wordmark() {
   return (
     // (data-lens-handoff: the footer's pointer lens hands over to the mark's own at its edge at once: InvertCursor)
     <div className="container footer__mark" data-wordmark="" data-still={still ? "" : undefined} data-lens-handoff={still ? undefined : ""} aria-hidden="true" ref={root}>
-      <span className="footer__mark-text">{brandName}</span>
+      <span className="footer__mark-text" translate="no">{brandName}</span>
       <canvas className="footer__mark-canvas" />
       {/* (a phone gets the narrow file whatever its screen's density: its mark is a third of a thousand px wide) */}
       <picture className="footer__mark-still">

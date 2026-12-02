@@ -4,7 +4,15 @@ export const PROMO_OFF = 0.5;
 export const PROMO_START = Date.parse('2026-12-02T00:00:00+02:00');
 export const PROMO_UNTIL = Date.parse('2026-12-08T23:59:59+02:00');
 const MONEY = /\$\d+(?:[\s  ]\d{3})*/g;
-const FORMAT_PRICES = new Set(Object.values(PRICING.formats).map((format) => format.price).filter(Boolean));
+/** Formats out of the sale: «Шаблон від $200» keeps its price (the owner, 2 Dec 2026: «шаблон за 200 скидок нет») */
+const NO_SALE = new Set(['template']);
+export const onSale = (format) => !NO_SALE.has(format);
+const FORMATS = Object.entries(PRICING.formats);
+const FORMAT_PRICES = new Set(FORMATS.filter(([key]) => onSale(key)).map(([, format]) => format.price).filter(Boolean));
+/** Sums a text never strikes: the prices of the formats out of the sale («Сайт на шаблоні від $200» beside the sale's) */
+const KEEP_PRICES = new Set(FORMATS.filter(([key]) => !onSale(key)).map(([, format]) => format.price).filter(Boolean));
+/** The sites' lowest price in the sale: a format out of it at its own price, the rest at the sale's */
+export const minSitePrice = () => Math.min(...FORMATS.filter(([, format]) => format.price > 0).map(([key, format]) => (onSale(key) ? promoPrice(format.price) : format.price)));
 const escapeHtml = (text) => String(text).replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
 
 export const PROMO_EARLY = `(function(){var path=location.pathname.replace(/\\/+$/,'');var page=/^(\\/ru)?$/.test(path)?'home':/^(\\/ru)?\\/dyzain-i-saity$/.test(path)?'sites':'';var now=Date.now();if(now<${PROMO_START}||now>${PROMO_UNTIL})return;document.documentElement.dataset.sale='';if(page)document.documentElement.dataset.promo=page})()`;
@@ -26,7 +34,7 @@ export function applyPromoPrices(root = document) {
     const formatsOnly = el.dataset.promoPrice === 'formats';
     el.innerHTML = escapeHtml(el.textContent).replace(MONEY, (found) => {
       const price = Number(found.replace(/\D/g, ''));
-      return formatsOnly && !FORMAT_PRICES.has(price) ? found : promoPair(found, escapeHtml(money(promoPrice(price))));
+      return KEEP_PRICES.has(price) || (formatsOnly && !FORMAT_PRICES.has(price)) ? found : promoPair(found, escapeHtml(money(promoPrice(price))));
     });
   }
 }

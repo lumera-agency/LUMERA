@@ -200,34 +200,67 @@ export function createFx(pvw, { reducedMotion = false, onLive, onPage, labels = 
     e.preventDefault();
     scrollTo(next, Math.abs(dy) < 40); // a trackpad's fine steps 1:1, a mouse wheel's notches glide
   }, { passive: false });
-  // a finger: the first move decides whether this gesture scrolls the sample or (at its end) the page
+  // a finger: the first move decides whether this gesture scrolls the sample or (at its end) the page. On the whole
+  // screen (sites-pv.js) a vertical gesture is always the sample's, so the page under it never moves, and a swipe during
+  // the tour takes the sample back (the owner, 2 Dec 2026: «убери баги на моб при открытии примера на весь экран, чтобы
+  // легко скролилось»). A sideways one stays the sample's own controls'.
+  const isFull = () => pvw.classList.contains('is-full');
   let t0 = null;
   vp.addEventListener('touchstart', (e) => {
-    if (!st.user || e.touches.length !== 1) { t0 = null; return; }
-    const y = e.touches[0].clientY;
-    t0 = { y, from: st.y, last: y, at: e.timeStamp, v: 0, mine: null };
+    if (e.touches.length !== 1) { t0 = null; return; }
+    if (!st.user && isFull()) takeover();
+    if (!st.user) { t0 = null; return; }
+    const { clientX: x, clientY: y } = e.touches[0];
+    t0 = { x, y, from: st.y, mine: null, track: [[e.timeStamp, y]] };
     cancelAnimationFrame(st.raf); st.raf = 0; st.ty = st.y;
   }, { passive: true });
   vp.addEventListener('touchmove', (e) => {
     if (!t0 || !st.user) return;
-    const y = e.touches[0].clientY;
+    const { clientX: x, clientY: y } = e.touches[0];
     if (t0.mine === null) {
-      const dy = t0.y - y;
-      if (Math.abs(dy) < 4) return;
-      t0.mine = clampY(st.y + dy) !== st.y; // the sample can still move that way
+      const dy = t0.y - y, dx = t0.x - x;
+      if (Math.abs(dy) < 4 && Math.abs(dx) < 4) return;
+      // (in its frame the sample takes the gesture only while it can still move that way; the page gets it at an end)
+      t0.mine = Math.abs(dy) >= Math.abs(dx) && (isFull() || clampY(st.y + dy) !== st.y);
     }
     if (!t0.mine) return;
     e.preventDefault();
     st.y = st.ty = clampY(t0.from + (t0.y - y));
     put();
-    const dt = e.timeStamp - t0.at;
-    if (dt > 0) t0.v = (t0.last - y) / dt;
-    t0.last = y; t0.at = e.timeStamp;
+    t0.track.push([e.timeStamp, y]);
+    while (t0.track.length > 2 && e.timeStamp - t0.track[0][0] > 100) t0.track.shift();
   }, { passive: false });
-  vp.addEventListener('touchend', () => {
-    if (t0?.mine && Math.abs(t0.v) > 0.15) scrollTo(st.y + t0.v * 280);
+  vp.addEventListener('touchend', (e) => {
+    const g = t0;
     t0 = null;
+    if (!g?.mine || g.track.length < 2) return;
+    const [ta, ya] = g.track[0];
+    const [tb, yb] = g.track[g.track.length - 1];
+    // (a finger that rested before it lifted: no fling)
+    if (tb === ta || e.timeStamp - tb > 80) return;
+    fling((ya - yb) / (tb - ta));
   }, { passive: true });
+  vp.addEventListener('touchcancel', () => { t0 = null; }, { passive: true });
+  // a fling glides on as a phone's own scroll does: the finger's speed over its last 100 ms, slowing by iOS's own rate
+  // (0.998 a millisecond, about half a second's worth of the speed in distance) until it is slow or meets an end. It
+  // was a 0.3 s ease to a point 280 ms of speed away: a long sample took a dozen swipes
+  function fling(v) {
+    if (still || Math.abs(v) < 0.05) return;
+    let last = performance.now();
+    const step = (now) => {
+      const dt = Math.min(48, now - last);
+      last = now;
+      const y = clampY(st.y + v * dt);
+      const ended = y === st.y && Math.abs(v * dt) > 0.01;
+      v *= Math.pow(0.998, dt);
+      st.y = st.ty = y;
+      put();
+      if (ended || Math.abs(v) < 0.02) { st.raf = 0; return; }
+      st.raf = requestAnimationFrame(step);
+    };
+    cancelAnimationFrame(st.raf);
+    st.raf = requestAnimationFrame(step);
+  }
 
   /* ---------- the tour ---------- */
   // (the tour's tracks: the page itself, and on the studio's Авторський the reading line under its header)

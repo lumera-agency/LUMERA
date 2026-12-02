@@ -2,7 +2,7 @@
 import { Fragment } from "react";
 import { preload } from "react-dom";
 import { getLocale, getTranslations } from "next-intl/server";
-import { ArrowIcon } from "@/components/ui/icons/ArrowIcon";
+import { Ask } from "@/components/sites/Ask";
 import { SitesDropletSlot } from "@/components/sites/hero-fx/SitesDropletSlot";
 import type { SitesFacts } from "@/components/sites/facts";
 import { HeroFlux } from "@/components/sites/hero-fx/HeroFlux";
@@ -24,6 +24,8 @@ import { TitleFx } from "@/components/sites/hero-fx/TitleFx";
  * from the start here). Rules: sites-hero.css.
  */
 const FORMATS = [
+  // «Шаблон від $200» first (the owner, 1 Dec 2026: «добавь также к херо новый формат за 200»)
+  { key: "template", name: "hg.f0" },
   { key: "landing", name: "hg.f1" },
   { key: "corporate", name: "hg.f2" },
   { key: "ecommerce", name: "hg.f3" },
@@ -64,7 +66,7 @@ export async function SitesHero({ facts: F }: { facts: SitesFacts }) {
               site; upright under the offer (sites-hero.css) */}
           <div className="st-hg__terms">
             <Facts t={t} />
-            <Ask t={t} locale={locale} />
+            <HeroAsk t={t} locale={locale} />
           </div>
           {/* the poster's corners (sites-hero.css): on a computer each a block of its own, upright their parts join the column */}
           <div className="st-hg__corner st-hg__corner--tl">
@@ -144,38 +146,17 @@ function Facts({ t }: { t: Awaited<ReturnType<typeof getTranslations<"sites">>> 
  * The way to ask (the owner, 30 Nov 2026): one pill, «Отримати ціну й терміни», in the header button's shape and type
  * and «САЙТІВ.»'s ember. A click opens it in place into one field, a phone or a Telegram name, as wide as the facts
  * (sites-runtime initAsk); the request goes to the studio's chat as the forms' do (api/lead, form «hero»). Without
- * scripts the pill stays a pill and does nothing; the topbar's «Обговорити» leads to the form.
+ * scripts the pill stays a pill and does nothing; the topbar's «Обговорити» leads to the form. The form itself is the
+ * page's shared one-field request (components/sites/Ask, 1 Dec 2026: the «Шаблон» format asks the same way).
  */
-function Ask({ t, locale }: { t: Awaited<ReturnType<typeof getTranslations<"sites">>>; locale: string }) {
+function HeroAsk({ t, locale }: { t: Awaited<ReturnType<typeof getTranslations<"sites">>>; locale: string }) {
   return (
-    <form className="st-ask" data-ask="" data-endpoint="/api/lead" data-clarity-mask="true" noValidate aria-label={t("hg.ask.btn")}>
-      <input type="hidden" name="lang" defaultValue={locale} />
-      <input type="hidden" name="task" defaultValue="Сайт" />
-      <input type="hidden" name="form" defaultValue="hero" />
-      {/* a field people never see or reach: a bot that fills it in is ignored by /api/lead */}
-      <div className="lead-form__hp" aria-hidden="true">
-        <label>
-          Fax <input type="text" name="fax" tabIndex={-1} autoComplete="off" />
-        </label>
-      </div>
-      <button className="btn btn--primary st-ask__open" type="button" aria-expanded="false" aria-controls="st-ask-row" data-ask-open="">
-        <span className="btn__label">{t("hg.ask.btn")}</span>
-        <ArrowIcon />
-      </button>
-      <div className="st-ask__row" id="st-ask-row">
-        <label className="visually-hidden" htmlFor="st-ask-in">{t("hg.ask.l")}</label>
-        <input className="st-ask__in" id="st-ask-in" name="contact" type="text" autoComplete="tel" placeholder={t("hg.ask.l")} aria-describedby="st-ask-err" maxLength={64} />
-        <button className="st-ask__go" type="submit" aria-label={t("hg.ask.send")} title={t("hg.ask.send")}>
-          <ArrowIcon />
-        </button>
-      </div>
-      <p className="st-ask__err" id="st-ask-err" hidden>{t("hg.ask.err")}</p>
-      <p className="st-ask__err" data-ask-fail="" role="alert" tabIndex={-1} hidden>{t("x.form.fail._")}</p>
-      <p className="st-ask__done" data-ask-done="" tabIndex={-1} hidden>
-        <span className="check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.2 4.2L19 7" /></svg></span>
-        <span>{t("hg.ask.done")}</span>
-      </p>
-    </form>
+    <Ask
+      id="st-ask"
+      form="hero"
+      locale={locale}
+      text={{ btn: t("hg.ask.btn"), label: t("hg.ask.l"), send: t("hg.ask.send"), err: t("hg.ask.err"), fail: t("x.form.fail._"), done: t("hg.ask.done"), note: t("hg.ask.note") }}
+    />
   );
 }
 
@@ -186,21 +167,23 @@ function Ask({ t, locale }: { t: Awaited<ReturnType<typeof getTranslations<"site
  */
 function Title({ raw }: { raw: string }) {
   const lines = [...raw.matchAll(/<line>(.*?)<\/line>/g)].map((match) => match[1]);
-  const [design, and, ...rest] = (lines[0] ?? "").split(/\s+/); // «Дизайн» «і» «розробка» (\s also takes a no-break space)
+  // (\s also takes a no-break space.) «Дизайн» «і» «розробка» had three words: a, the small «і», b. «Створення сайтів»
+  // (the owner, 1 Dec 2026: «так совпадает с запросами и с оценкой страницы в Google») has two: a and b, no «і»
+  const words = (lines[0] ?? "").split(/\s+/).filter(Boolean);
+  const two = words.length < 3;
+  const [design, and, code] = two ? [words[0] ?? "", "", words[1] ?? ""] : [words[0], words[1], words.slice(2).join(" ")];
   const key = (lines[1] ?? "").replace(/<\/?hl>/g, "");
-  // one word, not a span a letter: the face's kerning holds
-  const code = rest.join(" ");
   return (
     <>
       <span className="visually-hidden">{`${lines[0] ?? ""} ${key}`}</span>
       {/* lang: the face's own letterforms on both pages. Its Russian ones (locl for RUS: «Д» flat on top) showed only
           here, never in TitleFx's canvas (a canvas draws without a language), so «Д» changed shape the moment the
           canvas took the words over (the owner, 10 Nov 2026). Hidden from screen readers: it sets only the shapes */}
-      <span className="st-h1" aria-hidden="true" lang="uk">
+      <span className={two ? "st-h1 st-h1--two" : "st-h1"} aria-hidden="true" lang="uk">
         {/* (the spaces between the words keep the page's text readable for search engines and AI; the grid and the
             absolutely placed words draw nothing for them) */}
         <span className="st-h1__m st-h1__a"><span className="tone">{design}</span></span>{" "}
-        <span className="st-h1__m st-h1__i"><span className="tone">{and}</span></span>{" "}
+        {and ? <><span className="st-h1__m st-h1__i"><span className="tone">{and}</span></span>{" "}</> : null}
         <span className="st-h1__m st-h1__b"><span className="tone st-h1__code">{code}</span></span>{" "}
         <span className="st-h1__m st-h1__s"><span className="tone"><em className="hl">{key}</em></span></span>
       </span>

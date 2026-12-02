@@ -46,6 +46,8 @@ export async function services(locale: string): Promise<ServiceInfo[]> {
       desc: t("what.1.desc"),
       // the formats, «від» on the page (sites/facts: the engine's, Лендінг+ the page's own)
       prices: [
+        // «Шаблон» is out of the sale (the owner, 2 Dec 2026: «шаблон за 200 скидок нет»): its full price always
+        { name: t("sites.f.tpl.t"), sum: f.template.price, from: true },
         { name: t("sites.f.landing.t"), sum: saleSum(f.landing.price), from: true },
         { name: t("sites.f.plus.t"), sum: saleSum(LANDING_PLUS.price), from: true },
         { name: t("sites.f.corp.t"), sum: saleSum(f.corporate.price), from: true },

@@ -77,5 +77,10 @@ gtag('config', '${GA4_ID}');
     send('lead_form', { form_name: formName || 'contact' });
     if (window.clarity) window.clarity('event', 'lead_form'); // the same lead in Clarity (lib/analytics/clarity.ts)
   };
+  // a page's own events (the owner's spec, 1 Dec 2026, «Шаблон від $200» on /dyzain-i-saity): format_select {format,
+  // source}, example_open {format, target}, compare_open {from}, each with page_name and page_path as the rest
+  window.ecloTrack = function (name, params) {
+    if (typeof name === 'string' && /^[a-z_]{3,40}$/.test(name)) send(name, params || {});
+  };
 })();
 `;

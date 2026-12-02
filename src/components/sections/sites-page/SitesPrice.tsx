@@ -2,6 +2,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { ArrowIcon } from "@/components/ui/icons/ArrowIcon";
 import { aiRich as R } from "@/components/ai/rich";
 import type { SitesFacts } from "@/components/sites/facts";
+import { Examples } from "@/components/sites/Examples";
 import { PromoSave } from "@/components/sites/SitesPromo";
 import { aiHref } from "@/components/ai/links";
 import { telegramHref } from "@/config/contacts";
@@ -36,6 +37,8 @@ export async function SitesPrice({ facts: F }: { facts: SitesFacts }) {
             <fieldset className="st-g">
               <legend className="ai-calc__l">{t("g.format")}</legend>
               <div className="st-seg" data-seg="">
+                {/* «Шаблон» first (the owner, 1 Dec 2026), the landing stays the one chosen at the start */}
+                <label className="st-seg__o"><input type="radio" name="calc-format" value="template" /><span>{t("f.tpl.seg")}</span><em data-fprice="template">{F.template}</em></label>
                 <label className="st-seg__o is-on"><input type="radio" name="calc-format" value="landing" defaultChecked /><span>{t("f.landing.t")}</span><em data-fprice="landing">{F.landing}</em></label>
                 <label className="st-seg__o"><input type="radio" name="calc-format" value="landingPlus" /><span>{t("f.plus.t")}</span><em data-fprice="landingPlus">{F.landingPlus}</em></label>
                 <label className="st-seg__o"><input type="radio" name="calc-format" value="corporate" /><span>{t("f.corp.seg")}</span><em data-fprice="corporate">{F.corporate}</em></label>
@@ -47,6 +50,8 @@ export async function SitesPrice({ facts: F }: { facts: SitesFacts }) {
                  3D-обʼєкт and Друга мова change it visibly; animation is in every price, so every sample moves. It moves only while it is on screen */}
             <div className="st-pv" data-pv-box="">
               <div className="pvw st-pvw" data-pv="" />
+              {/* «Шаблон» has no sample of ours: the two client sites of block 2, smaller, while it is chosen */}
+              <div data-pv-tpl="" hidden><Examples t={t} compact /></div>
               {/* (the line says the examples are made up; the «Приклад · дані умовні» chip beside it went, the owner, 30 Nov 2026) */}
               <div className="st-stage__end">
                 <p className="st-stage__note">{t("pv.note")}</p>
@@ -55,7 +60,7 @@ export async function SitesPrice({ facts: F }: { facts: SitesFacts }) {
             <fieldset className="st-g">
               <legend className="ai-calc__l"><span>{t("g.look")}</span></legend>
               <div className="st-adds">
-                <label className="st-add"><input type="checkbox" name="calc-3d" value="1" data-opt="three" /><span className="st-add__t">{t("o.3d._")}</span><span className="st-add__d">{t("o.3d.d")}</span><span className="st-add__p" data-oprice="three">+$400</span></label>
+                <label className="st-add"><input type="checkbox" name="calc-3d" value="1" data-opt="three" /><span className="st-add__t">{t("o.3d._")}</span><span className="st-add__d">{t("o.3d.d")}</span><span className="st-add__no" data-no3d="" hidden>{t("o.3d.tpl")}</span><span className="st-add__p" data-oprice="three">+$400</span></label>
                 <label className="st-add"><input type="checkbox" name="calc-lang" value="1" data-opt="lang" /><span className="st-add__t">{t("o.lang._")}</span><span className="st-add__d">{t("o.lang.d")}</span><span className="st-add__p" data-oprice="lang">+$100</span></label>
               </div>
             </fieldset>
@@ -77,6 +82,8 @@ export async function SitesPrice({ facts: F }: { facts: SitesFacts }) {
                   after the launch). Both lines are here; the runtime shows the chosen format's (data-pay) */}
               <p className="ai-calc__entry" data-pay="two">{t("calc.pay.two")}</p>
               <p className="ai-calc__entry" data-pay="three" hidden>{t("calc.pay.three")}</p>
+              {/* «Шаблон»: half at the start, half after the launch (the owner's spec, 1 Dec 2026) */}
+              <p className="ai-calc__entry" data-pay="half" hidden>{t("calc.pay.half")}</p>
               <details className="ai-calc__inc">
                 <summary><span>{t("inc.h")}</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ico-plus" /></svg></summary>
                 <div data-calc-inc="" />
@@ -115,13 +122,28 @@ export async function SitesPrice({ facts: F }: { facts: SitesFacts }) {
               {/* to the form at the foot of the page, the sum in its plan box */}
               <a className="st-sum__talk" href="#contact" data-calc-send=""><span>{t("calc.send")}</span><ArrowIcon /></a>
               <p className="ai-calc__fine">{t("calc.fine")}</p>
-              <p className="ai-calc__tol">{t("calc.tol")}</p>
-              <p className="st-sum__more"><span>{t("calc.more._")}</span> <a className="link" href={`${home}#pricing`}>{t("calc.more.a")}</a></p>
+              {/* the small print under the sum (±10 %, the hryvnia, the full calculator on the main page) in a panel (the
+                  owner, 2 Dec 2026: «где перегруз текста… вынести текст в попап») */}
+              <button className="st-calc-how" type="button" aria-haspopup="dialog" aria-controls="dlg-calc-how" data-open="dlg-calc-how">
+                <span>{t("calc.how.btn")}</span>
+                <i aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ico-plus" /></svg></i>
+              </button>
               <p className="visually-hidden" aria-live="polite" data-calc-live="" />
             </div>
           </div>
         </div>
       </div>
+      <dialog className="ai-dlg st-dlg st-dlg--how" id="dlg-calc-how" aria-labelledby="dlg-calc-how-t">
+        <div className="ai-dlg__panel">
+          <div className="ai-dlg__head">
+            <p className="ai-dlg__k"><span>{t("nav.design")}</span></p>
+            <button className="ai-dlg__x" type="button" data-close="" aria-label={t("close")}><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ico-x" /></svg></button>
+          </div>
+          <h3 className="ai-dlg__t" id="dlg-calc-how-t">{t("calc.how.t")}</h3>
+          <p className="ai-calc__tol">{t("calc.tol")}</p>
+          <p className="st-sum__more"><span>{t("calc.more._")}</span> <a className="link" href={`${home}#pricing`}>{t("calc.more.a")}</a></p>
+        </div>
+      </dialog>
     </section>
   );
 }

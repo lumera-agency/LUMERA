@@ -384,7 +384,8 @@ export function mountFan(art, { motion, label, note }) {
     stopFx();
     for (const card of cards) card.style.transform = '';
     if (motion) {
-      fx.push(view.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translate3d(-12px, 6px, 0) scale(0.96)' }], { duration: 300, easing: 'cubic-bezier(0.4, 0, 1, 1)' }));
+      // (the page view closes at once, a strong ease-out: Emil Kowalski's review-animations, 2 Dec 2026; it was ease-in)
+      fx.push(view.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translate3d(-12px, 6px, 0) scale(0.96)' }], { duration: 300, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' }));
     }
     fan.classList.remove('is-open');
     if (focus) was.focus({ preventScroll: true });

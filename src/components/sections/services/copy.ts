@@ -12,6 +12,9 @@ const once = (id: string) => calculateProject(applyBundle(id)).once as number;
 
 export const PRICES: Record<string, string> = Object.fromEntries(
   Object.entries({
+    // «Шаблон від $200», the sites' lowest price (the owner's spec, 1 Dec 2026): the main page's and the sites page's
+    // meta, the main page's sites card and its questions
+    template: PRICING.formats.template.price,
     landing: PRICING.formats.landing.price,
     site: once("site"),
     existing: once("existing"),

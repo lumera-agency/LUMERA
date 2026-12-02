@@ -46,7 +46,8 @@ export async function Footer({ claim, links, cta }: { claim?: React.ReactNode; l
       <FooterMap />
       <div className="container footer__bottom">
         <p className="footer__legal">
-          {t("footer.legal")}
+          {/* «© 2026 ECLO Studio»: nothing in it to translate, the name kept as it is (translate="no", 2 Dec 2026) */}
+          <span translate="no">{t("footer.legal")}</span>
           {/* the privacy policy, from every page (the owner, 13 Nov 2026); the lens steps aside over it and it lights
               up as the map's links do (the owner, 15 Nov 2026: clear that the pointer is on a link) */}
           <a className="footer__privacy" href={aiHref(locale, "/polityka-konfidentsiinosti")}>

@@ -29,7 +29,8 @@ export async function SitesContact() {
         <div className="contact__side">
           <header className="s-head s-head--side">
             <p className="s-head__meta s-head__meta--hatch">
-              <span className="s-head__index">6</span>
+              {/* (6 on computers; 5 on phones, where block 2 is not shown: the owner, 2 Dec 2026) */}
+              <span className="s-head__index"><span className="st-n-desk">6</span><span className="st-n-phone">5</span></span>
               <span>{s("x.nav.lead")}</span>
             </p>
             <h2 className="s-head__title s-head__title--stone" id="contact-title" data-split="">
@@ -126,10 +127,11 @@ export async function SitesContact() {
             </div>
           </FormMore>
           <div className="lead-form__foot">
-            {/* the request, or Telegram straight away: two equal buttons (the owner, 30 Nov 2026) */}
+            {/* the request, or Telegram straight away: two equal buttons (the owner, 30 Nov 2026). The page's one word for
+                its main button, «Обговорити проєкт» (the owner, 2 Dec 2026); the other pages keep «Надіслати заявку» */}
             <div className="lead-form__acts">
               <button className="btn btn--primary" type="submit" data-form-submit="">
-                <span className="btn__label">{t("contact.btn.label")}</span>
+                <span className="btn__label">{s("cta")}</span>
                 <ArrowIcon />
               </button>
               <a className="btn btn--line lead-form__tg" href={telegramHref()} target="_blank" rel="noopener">

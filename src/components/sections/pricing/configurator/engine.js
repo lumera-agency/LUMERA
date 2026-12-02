@@ -40,7 +40,7 @@
  */
 
 /**
- * @typedef {'landing'|'landingPlus'|'corporate'|'ecommerce'|'existing'} SiteFormat
+ * @typedef {'template'|'landing'|'landingPlus'|'corporate'|'ecommerce'|'existing'} SiteFormat
  * @typedef {'essential'|'custom'} DesignLevel
  * @typedef {'none'|'analytics'|'googleAds'|'googleAdsAi'} GrowthOption
  * @typedef {'none'|'lead'|'crmAi'} AutomationOption
@@ -72,6 +72,10 @@ export const PRICING = {
   // and a span from 0 is «до …» (strings.js, duration): the owner, 30 Nov 2026, «лендинг 3 дня, лендинг плюс до 7 дней,
   // корпоративный сайт неделя-2, интернет магазин до 4 недель» (before: 1, 1, 3–4, 4–6 weeks)
   formats: {
+    // the owner, 1 Dec 2026: «Шаблон від $200», a ready 7-block structure under the client's logo, colours and photos,
+    // launched 2 days after the materials. Sold on /dyzain-i-saity only (the main configurator's cards are a fixed list
+    // of the four below); here it makes «від $200» the sites' lowest price in the menu and the footer (site-nav minPaid)
+    template:  { price: 200,  weeks: [2 / 7, 2 / 7] }, // «2 дні»
     landing:   { price: 500,  weeks: [3 / 7, 3 / 7] }, // «3 дні»
     // the owner, 17 Oct: «Лендінг+», as on /dyzain-i-saity (since 26 Nov 2026 the landing and 3 inner pages)
     landingPlus: { price: 700, weeks: [0, 1] }, // «до 7 днів»
@@ -90,8 +94,8 @@ export const PRICING = {
 
   // more pages → more to translate
   secondLanguage: {
-    price: { landing: 100, landingPlus: 100, corporate: 150, ecommerce: 200 },
-    weeks: { landing: 0, landingPlus: 0, corporate: 0.5, ecommerce: 0.5 },
+    price: { template: 100, landing: 100, landingPlus: 100, corporate: 150, ecommerce: 200 },
+    weeks: { template: 0, landing: 0, landingPlus: 0, corporate: 0.5, ecommerce: 0.5 },
   },
 
   // one-time setups, done in parallel with development: no extra weeks. The key order is the UI's order;

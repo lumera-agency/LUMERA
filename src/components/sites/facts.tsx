@@ -15,10 +15,13 @@ export function sitesFacts(locale: string) {
   const weeks = (w: readonly number[]) => strings.weeks(w[0], w[1]).replace(/ /g, NBSP); // «до 7 днів» never splits
   const f = PRICING.formats;
   return {
+    // «Шаблон» (the owner, 1 Dec 2026): {template} {wTemplate}
+    template: money(f.template.price) as string,
     landing: money(f.landing.price) as string,
     landingPlus: money(LANDING_PLUS.price) as string,
     corporate: money(f.corporate.price) as string,
     ecommerce: money(f.ecommerce.price) as string,
+    wTemplate: weeks(f.template.weeks),
     wLanding: weeks(f.landing.weeks),
     wLandingPlus: weeks(LANDING_PLUS.weeks),
     wCorporate: weeks(f.corporate.weeks),

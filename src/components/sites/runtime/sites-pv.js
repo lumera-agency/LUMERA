@@ -848,7 +848,8 @@ export function mountPreview(el, { t, lang = 'uk', assets = {}, reducedMotion = 
     };
     if (reducedMotion) { back(); return; }
     fullAnim?.cancel();
-    fullAnim = el.animate([{ opacity: 1 }, { opacity: 0, transform: 'scale(0.985)' }], { duration: 180, easing: 'ease-in' });
+    // (the closing starts at once, a strong ease-out: Emil Kowalski's review-animations, 2 Dec 2026; it was ease-in)
+    fullAnim = el.animate([{ opacity: 1 }, { opacity: 0, transform: 'scale(0.985)' }], { duration: 180, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' });
     fullAnim.onfinish = back;
   }
   fullBtn.addEventListener('click', () => (ph ? closeFull() : openFull()));
