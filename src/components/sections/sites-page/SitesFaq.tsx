@@ -47,7 +47,7 @@ export async function SitesFaq({ facts }: { facts: SitesFacts }) {
         <span className="faq__icon" aria-hidden="true"></span>
       </summary>
       <div className="faq__body">
-        <p>{item.a}</p>
+        <p data-promo-price="formats">{item.a}</p>
       </div>
     </details>
   );

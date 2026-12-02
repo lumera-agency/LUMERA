@@ -40,7 +40,7 @@ export async function Services() {
             <button key={n} className="service-tab svc-pick" type="button" role="tab" id={`svc-${n}-tab`} aria-selected={n === 1} aria-controls={`svc-${n}`} tabIndex={n === 1 ? 0 : -1}>
               <span className="svc-pick__num">{n}</span>
               <span className="svc-pick__name">{t(`services.service.meta.span.${n}`)}</span>
-              <span className="svc-pick__price">{t(`services.price.${n}.m`, PRICES)}</span>
+              <span className="svc-pick__price" data-promo-price={n === 1 ? "" : undefined}>{t(`services.price.${n}.m`, PRICES)}</span>
               <i className="service-tab__bar" aria-hidden="true" />
             </button>
           ))}

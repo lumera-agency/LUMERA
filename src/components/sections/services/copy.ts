@@ -6,6 +6,7 @@
 import { PRICING, money, applyBundle, calculateProject } from "@/components/sections/pricing/configurator/engine.js";
 import { STRINGS } from "@/components/sections/pricing/configurator/strings.js";
 import { PRODUCTS } from "@/components/sections/ai-page/prices";
+import { saleSum } from "@/components/sale/promo.js";
 
 const once = (id: string) => calculateProject(applyBundle(id)).once as number;
 
@@ -44,4 +45,9 @@ export function presetLabelFor(locale: string, t: T) {
   const copy = (STRINGS as Record<string, { bundles: Record<string, string[]> }>)[locale] ?? STRINGS.uk;
   return (id: string) =>
     t("services.more.preset", { name: copy.bundles[id]?.[0] ?? id, price: money(once(id)) }).replace(" · ", " · ");
+}
+
+export function pricesNow(): Record<string, string> {
+  const formats = PRICING.formats as Record<string, { price: number }>;
+  return { ...PRICES, ...Object.fromEntries(["landing", "corporate", "ecommerce"].map((key) => [key, money(saleSum(formats[key].price)) as string])) };
 }

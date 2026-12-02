@@ -3,6 +3,7 @@ import { ArrowIcon } from "@/components/ui/icons/ArrowIcon";
 import { aiRich as R } from "@/components/ai/rich";
 import type { SitesFacts } from "@/components/sites/facts";
 import { Examples } from "@/components/sites/Examples";
+import { PromoSave } from "@/components/sites/SitesPromo";
 import { aiHref } from "@/components/ai/links";
 import { telegramHref } from "@/config/contacts";
 import { TelegramIcon } from "@/components/layout/site-nav/Contacts";
@@ -75,6 +76,7 @@ export async function SitesPrice({ facts: F }: { facts: SitesFacts }) {
               <p className="ai-calc__name" data-calc-name="" data-tg-line="1">{`${t("f.landing.t")} · ${t("calc.design")}`}</p>
               <p className="ai-calc__x" data-calc-extra="" data-tg-line="2" hidden />
               <p className="ai-calc__price" data-tg-line="3"><b className="st-num" data-calc-price="">{F.landing}</b> <span>{t("once")}</span></p>
+              <PromoSave t={t} />
               {/* the payments under the sum (the owner, 30 Nov 2026), small and muted: a landing and Лендінг+ in two (30 % at the
                   start, 70 % after the launch), a company site and a shop in three (30 / 40 after the layout is agreed / 30
                   after the launch). Both lines are here; the runtime shows the chosen format's (data-pay) */}

@@ -16,6 +16,7 @@ import { STRINGS } from '@/components/sections/pricing/configurator/strings.js';
 import { leadForm, goToForm as glideToForm, sendLead, contactOk } from '@/components/sections/contact/lead-form.js';
 import { restorePlace, restoreScroll } from '@/lib/boot';
 import { getLenis } from '@/lib/scroll';
+import { applyPromoPrices, onSale, promoOn, promoPair, promoPrice } from '@/components/sale/promo.js';
 import { SPRING, slideIn, rollNumber } from './sites-rb.js';
 import { spotlight, initTilt, mountGlide, beam, beamOnView, deltaChip } from './fx-page.js';
 import { mountHow } from './fx-how.js';
@@ -137,11 +138,12 @@ function estimate({ format, design, motion: anim, three, second }) {
   return { sum, min: row.weeks[0] > 0 ? row.weeks[0] + Math.floor(extra) : 0, max: row.weeks[1] + Math.max(0, Math.ceil(extra - 0.25)) };
 }
 
-let started = false;
-/** Once per page load (React's dev double effects run it twice). */
+let startedOn = null;
+
 export function startSites({ strings = {} } = {}) {
-  if (started) return;
-  started = true;
+  const page = document.querySelector('main#main');
+  if (!page || startedOn === page) return;
+  startedOn = page;
   words = strings;
   boot();
 }
@@ -153,6 +155,7 @@ async function boot() {
   readEngine(e);
   strings = s?.[lang()] ?? null;
   fillFacts();
+  initPromo();
   initPicks();
   initSticky();
   initToTop();
@@ -171,6 +174,51 @@ async function boot() {
   initCards();
   initMarks();
   arrive();
+}
+
+let promoActive = false;
+
+function initPromo() {
+  if (!promoOn()) return;
+  promoActive = true;
+  document.documentElement.dataset.promo = 'sites';
+  for (const was of $$('[data-fprice]')) {
+    // «Шаблон» is out of the sale (the owner, 2 Dec 2026: «шаблон за 200 скидок нет»): its $200 is never struck
+    if (!onSale(was.dataset.fprice)) continue;
+    const base = estimate({ format: was.dataset.fprice, design: 'essential' });
+    was.classList.add('is-was');
+    was.setAttribute('aria-hidden', 'true');
+    const now = document.createElement(was.tagName === 'EM' ? 'em' : 'b');
+    now.className = 'st-promo-now';
+    now.textContent = money(promoPrice(base.sum));
+    was.after(now);
+  }
+  for (const was of [$('[data-calc-price]'), $('[data-sumbar-price]')].filter(Boolean)) {
+    was.classList.add('is-was');
+    was.setAttribute('aria-hidden', 'true');
+    const now = document.createElement('b');
+    now.className = 'st-promo-now';
+    now.dataset.promoCalc = '';
+    was.after(now);
+  }
+  applyPromoPrices();
+}
+
+function promoCalc(sum, format) {
+  if (!promoActive) return;
+  // the template's sum stands as it is: not struck, no sale price, no «Ваша знижка» (the owner, 2 Dec 2026)
+  const sale = onSale(format);
+  for (const was of [$('[data-calc-price]'), $('[data-sumbar-price]')].filter(Boolean)) {
+    was.classList.toggle('is-was', sale);
+    if (sale) was.setAttribute('aria-hidden', 'true');
+    else was.removeAttribute('aria-hidden');
+  }
+  for (const el of $$('[data-promo-calc]')) {
+    el.hidden = !sale;
+    el.textContent = money(promoPrice(sum));
+  }
+  for (const el of $$('[data-promo-save]')) el.textContent = money(sum - promoPrice(sum));
+  for (const el of $$('.st-promo-save')) el.hidden = !sale;
 }
 
 /* ---------- prices and weeks on the page: [data-fprice] / [data-fweeks] = a format; [data-price-line] = text with
@@ -958,8 +1006,10 @@ function initCalc() {
       groups.push([`${n} · +${money(row.lang[0])}`, list('secondLanguage', 'sites.inc.lang', 3)]);
     }
     const weeks = weeksText(est.min, est.max);
-    lines.push(`${t('sites.calc.total', 'Разом')} — ${money(est.sum)} ${text('sites.once', 'разово')}, ${weeks}`);
-    return { ...est, title: fName, extras, lines, groups, weeks, priceText: money(est.sum) };
+    // (the request says the sale's sum, the template its own: it is out of the sale)
+    const leadPrice = promoActive && onSale(state.format) ? `${money(promoPrice(est.sum))} (−50%, ${money(est.sum)})` : money(est.sum);
+    lines.push(`${t('sites.calc.total', 'Разом')} — ${leadPrice} ${text('sites.once', 'разово')}, ${weeks}`);
+    return { ...est, title: fName, extras, lines, groups, weeks, priceText: money(est.sum), leadPrice };
   };
 
   let last = '';
@@ -993,7 +1043,11 @@ function initCalc() {
     // the prices that depend on the format
     const row = TABLE[state.format];
     const optPrice = { design: row.design[0], motion: row.motion[0], three: TABLE.three[0], lang: row.lang[0] };
-    for (const el of $$('[data-oprice]', form)) el.textContent = `+${money(optPrice[el.dataset.oprice])}`;
+    for (const el of $$('[data-oprice]', form)) {
+      const price = optPrice[el.dataset.oprice];
+      if (promoActive && price && onSale(state.format)) el.innerHTML = `+${promoPair(money(price), money(promoPrice(price)))}`;
+      else el.textContent = `+${money(price)}`;
+    }
     // the sample site of this format and design, with the extras on it
     // the template has no sample of ours: block 2's two client sites stand in its place (and the made-up note goes)
     if (tplBox) tplBox.hidden = !tpl;
@@ -1009,6 +1063,7 @@ function initCalc() {
     out.extra.hidden = !r.extras.length;
     out.extra.textContent = r.extras.join(', ');
     const anims = rollNumber(out.price, r.priceText, { roll: roll && motion });
+    promoCalc(r.sum, state.format);
     // the payments under the sum (the owner, 30 Nov 2026): a company site and a shop in three, a landing in two
     // (the template in two halves, the owner's spec, 1 Dec 2026)
     const pay = tpl ? 'half' : state.format === 'corporate' || state.format === 'ecommerce' ? 'three' : 'two';
@@ -1073,7 +1128,7 @@ function initCalc() {
   calcPlan = () => {
     const r = renderCalc(false);
     return {
-      summary: [r.title, r.extras.join(', '), `${r.priceText} ${text('sites.once', 'разово')}`, r.weeks].filter(Boolean).join(' · '),
+      summary: [r.title, r.extras.join(', '), `${r.leadPrice} ${text('sites.once', 'разово')}`, r.weeks].filter(Boolean).join(' · '),
       details: r.lines.join('\n'),
     };
   };

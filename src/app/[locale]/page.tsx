@@ -16,30 +16,36 @@ import { Faq } from "@/components/sections/faq/Faq";
 import { Contact } from "@/components/sections/contact/Contact";
 import { mainFaqItems } from "@/components/sections/faq/items";
 import { PageJsonLd } from "@/components/seo/graph";
+import { PromoBar } from "@/components/sites/SitesPromo";
+import { PromoPage } from "@/components/sale/PromoPage";
+import { aiHref } from "@/components/ai/links";
 
 /**
  * The page: the blocks in reading order (v2): 1 the first screen → 2 what we do → 3 the services →
- * the manifesto → 4 why ECLO → 5 the approach → 6 prices → 7 questions → 8 the request.
+ * the manifesto → 4 why ECLO → 5 prices → 6 the approach → 7 questions → 8 the request.
  * Each block is one component in components/sections/.
  */
 export default async function Home({ params }: PageProps<"/[locale]">) {
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations();
+  const promo = await getTranslations("sites");
   return (
     <>
       <SmoothScroll />
       <main>
         <Hero />
         <Topbar />
+        <PromoBar t={promo} home={aiHref(locale, "/dyzain-i-saity")} />
+        <PromoPage page="home" />
         {/* (not the services, the approach or the prices: pinned, or growing as the configurator comes in) */}
         <PageShell skip="#what, #manifesto, #why, #faq, #contact">
           <What />
           <Services />
           <Manifesto />
           <Why />
-          <Approach />
           <Pricing />
+          <Approach />
           <Faq />
           <Contact />
         </PageShell>

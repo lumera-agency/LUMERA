@@ -4,7 +4,7 @@ import { getPathname } from "@/i18n/navigation";
 import { brandAltNames, brandName, siteUrl, studioName } from "@/config/site";
 import { CONTACTS, realPhones } from "@/config/contacts";
 import { PRICING } from "@/components/sections/pricing/configurator/engine.js";
-import { PRICES } from "@/components/sections/services/copy";
+import { pricesNow } from "@/components/sections/services/copy";
 import { plainText } from "./plain-text";
 import { services, type Price, type ServiceInfo, type ServiceKey } from "./services";
 
@@ -107,8 +107,8 @@ export async function pageGraph({ locale, path, meta, service, about, crumbs = [
     "@id": `${url}#webpage`,
     url,
     // the page's <title> and description, the sums in them the engine's as in its metadata (services/copy)
-    name: plainText(m("title", PRICES)),
-    description: plainText(m("description", PRICES)),
+    name: plainText(m("title", pricesNow())),
+    description: plainText(m("description", pricesNow())),
     inLanguage: locale,
     isPartOf: { "@id": WEBSITE },
     about: { "@id": own ? serviceId(own) : topic ? serviceId(topic) : ORG },

@@ -10,6 +10,8 @@ import { ArrowIcon } from "@/components/ui/icons/ArrowIcon";
 import { AiSprite } from "@/components/ai/parts";
 import { aiHref } from "@/components/ai/links";
 import { SitesRuntime } from "./SitesRuntime";
+import { PromoBar } from "./SitesPromo";
+import { PromoPage } from "@/components/sale/PromoPage";
 import { sitesFacts } from "./facts";
 // the main page's header styles, the AI pages' blocks (this page is built from the same kit), then this page's own.
 // The samples' styles (sites-pv.css, clinic, shop) come with the page's script, not in its HTML: runtime/sites-runtime.js
@@ -55,6 +57,8 @@ export async function SitesShell({ nav, footerLinks, cta, barCta, claim, strings
       <AiSprite />
       <SmoothScroll />
       <Topbar always links={nav} cta={barCta} home={home} />
+      <PromoBar t={s} />
+      <PromoPage page="sites" />
       {/* data-dock="now": the contact dock is on from the first screen here (the owner, 26 Nov 2026; layout/dock) */}
       <main id="main" className="ai st" data-ai-page="sites" data-dock="now">
         {children}

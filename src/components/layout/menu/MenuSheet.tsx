@@ -19,6 +19,7 @@ import { LogoContent } from "@/components/ui/logo/Logo";
 import { ButtonLink } from "@/components/ui/button/Button";
 import { LangSwitch } from "@/components/layout/lang-switch/LangSwitch";
 import { useSiteNav } from "@/components/layout/site-nav/SiteNavProvider";
+import { SalePrice } from "@/components/sale/SalePrice";
 import { PhoneIcon, TelegramIcon, ViberIcon } from "@/components/layout/site-nav/Contacts";
 import { menu, useMenuOpen } from "./menu-store";
 import "./menu-sheet.css";
@@ -198,8 +199,8 @@ export function MenuSheet({ links, cta, home }: { links?: readonly NavLink[]; ct
   const L = nav.labels;
   const local = (hash: string) => (onMain ? hash : `${nav.home}${hash}`);
   const site = [
-    { text: L.how, href: local("#approach") },
     { text: L.pricing, href: local("#pricing") },
+    { text: L.how, href: local("#approach") },
     ...(nav.about ? [{ text: L.about, href: nav.about }] : []),
     { text: L.kontakty, href: nav.kontakty },
   ];
@@ -254,7 +255,7 @@ export function MenuSheet({ links, cta, home }: { links?: readonly NavLink[]; ct
                     </span>
                     {s.price ? (
                       <span className="menu-sheet__price" data-menu-fade="">
-                        {s.price}
+                        {s.sale ? <SalePrice {...s.sale} /> : s.price}
                       </span>
                     ) : (
                       <span />

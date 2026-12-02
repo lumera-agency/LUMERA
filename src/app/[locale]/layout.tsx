@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
+import "@/components/sale/promo.css";
 import { allowIndexing, siteUrl, studioName } from "@/config/site";
 import { LogoSprite } from "@/components/ui/logo/LogoSprite";
 import { InvertCursor } from "@/components/fx/invert-cursor/InvertCursor";
@@ -10,7 +11,7 @@ import { SiteNavProvider } from "@/components/layout/site-nav/SiteNavProvider";
 import { ContactDock } from "@/components/layout/dock/ContactDock";
 import { CallPanel } from "@/components/layout/call/CallPanel";
 import { getSiteNav } from "@/content/site-nav";
-import { PRICES } from "@/components/sections/services/copy";
+import { pricesNow } from "@/components/sections/services/copy";
 import "../globals.css";
 import "@/components/layout/page/page.css";
 import { RootKeep } from "@/components/layout/RootKeep";
@@ -19,6 +20,7 @@ import { Preloader } from "@/components/fx/preloader/Preloader";
 import { PreloaderRelease } from "@/components/fx/preloader/PreloaderRelease";
 import { PerfProbe } from "@/components/fx/lite/PerfProbe";
 import { EARLY_SCRIPT } from "@/lib/perf/early";
+import { PROMO_EARLY } from "@/components/sale/promo.js";
 import { GA4_SCRIPT } from "@/lib/analytics/ga4";
 import { CLARITY_SCRIPT } from "@/lib/analytics/clarity";
 
@@ -39,8 +41,9 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
   const t = await getTranslations({ locale, namespace: "meta" });
   const path = locale === routing.defaultLocale ? "/" : `/${locale}`;
   // a sum in the title or the description ({landing} …) is the configurator engine's, as on the page (services/copy)
-  const title = t("title", PRICES);
-  const description = t("description", PRICES);
+  const prices = pricesNow();
+  const title = t("title", prices);
+  const description = t("description", prices);
   return {
     // every page's canonical, hreflang and og:url are paths: they resolve against the site's address (config/site)
     metadataBase: new URL(siteUrl),
@@ -110,7 +113,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
       <body>
         {/* the early script (lib/perf/early.ts: the page's mode, the intro's guard) as the body's first markup, not a React <script>: it runs as the page is parsed, before anything is
             drawn, and a render in the browser (a language switch) neither runs it again nor warns about a script tag */}
-        <div style={{ display: "contents" }} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: `<script>${EARLY_SCRIPT}</script><script type="speculationrules">${PREFETCH}</script>${ANALYTICS}` }} />
+        <div style={{ display: "contents" }} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: `<script>${EARLY_SCRIPT}</script><script>${PROMO_EARLY}</script><script type="speculationrules">${PREFETCH}</script>${ANALYTICS}` }} />
         {/* the preloader on whichever page a visit starts (the owner, 12 Nov 2026: ads lead to every part of the site);
             later pages of the visit come up without it (its own clock decides). The home page's start-up leads it out
             (hero/useBoot), any other page's once it has loaded (PreloaderRelease) */}

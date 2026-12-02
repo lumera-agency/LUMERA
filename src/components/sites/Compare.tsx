@@ -51,7 +51,9 @@ export function Compare({ t, F, locale, from }: { t: T; F: SitesFacts; locale: s
             <tr key={r} role="row">
               <th scope="row" role="rowheader">{t(`cmp.r.${r}.k`)}</th>
               <td role="cell" data-col={tpl}>{t(`cmp.r.${r}.tpl`, F)}</td>
-              <td role="cell" data-col={own}>{t(`cmp.r.${r}.own`, F)}</td>
+              {/* in the sale (2–8 Dec 2026) the landing's «від $500» is struck as everywhere on the page; the template's
+                  $200 is out of it (the owner, 2 Dec 2026) */}
+              <td role="cell" data-col={own} data-promo-price={r === "price" ? "formats" : undefined}>{t(`cmp.r.${r}.own`, F)}</td>
             </tr>
           ))}
         </tbody>

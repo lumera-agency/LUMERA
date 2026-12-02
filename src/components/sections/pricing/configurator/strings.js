@@ -112,17 +112,8 @@ const uk = {
   },
   // the existing-site path (owner, 9 Oct): under the bundles while «вже є сайт» is on
   existingNote: ['Підходить для сайту на будь-якій платформі: Tilda, WordPress, Wix, Shopify тощо.', 'Потрібен доступ до адмінки сайту. Якщо платформа обмежує код — скажемо на першій розмові.'],
-  previewNote: {
-    // the four examples are the «Дизайн і сайти» page's (one design level since 17 Oct)
-    site: 'Бізнеси в прикладах вигадані. На вашому сайті будуть ваші послуги, ціни й фото.',
-    existing: 'Ваш сайт залишається як є. Ми додаємо рекламу й заявки.',
-    existingStats: 'Ваш сайт залишається як є. Ми налаштовуємо аналітику: видно, звідки приходять заявки.',
-    both: 'Бізнеси й дані в прикладах вигадані.', // the automation chosen: the line beside «Сайт · Автоматизація»
-  },
   // with ads, analytics or the automation chosen: the sample site, the ads page's way of a request or the robot's console
-  view: { label: 'Що показати', site: 'Сайт', ads: 'Реклама', stats: 'Аналітика', robot: 'Автоматизація' },
   summary: {
-    kicker: 'Ваш проєкт',
     // the sum to the studio's Telegram, its message filled in (the owner, 26 Nov 2026; layout/dock/tg-quote)
     tg: 'Написати в Telegram',
     tgHello: 'Вітаю! Мене цікавить:',
@@ -271,15 +262,7 @@ const ru = {
     },
   },
   existingNote: ['Подходит для сайта на любой платформе: Tilda, WordPress, Wix, Shopify и т. д.', 'Нужен доступ к админке сайта. Если платформа ограничивает код — скажем на первом разговоре.'],
-  previewNote: {
-    site: 'Бизнесы в примерах вымышленные. На вашем сайте будут ваши услуги, цены и фото.',
-    existing: 'Ваш сайт остаётся как есть. Мы добавляем рекламу и заявки.',
-    existingStats: 'Ваш сайт остаётся как есть. Мы настраиваем аналитику: видно, откуда приходят заявки.',
-    both: 'Бизнесы и данные в примерах вымышленные.',
-  },
-  view: { label: 'Что показать', site: 'Сайт', ads: 'Реклама', stats: 'Аналитика', robot: 'Автоматизация' },
   summary: {
-    kicker: 'Ваш проект',
     tg: 'Написать в Telegram',
     tgHello: 'Здравствуйте! Меня интересует:',
     tgFrom: 'Калькулятор на сайте',

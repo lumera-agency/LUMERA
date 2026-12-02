@@ -2,8 +2,8 @@
 export const PAGE_NAV = [
   { href: "#services", label: "nav.services" },
   { href: "#why", label: "nav.why" },
-  { href: "#approach", label: "nav.approach" },
   { href: "#pricing", label: "nav.pricing" },
+  { href: "#approach", label: "nav.approach" },
   { href: "#faq", label: "nav.faq" },
   { href: "#contact", label: "nav.contact", bar: false },
 ] as const;

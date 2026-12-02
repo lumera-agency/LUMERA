@@ -226,7 +226,7 @@ export async function ServiceDesign() {
         <h3 className="service__title">{t("services.service.title.1")}</h3>
         <p className="service__text">{t("services.service.text.1")}</p>
         <div className="service__foot">
-          <p className="service__price">{t("services.price.1.text", prices)}</p>
+          <p className="service__price" data-promo-price="">{t("services.price.1.text", prices)}</p>
           {/* the sites page has it all (the formats, sample sites, the calculator, the steps): «Детальніше» opens it */}
           <a className="service__more-btn service__more-link" href={aiHref(locale, "/dyzain-i-saity")}>
             <span>{t("services.more.label")}</span>

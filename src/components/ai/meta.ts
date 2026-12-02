@@ -4,7 +4,7 @@ import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 import { studioName } from "@/config/site";
-import { PRICES } from "@/components/sections/services/copy";
+import { pricesNow } from "@/components/sections/services/copy";
 
 /** An AI page's title, description, canonical and hreflang (/path ↔ /ru/path) and link preview. The site's address
  *  (metadataBase) comes from the layout; the preview's picture, from the page's opengraph-image (components/og). A sum
@@ -14,8 +14,9 @@ export async function aiMetadata({ locale, namespace, path }: { locale: string; 
   if (!hasLocale(routing.locales, locale)) notFound();
   const t = await getTranslations({ locale, namespace });
   const url = locale === routing.defaultLocale ? path : `/${locale}${path}`;
-  const title = t("title", PRICES);
-  const description = t("description", PRICES);
+  const prices = pricesNow();
+  const title = t("title", prices);
+  const description = t("description", prices);
   return {
     title,
     description,

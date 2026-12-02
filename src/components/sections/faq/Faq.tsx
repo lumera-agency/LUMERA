@@ -36,7 +36,7 @@ export async function Faq() {
                 <span className="faq__icon" aria-hidden="true"></span>
               </summary>
               <div className="faq__body">
-                <p>{item.a}</p>
+                <p data-promo-price="formats">{item.a}</p>
                 {item.n === 1 && (
                   <p className="faq__more">
                     <a className="link" href="#pricing">{t("faq.a.1.link")}</a>
