@@ -86,12 +86,15 @@ export async function SitesFormats({ facts: F }: { facts: SitesFacts }) {
              The tabs' and the stages' sums readable in Clarity's recordings (lib/analytics/clarity.ts) */}
         <div className="st-room" data-room="" data-clarity-unmask="true">
         <div className="st-rail" role="tablist" aria-label={t("nav.formats")}>
+          {/* (each card's launch line «запуск 2 дні» shows on phones only, where the mini table under the stages is not shown:
+               the owner, 2 Dec 2026, «убрать мини-таблицу на телефоне… срок запуска перенести на карточки») */}
           {/* 01 «Шаблон» (the owner, 1 Dec 2026): first, as the prices go up; «Лендінг» stays the one open at the start */}
           <button className="st-rail__t" type="button" role="tab" id="fmt-tab-template" aria-controls="fmt-stage-template" aria-selected="false" tabIndex={-1} data-tab="template">
             <span className="st-rail__n" aria-hidden="true">01</span>
             {/* (the owner, 1 Dec 2026: «это тоже лендинг», with «шаблон» under it, as «унікальний дизайн» is under the $500 one) */}
             <b className="st-rail__name">{t("f.landing.t")}</b>
             <span className="st-rail__vol">{t("f.tpl.s")}<span className="st-rail__b">{t("f.tpl.b")}</span></span>
+            <span className="st-rail__wk">{t("mini.launch")} <span data-fweeks="template">{F.wTemplate}</span></span>
             <span className="st-rail__price"><span>{t("from")}</span> <b data-fprice="template">{F.template}</b></span>
             <span className="st-rail__go" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#ico-arrow" /></svg></span>
           </button>
@@ -100,6 +103,7 @@ export async function SitesFormats({ facts: F }: { facts: SitesFacts }) {
             <b className="st-rail__name">{t("f.landing.t")}</b>
             {/* «до 10 блоків» marked: what the $500 buys beside the template's 7 (the owner, 2 Dec 2026) */}
             <span className="st-rail__vol">{t("f.landing.s")}<span className="st-rail__b"><span className="st-ul">{t("f.landing.b")}</span></span></span>
+            <span className="st-rail__wk">{t("mini.launch")} <span data-fweeks="landing">{F.wLanding}</span></span>
             <span className="st-rail__price"><span>{t("from")}</span> <b data-fprice="landing">{F.landing}</b></span>
             <span className="st-rail__go" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#ico-arrow" /></svg></span>
           </button>
@@ -107,6 +111,7 @@ export async function SitesFormats({ facts: F }: { facts: SitesFacts }) {
             <span className="st-rail__n" aria-hidden="true">03</span>
             <b className="st-rail__name">{t("f.plus.t")}</b>
             <span className="st-rail__vol">{t("f.plus.s")}</span>
+            <span className="st-rail__wk">{t("mini.launch")} <span data-fweeks="landingPlus">{F.wLandingPlus}</span></span>
             <span className="st-rail__price"><span>{t("from")}</span> <b data-fprice="landingPlus">{F.landingPlus}</b></span>
             <span className="st-rail__go" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#ico-arrow" /></svg></span>
           </button>
@@ -114,6 +119,7 @@ export async function SitesFormats({ facts: F }: { facts: SitesFacts }) {
             <span className="st-rail__n" aria-hidden="true">04</span>
             <b className="st-rail__name">{t("f.corp.t")}</b>
             <span className="st-rail__vol">{t("f.corp.s2")}</span>
+            <span className="st-rail__wk">{t("mini.launch")} <span data-fweeks="corporate">{F.wCorporate}</span></span>
             <span className="st-rail__price"><span>{t("from")}</span> <b data-fprice="corporate">{F.corporate}</b></span>
             <span className="st-rail__go" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#ico-arrow" /></svg></span>
           </button>
@@ -121,6 +127,7 @@ export async function SitesFormats({ facts: F }: { facts: SitesFacts }) {
             <span className="st-rail__n" aria-hidden="true">05</span>
             <b className="st-rail__name">{t("f.shop.t")}</b>
             <span className="st-rail__vol">{t("f.shop.s")}</span>
+            <span className="st-rail__wk">{t("mini.launch")} <span data-fweeks="ecommerce">{F.wEcommerce}</span></span>
             <span className="st-rail__price"><span>{t("from")}</span> <b data-fprice="ecommerce">{F.ecommerce}</b></span>
             <span className="st-rail__go" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#ico-arrow" /></svg></span>
           </button>
@@ -304,7 +311,7 @@ export async function SitesFormats({ facts: F }: { facts: SitesFacts }) {
         {/* the formats' panels: which blocks or pages, what the price includes; «Порахувати» sets block 3, «Обговорити» the form */}
         {/* «Шаблон»'s panel (2 Dec 2026): its seven lines (the calculator's «Що входить у ціну»: data-inc), what is not in
             it and the $200 counted toward a design of your own; «Порахувати» sets block 3 */}
-        <dialog className="ai-dlg st-dlg" id="dlg-template" aria-labelledby="dlg-template-t">
+        <dialog className="ai-dlg st-dlg st-dlg--solo" id="dlg-template" aria-labelledby="dlg-template-t">
           <div className="ai-dlg__panel">
             <div className="ai-dlg__head">
               <p className="ai-dlg__k"><span>{t("nav.formats")}</span> · 1</p>

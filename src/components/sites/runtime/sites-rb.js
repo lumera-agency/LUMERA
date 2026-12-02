@@ -66,11 +66,12 @@ export function slideIn(el, delay = 0, { distance = 28 } = {}) {
 }
 
 /**
- * Counter: write `text` (e.g. «$1 200») into `el`. Digits roll to their new value (right to left, 40 ms apart) when
+ * Counter: write `text` (e.g. «$1 200») into `el`. Digits roll to their new value (right to left, `step` ms apart, each
+ * `duration` ms: 650 / 40 by default, the sample sites' counters; the page's own sums 300 / 30 since 2 Dec 2026) when
  * `roll` is true and the number has as many characters as before; otherwise the cells are drawn at once.
  * The digits are decoration (aria-hidden); a visually hidden copy carries the text.
  */
-export function rollNumber(el, text, { roll = false, ease = 'cubic-bezier(0.16, 1, 0.3, 1)' } = {}) {
+export function rollNumber(el, text, { roll = false, ease = 'cubic-bezier(0.16, 1, 0.3, 1)', duration = 650, step = 40 } = {}) {
   const chars = [...text];
   const old = el._cells;
   const same = old && old.length === chars.length && old.every((c, i) => c.digit === /\d/.test(chars[i]));
@@ -113,7 +114,7 @@ export function rollNumber(el, text, { roll = false, ease = 'cubic-bezier(0.16, 
     cell.v = v;
     cell.col.style.transform = `translateY(${-v}em)`;
     anims.push(cell.col.animate([{ transform: `translateY(${-from}em)` }, { transform: `translateY(${-v}em)` }], {
-      duration: 650, delay: (chars.length - 1 - i) * 40, easing: ease, fill: 'backwards',
+      duration, delay: (chars.length - 1 - i) * step, easing: ease, fill: 'backwards',
     }));
   });
   return anims;

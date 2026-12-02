@@ -126,7 +126,7 @@ export async function SitesPrice({ facts: F }: { facts: SitesFacts }) {
                   owner, 2 Dec 2026: «где перегруз текста… вынести текст в попап») */}
               <button className="st-calc-how" type="button" aria-haspopup="dialog" aria-controls="dlg-calc-how" data-open="dlg-calc-how">
                 <span>{t("calc.how.btn")}</span>
-                <i aria-hidden="true">i</i>
+                <i aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ico-plus" /></svg></i>
               </button>
               <p className="visually-hidden" aria-live="polite" data-calc-live="" />
             </div>

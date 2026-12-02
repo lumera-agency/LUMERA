@@ -126,10 +126,11 @@ export async function SitesContact() {
             </div>
           </FormMore>
           <div className="lead-form__foot">
-            {/* the request, or Telegram straight away: two equal buttons (the owner, 30 Nov 2026) */}
+            {/* the request, or Telegram straight away: two equal buttons (the owner, 30 Nov 2026). The page's one word for
+                its main button, «Обговорити проєкт» (the owner, 2 Dec 2026); the other pages keep «Надіслати заявку» */}
             <div className="lead-form__acts">
               <button className="btn btn--primary" type="submit" data-form-submit="">
-                <span className="btn__label">{t("contact.btn.label")}</span>
+                <span className="btn__label">{s("cta")}</span>
                 <ArrowIcon />
               </button>
               <a className="btn btn--line lead-form__tg" href={telegramHref()} target="_blank" rel="noopener">

@@ -18,7 +18,7 @@ import { restorePlace, restoreScroll } from '@/lib/boot';
 import { getLenis } from '@/lib/scroll';
 import { applyPromoPrices, onSale, promoOn, promoPair, promoPrice } from '@/components/sale/promo.js';
 import { SPRING, slideIn, rollNumber } from './sites-rb.js';
-import { spotlight, initTilt, mountGlide, beam, beamOnView, deltaChip } from './fx-page.js';
+import { spotlight, initTilt, mountGlide, beamOnView, deltaChip } from './fx-page.js';
 import { mountHow } from './fx-how.js';
 // the samples' own styles come with this script, which builds the samples, as the main page's configurator has them
 // (10 Nov 2026: in the page's HTML they were most of its 322 KB, twice over, the CSS inlined and again in React's data,
@@ -176,6 +176,10 @@ async function boot() {
   initMarks();
   arrive();
 }
+
+/* the page's own sums roll in 300 ms, the digits 30 ms apart (2 Dec 2026, Emil Kowalski's remove-animations at the owner's
+   word: a value changed by the person's own choice keeps its roll, quicker; it took 650 ms plus 40 ms a digit) */
+const QUICK = { duration: 300, step: 30 };
 
 let promoActive = false;
 
@@ -778,7 +782,9 @@ function playDev(scene) {
   const phoneImg = $('.st-dev__phone .st-dev__col', art) || phoneSrc;
   const phoneVp = $('.st-dev__phone .st-dev__vp', art);
   const ruler = $$('.st-ruler li', art);
-  if (phone) anim(scene, phone, [{ opacity: 0, transform: 'translate3d(0, 30px, 0)' }, { opacity: 1, transform: 'none' }], { duration: 700, delay: 150 });
+  // (the phone fades in, 150 ms: it plays on every format switch. It rose 30 px over 700 ms until 2 Dec 2026, Emil
+  // Kowalski's remove-animations at the owner's word)
+  if (phone) anim(scene, phone, [{ opacity: 0 }, { opacity: 1 }], { duration: 150 });
   // (15 Oct) the stills are page-long: the scroll starts once they are decoded (the blurred top stands in meanwhile),
   // at most 6 s later; a finish/replay before that cancels it
   const imgs = [deskImg, phoneSrc].filter(Boolean);
@@ -872,8 +878,8 @@ function initDialogs() {
     fx.set(dlg, [
       panel.animate([{ opacity: up ? 1 : 0, transform: up ? 'translateY(100%)' : 'translateY(20px) scale(0.97)' }, { opacity: 1, transform: 'none' }], { duration: up ? 480 : 440, easing: EASE }),
       backdrop(dlg, [{ opacity: 0 }, { opacity: 1 }], { duration: 320 }),
-      // the lists come in one by one (AnimatedList), after the panel
-      ...$$('.st-blocks li, .ai-dlg__inc li', dlg).flatMap((li, i) => slideIn(li, (up ? 220 : 160) + i * 34, { distance: 14 })),
+      // (the lists came in line by line after the panel, AnimatedList, up to a second for ten lines; they come with the
+      // panel since 2 Dec 2026, Emil Kowalski's remove-animations at the owner's word: the panels open several times a visit)
     ].filter(Boolean));
   };
   const close = async (dlg, after) => {
@@ -960,6 +966,21 @@ function initMini() {
   });
 }
 
+/* The control a person pressed stays where it is on screen while the page above it changes height. The browser's own
+   scroll anchoring is off for that one change, so only one of the two moves the page. Call it before the change and
+   the function it returns after it (2 Dec 2026, see the calculator's format below) */
+function holdPlace(el) {
+  if (!el) return null;
+  const root = document.documentElement;
+  const top = el.getBoundingClientRect().top;
+  root.style.overflowAnchor = 'none';
+  return () => {
+    const moved = el.getBoundingClientRect().top - top;
+    if (Math.abs(moved) >= 1) window.scrollBy({ top: moved, behavior: 'instant' });
+    requestAnimationFrame(() => { root.style.overflowAnchor = ''; });
+  };
+}
+
 function setFormat(f, source = '') {
   if (!FORMATS.includes(f)) return;
   const input = $(`input[name="calc-format"][value="${f}"]`);
@@ -1043,13 +1064,18 @@ function initCalc() {
     }
     if (no3d) no3d.hidden = !tpl;
     const r = compute();
-    // the change itself, beside the number («+$400»), and a lap of light round the card
-    if (roll && motion && lastSum !== null && r.sum !== lastSum) {
-      const d = r.sum - lastSum;
+    // the change itself, beside the number («+$400»). It counts the sum the person sees: during the sale a format on sale
+    // shows its sale sum and the template its own (promoCalc). The full sums said «−$500» for $350 → $200 (seen in the
+    // walk-through video, 2 Dec 2026). (The lap of light round the card on every change went the same day, Emil
+    // Kowalski's remove-animations at the owner's word: decoration on a frequent action; the chip and the rolling sum
+    // carry the change. The lap on the card's first sight stays, beamOnView)
+    const shown = promoActive && onSale(state.format) ? promoPrice(r.sum) : r.sum;
+    if (roll && motion && lastSum !== null && shown !== lastSum) {
+      const d = shown - lastSum;
       deltaChip(out.price.parentElement, `${d > 0 ? '+' : '−'}${money(Math.abs(d))}`, { up: d > 0 });
-      beam($('.st-sum'), { duration: 1300 });
     }
-    lastSum = r.sum;
+    const prevShown = lastSum;
+    lastSum = shown;
     // the choices' own state
     const fi = $$('input[name="calc-format"]', seg).findIndex((input) => input.value === state.format);
     seg.style.setProperty('--i', String(Math.max(0, fi)));
@@ -1076,18 +1102,25 @@ function initCalc() {
     out.name.textContent = `${r.title} · ${tpl ? t('sites.calc.tpl', 'ваш логотип, кольори й фото') : t('sites.calc.design', 'дизайн під ваш бренд')}`;
     out.extra.hidden = !r.extras.length;
     out.extra.textContent = r.extras.join(', ');
-    const anims = rollNumber(out.price, r.priceText, { roll: roll && motion });
+    // during the sale the plain sum stands struck under a format on sale and shows again for the template: its roll
+    // starts from the sale sum the person saw, not from the struck full one (a «$700» flashed on the way to $200)
+    if (roll && motion && promoActive && tpl && prevShown !== null && out.price.classList.contains('is-was')) {
+      rollNumber(out.price, money(prevShown));
+      if (out.bar.price) rollNumber(out.bar.price, money(prevShown));
+    }
+    const anims = rollNumber(out.price, r.priceText, { roll: roll && motion, ...QUICK });
     promoCalc(r.sum, state.format);
     // the payments under the sum (the owner, 30 Nov 2026): a company site and a shop in three, a landing in two
     // (the template in two halves, the owner's spec, 1 Dec 2026)
     const pay = tpl ? 'half' : state.format === 'corporate' || state.format === 'ecommerce' ? 'three' : 'two';
     for (const el of out.pay) el.hidden = el.dataset.pay !== pay;
-    if (out.bar.price) rollNumber(out.bar.price, r.priceText, { roll: roll && motion });
+    if (out.bar.price) rollNumber(out.bar.price, r.priceText, { roll: roll && motion, ...QUICK });
     void anims;
     if (out.weeks.textContent !== r.weeks) {
       out.weeks.textContent = r.weeks;
       if (out.bar.weeks) out.bar.weeks.textContent = r.weeks;
-      if (roll && motion) out.weeks.animate([{ opacity: 0.25, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 380, easing: EASE });
+      // (opacity only, 150 ms: a frequent change; it rose 8 px over 380 ms until 2 Dec 2026, remove-animations)
+      if (roll && motion) out.weeks.animate([{ opacity: 0.25 }, { opacity: 1 }], { duration: 150, easing: EASE });
     }
     out.inc.replaceChildren(...r.groups.map(([title, items]) => {
       const box2 = document.createElement('div');
@@ -1116,6 +1149,11 @@ function initCalc() {
     const input = e.target;
     // (the request's field in the sum card changes nothing in the sum)
     if (input.closest('[data-calc-lead]')) return;
+    // a format: the segment stays where it was pressed. Block 2's card above follows the format, and «Шаблон» keeps
+    // its own height (evenStages), sometimes with its compare table open: the page moved by 100 to 1 500 px (seen in the
+    // walk-through video for the owner, 2 Dec 2026). Chrome's scroll anchoring caught it only now and then, because its anchor was often inside
+    // the sample the template hides; Safari has no scroll anchoring at all
+    const hold = input.name === 'calc-format' ? holdPlace(input.closest('[data-seg]')) : null;
     if (input.name === 'calc-format') {
       if (input.value !== state.format) chosen(input.value, 'calc');
       state.format = input.value;
@@ -1128,6 +1166,7 @@ function initCalc() {
       state.second = input.checked;
     }
     renderCalc(true);
+    hold?.();
   });
   // keyboard focus on a hidden input shows on its card
   for (const input of $$('input', form)) {
@@ -1551,15 +1590,11 @@ function stageIn(stage, from) {
   const r = stage.getBoundingClientRect();
   if (r.bottom < 0 || r.top > window.innerHeight) return;
   const add = (...a) => stageFx.push(...a);
-  const rise = (el, delay, dist = 14) => {
-    if (el) add(el.animate([{ opacity: 0, transform: `translate3d(0, ${dist}px, 0)` }, { opacity: 1, transform: 'none' }], { duration: 640, delay, easing: EASE, fill: 'backwards' }));
-  };
-  rise($('.st-stage__k', stage), 0, 10);
-  const title = $('.st-stage__tin', stage);
-  if (title) add(title.animate([{ transform: 'translate3d(0, 112%, 0)' }, { transform: 'none' }], { duration: 950, delay: 40, easing: EASE, fill: 'backwards' }));
-  rise($('.st-stage__m', stage), 120);
-  rise($('.st-stage__p', stage), 170);
-  $$('.st-stage__inc li', stage).forEach((li, i) => add(...slideIn(li, 210 + i * 45, { distance: 16 })));
+  // a format switch is a frequent action (2 Dec 2026, Emil Kowalski's remove-animations at the owner's word): the new
+  // stage fades in as one, 150 ms. Its choreography went: the lines rising one after another over 640 ms each, the
+  // title's 950 ms slide, the three list lines in a row, the picture's 760 ms rise
+  add(stage.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, easing: EASE }));
+  // the price rolls from the last format's: a real change of value on the person's own action
   const price = $('.st-stage__price [data-fprice]', stage);
   if (price) {
     const to = money(estimate({ format: stage.dataset.fmt, design: 'essential' }).sum);
@@ -1567,18 +1602,8 @@ function stageIn(stage, from) {
     const lined = was && [...was].length === [...to].length && [...was].every((c, i) => /\d/.test(c) === /\d/.test(to[i]));
     if (lined) {
       rollNumber(price, was);
-      add(...rollNumber(price, to, { roll: true }));
-    } else {
-      rollNumber(price, to);
-      rise(price, 240, 12);
-    }
-  }
-  rise($('.st-stage__wk', stage), 330, 8);
-  rise($('.st-stage__no', stage), 300, 8);
-  rise($('.st-stage__credit', stage), 350, 8);
-  rise($('.st-stage__acts', stage), 380, 12);
-  for (const art of $$('.st-dev__desk', stage)) {
-    add(art.animate([{ opacity: 0, transform: 'translate3d(0, 22px, 0) scale(0.985)' }, { opacity: 1, transform: 'none' }], { duration: 760, delay: 60, easing: EASE, fill: 'backwards' }));
+      add(...rollNumber(price, to, { roll: true, ...QUICK }));
+    } else rollNumber(price, to);
   }
 }
 
@@ -1611,7 +1636,7 @@ function initHow() {
     const est = asCalc ? estimate(state) : estimate({ format: fmt, design: 'essential' });
     const text = weeksText(est.min, est.max);
     if (text !== shownText) {
-      rollNumber(out, text, { roll: roll && motion });
+      rollNumber(out, text, { roll: roll && motion, ...QUICK });
       if (roll && motion) out.animate([{ opacity: 0.3 }, { opacity: 1 }], { duration: 380, easing: EASE });
       shownText = text;
     }
