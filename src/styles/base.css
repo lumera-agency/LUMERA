@@ -63,6 +63,10 @@ html { scrollbar-color: rgb(218 255 2 / 0.72) rgb(246 246 243 / 0.07); }
   ::-webkit-scrollbar-thumb:hover { background-color: var(--scroll-thumb-hover, var(--lime, #daff02)); border-width: 0.125rem; }
 }
 ::-webkit-scrollbar-corner { background: transparent; }
+@media (hover: none) and (pointer: coarse) {
+  html:is(.is-loading, .is-curtain, .is-leaving) { scrollbar-width: none; }
+  html:is(.is-loading, .is-curtain, .is-leaving)::-webkit-scrollbar { display: none; }
+}
 
 a { color: inherit; }
 ul { margin: 0; padding: 0; list-style: none; }
