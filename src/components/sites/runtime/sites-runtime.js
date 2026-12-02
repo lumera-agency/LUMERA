@@ -168,6 +168,7 @@ async function boot() {
   initExamples();
   initCompare();
   initFormatLinks();
+  initMini();
   initHow();
   initTabs();
   initSumbar();
@@ -946,6 +947,19 @@ function chosen(f, source) {
   } catch { /* the choice stands */ }
 }
 
+/* ---------- 2½ · the mini table under the formats (the owner, 2 Dec 2026): a line sets the calculator's format and goes
+   down to it (GA4: format_select, source «table»); the whole line answers a click, its button the keyboard ---------- */
+function initMini() {
+  const box = $('[data-mini]');
+  if (!box) return;
+  box.addEventListener('click', (e) => {
+    const row = e.target.closest('[data-mini-row]');
+    if (!row) return;
+    setFormat(row.dataset.miniRow, 'table');
+    $('#kalkuliator')?.scrollIntoView({ behavior: motion ? 'smooth' : 'instant', block: 'start' });
+  });
+}
+
 function setFormat(f, source = '') {
   if (!FORMATS.includes(f)) return;
   const input = $(`input[name="calc-format"][value="${f}"]`);
@@ -1456,6 +1470,8 @@ function initTabs() {
     }
     // (a phone: the chosen format's stills, if block 2 is near)
     if (phone && near2) eager(stageImgs(state.format));
+    // the mini table's line of the chosen format (2 Dec 2026)
+    for (const row of $$('[data-mini-row]')) row.classList.toggle('is-on', row.dataset.miniRow === state.format);
     // the black card glides to the chosen tab (placed at once the first time and without motion)
     glide?.place(buttons.find((b) => b.dataset.tab === state.format), !placed || !motion);
     placed = true;

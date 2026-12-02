@@ -14,7 +14,11 @@ import { Compare, CompareOpen } from "@/components/sites/Compare";
  * panel. Prices and weeks from the main page's configurator engine (facts).
  */
 /** «сайт-візитка · 5–6 блоків» stays on one line: the browser would break after the hyphen or before the dot */
-const NW = { nw: (chunks: React.ReactNode) => <span style={{ whiteSpace: "nowrap" }}>{chunks}</span> };
+// <mk>: an ember underline (the owner, 2 Dec 2026: «подчеркни что 10 блоков за 500»; the lime is the sale's prices)
+const NW = {
+  nw: (chunks: React.ReactNode) => <span style={{ whiteSpace: "nowrap" }}>{chunks}</span>,
+  mk: (chunks: React.ReactNode) => <span className="st-ul">{chunks}</span>,
+};
 
 /** «Що входить у ціну» per format (the owner's packages, 26 Nov 2026): the panels («Детальніше») list every line and
  *  the calculator reads them there ([data-inc], sites-runtime); a line with a note (NOTE) carries it in small type.
@@ -26,12 +30,13 @@ const INC = {
   corporate: ["inc.comp", "inc.corp.1", "inc.corp.2", "inc.landing.2", "inc.corp.3", "inc.landing.4", "inc.plus.2", "inc.landing.5", "inc.landing.6", "inc.landing.9"],
   ecommerce: ["inc.comp", "inc.shop.1", "inc.shop.2", "inc.shop.3", "inc.landing.2", "inc.shop.4", "inc.landing.4", "inc.landing.5", "inc.shop.5", "inc.landing.9"],
 } as const;
-/** the format's card: the main lines only, the rest in its panel */
+/** the format's card: three main lines, the rest in its panel (the owner, 2 Dec 2026: «где перегруз текста… вынести текст
+ *  в попап»; it was six), opened by «Усе, що входить у ціну» under them */
 const CARD = {
-  landing: ["inc.comp", "inc.landing.1", "inc.landing.2", "inc.landing.3", "inc.landing.4", "inc.landing.9"],
-  landingPlus: ["inc.plus.all", "inc.plus.1", "inc.plus.2", "inc.landing.9"],
-  corporate: ["inc.comp", "inc.corp.1", "inc.corp.2", "inc.landing.2", "inc.plus.2", "inc.landing.9"],
-  ecommerce: ["inc.comp", "inc.shop.1", "inc.shop.2", "inc.shop.3", "inc.shop.4", "inc.landing.9"],
+  landing: ["inc.comp", "inc.landing.1", "inc.landing.2"],
+  landingPlus: ["inc.plus.all", "inc.plus.1", "inc.plus.2"],
+  corporate: ["inc.comp", "inc.corp.1", "inc.corp.2"],
+  ecommerce: ["inc.comp", "inc.shop.1", "inc.shop.2"],
 } as const;
 /** the lines that explain themselves in small type under them: the competitor analysis (the main page's words) and
  *  the AI search */
@@ -39,6 +44,29 @@ const NOTE: Record<string, string> = { "inc.comp": "inc.compNote", "inc.landing.
 
 /** «Шаблон»'s list (the owner's spec, 1 Dec 2026): seven lines, the price's whole content */
 const TPL_INC = ["inc.tpl.1", "inc.tpl.2", "inc.tpl.3", "inc.tpl.4", "inc.tpl.5", "inc.tpl.6", "inc.tpl.7"] as const;
+const TPL_CARD = TPL_INC.slice(0, 3);
+
+type T = Awaited<ReturnType<typeof getTranslations<"sites">>>;
+/** «Усе, що входить у ціну»: under a stage's three lines, the format's panel with all of them (2 Dec 2026; it takes the
+ *  place of the stage's «Детальніше», which opened the same panel) */
+function IncAll({ t, dlg }: { t: T; dlg: string }) {
+  return (
+    <button className="st-incall" type="button" aria-haspopup="dialog" aria-controls={dlg} data-open={dlg}>
+      <span>{t("incAll")}</span>
+      <i aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ico-plus" /></svg></i>
+    </button>
+  );
+}
+
+/** The mini table under the formats (the owner, 2 Dec 2026: «между 2 и 3 блоком минитаблицу сравнения… не нагружала»):
+ *  a line per format from the rail's own words and the engine's facts; a line sets the calculator right under it */
+const MINI = [
+  { f: "template", name: "f.tpl.t", vol: "f.tpl.b", design: "mini.d.tpl", weeks: "wTemplate" },
+  { f: "landing", name: "f.landing.t", vol: "f.landing.b", design: "mini.d.own", weeks: "wLanding" },
+  { f: "landingPlus", name: "f.plus.t", vol: "f.plus.s", design: "mini.d.own", weeks: "wLandingPlus" },
+  { f: "corporate", name: "f.corp.t", vol: "f.corp.s2", design: "mini.d.own", weeks: "wCorporate" },
+  { f: "ecommerce", name: "f.shop.t", vol: "f.shop.s", design: "mini.d.own", weeks: "wEcommerce" },
+] as const;
 
 export async function SitesFormats({ facts: F }: { facts: SitesFacts }) {
   const t = await getTranslations("sites");
@@ -63,14 +91,15 @@ export async function SitesFormats({ facts: F }: { facts: SitesFacts }) {
             <span className="st-rail__n" aria-hidden="true">01</span>
             {/* (the owner, 1 Dec 2026: «это тоже лендинг», with «шаблон» under it, as «унікальний дизайн» is under the $500 one) */}
             <b className="st-rail__name">{t("f.landing.t")}</b>
-            <span className="st-rail__vol">{t("f.tpl.s")}</span>
+            <span className="st-rail__vol">{t("f.tpl.s")}<span className="st-rail__b">{t("f.tpl.b")}</span></span>
             <span className="st-rail__price"><span>{t("from")}</span> <b data-fprice="template">{F.template}</b></span>
             <span className="st-rail__go" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#ico-arrow" /></svg></span>
           </button>
           <button className="st-rail__t" type="button" role="tab" id="fmt-tab-landing" aria-controls="fmt-stage-landing" aria-selected="true" tabIndex={0} data-tab="landing">
             <span className="st-rail__n" aria-hidden="true">02</span>
             <b className="st-rail__name">{t("f.landing.t")}</b>
-            <span className="st-rail__vol">{t("f.landing.s")}</span>
+            {/* «до 10 блоків» marked: what the $500 buys beside the template's 7 (the owner, 2 Dec 2026) */}
+            <span className="st-rail__vol">{t("f.landing.s")}<span className="st-rail__b"><span className="st-ul">{t("f.landing.b")}</span></span></span>
             <span className="st-rail__price"><span>{t("from")}</span> <b data-fprice="landing">{F.landing}</b></span>
             <span className="st-rail__go" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#ico-arrow" /></svg></span>
           </button>
@@ -107,10 +136,9 @@ export async function SitesFormats({ facts: F }: { facts: SitesFacts }) {
               <h3 className="st-stage__t" id="fmt-0-t"><span className="st-stage__tin">{t("f.tpl.t")}</span></h3>
               <p className="st-stage__m">{t("f.tpl.m")}</p>
               <p className="st-stage__p">{t("f.tpl.p")}</p>
-              <ul className="st-stage__inc" data-inc="template">{TPL_INC.map((k) => <li key={k}>{t(k)}</li>)}</ul>
-              <p className="st-stage__no">{t("f.tpl.no")}</p>
+              <ul className="st-stage__inc">{TPL_CARD.map((k) => <li key={k}>{t(k)}</li>)}</ul>
+              <IncAll t={t} dlg="dlg-template" />
               <p className="st-stage__price"><span className="st-stage__from">{t("from")}</span> <b data-fprice="template">{F.template}</b><span className="st-stage__wk" data-fweeks="template">{F.wTemplate}</span></p>
-              <p className="st-stage__credit">{t("f.tpl.credit", { template: F.template })}</p>
               <div className="st-stage__acts st-stage__acts--ask">
                 <Ask
                   id="tpl-ask"
@@ -132,10 +160,10 @@ export async function SitesFormats({ facts: F }: { facts: SitesFacts }) {
               <p className="st-stage__m">{t.rich("f.landing.m", NW)}</p>
               <p className="st-stage__p">{t("f.landing.p")}</p>
               <ul className="st-stage__inc">{CARD.landing.map((k) => <li key={k}>{t(k)}</li>)}</ul>
+              <IncAll t={t} dlg="dlg-landing" />
               <p className="st-stage__price"><span className="st-stage__from">{t("from")}</span> <b data-fprice="landing">{F.landing}</b><span className="st-stage__wk" data-fweeks="landing">{F.wLanding}</span></p>
               <div className="st-stage__acts">
                 <ButtonLink href="#contact" variant="primary" size="sm" data-pick-format="landing" aria-describedby="fmt-1-t">{t("talk")}</ButtonLink>
-                <button className="st-more2" type="button" aria-haspopup="dialog" aria-controls="dlg-landing" data-open="dlg-landing"><span>{t("more")}</span><i aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ico-plus" /></svg></i></button>
                 <button className="st-ghost" type="button" data-calc-format="landing"><span>{t("count")}</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4.5v15M6 13.5l6 6 6-6" /></svg></button>
               </div>
               <CompareOpen t={t} from="landing" />
@@ -157,10 +185,10 @@ export async function SitesFormats({ facts: F }: { facts: SitesFacts }) {
               <p className="st-stage__m">{t("f.plus.m")}</p>
               <p className="st-stage__p">{t("f.plus.p")}</p>
               <ul className="st-stage__inc">{CARD.landingPlus.map((k) => <li key={k}>{t(k)}</li>)}</ul>
+              <IncAll t={t} dlg="dlg-plus" />
               <p className="st-stage__price"><span className="st-stage__from">{t("from")}</span> <b data-fprice="landingPlus">{F.landingPlus}</b><span className="st-stage__wk" data-fweeks="landingPlus">{F.wLandingPlus}</span></p>
               <div className="st-stage__acts">
                 <ButtonLink href="#contact" variant="primary" size="sm" data-pick-format="landingPlus" aria-describedby="fmt-2-t">{t("talk")}</ButtonLink>
-                <button className="st-more2" type="button" aria-haspopup="dialog" aria-controls="dlg-plus" data-open="dlg-plus"><span>{t("more")}</span><i aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ico-plus" /></svg></i></button>
                 <button className="st-ghost" type="button" data-calc-format="landingPlus"><span>{t("count")}</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4.5v15M6 13.5l6 6 6-6" /></svg></button>
               </div>
             </div>
@@ -181,10 +209,10 @@ export async function SitesFormats({ facts: F }: { facts: SitesFacts }) {
               <p className="st-stage__m">{t("f.corp.m")}</p>
               <p className="st-stage__p">{t("f.corp.d")} {t("f.corp.p")}</p>
               <ul className="st-stage__inc">{CARD.corporate.map((k) => <li key={k}>{t(k)}</li>)}</ul>
+              <IncAll t={t} dlg="dlg-corp" />
               <p className="st-stage__price"><span className="st-stage__from">{t("from")}</span> <b data-fprice="corporate">{F.corporate}</b><span className="st-stage__wk" data-fweeks="corporate">{F.wCorporate}</span></p>
               <div className="st-stage__acts">
                 <ButtonLink href="#contact" variant="primary" size="sm" data-pick-format="corporate" aria-describedby="fmt-3-t">{t("talk")}</ButtonLink>
-                <button className="st-more2" type="button" aria-haspopup="dialog" aria-controls="dlg-corp" data-open="dlg-corp"><span>{t("more")}</span><i aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ico-plus" /></svg></i></button>
                 <button className="st-ghost" type="button" data-calc-format="corporate"><span>{t("count")}</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4.5v15M6 13.5l6 6 6-6" /></svg></button>
               </div>
             </div>
@@ -208,10 +236,10 @@ export async function SitesFormats({ facts: F }: { facts: SitesFacts }) {
               <p className="st-stage__m">{t("f.shop.m")}</p>
               <p className="st-stage__p">{t("f.shop.d")} {t("f.shop.p")}</p>
               <ul className="st-stage__inc">{CARD.ecommerce.map((k) => <li key={k}>{t(k)}</li>)}</ul>
+              <IncAll t={t} dlg="dlg-shop" />
               <p className="st-stage__price"><span className="st-stage__from">{t("from")}</span> <b data-fprice="ecommerce">{F.ecommerce}</b><span className="st-stage__wk" data-fweeks="ecommerce">{F.wEcommerce}</span></p>
               <div className="st-stage__acts">
                 <ButtonLink href="#contact" variant="primary" size="sm" data-pick-format="ecommerce" aria-describedby="fmt-4-t">{t("talk")}</ButtonLink>
-                <button className="st-more2" type="button" aria-haspopup="dialog" aria-controls="dlg-shop" data-open="dlg-shop"><span>{t("more")}</span><i aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ico-plus" /></svg></i></button>
                 <button className="st-ghost" type="button" data-calc-format="ecommerce"><span>{t("count")}</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4.5v15M6 13.5l6 6 6-6" /></svg></button>
               </div>
             </div>
@@ -225,6 +253,44 @@ export async function SitesFormats({ facts: F }: { facts: SitesFacts }) {
         </div>
         </div>
 
+        {/* the five formats side by side before the calculator (2 Dec 2026): hairlines, no cards, no entrance; a line (its
+            button for the keyboard) sets the calculator's format and goes to it; the chosen format's line stands out. The
+            sums and days are the rail's ([data-fprice] / [data-fweeks]), so a sale strikes them as there, the template's not */}
+        <div className="st-mini" data-mini="" data-clarity-unmask="true">
+          <div className="st-mini__top">
+            <p className="st-mini__k">{t("mini.k")}</p>
+            <p className="st-mini__hint">{t("mini.hint")}</p>
+          </div>
+          <table className="st-mini__t">
+            <caption className="visually-hidden">{t("mini.k")}</caption>
+            <thead>
+              <tr>
+                <th scope="col">{t("mini.h.f")}</th>
+                <th scope="col">{t("mini.h.vol")}</th>
+                <th scope="col">{t("mini.h.design")}</th>
+                <th scope="col">{t("mini.h.launch")}</th>
+                <th scope="col" className="st-mini__pc">{t("mini.h.price")}</th>
+                <td aria-hidden="true" />
+              </tr>
+            </thead>
+            <tbody>
+              {MINI.map((r) => (
+                <tr key={r.f} data-mini-row={r.f} className={r.f === "landing" ? "is-on" : undefined}>
+                  <th scope="row">
+                    <button className="st-mini__pick" type="button" data-mini-pick={r.f} aria-label={`${t(r.name)}: ${t("mini.go")}`}>{t(r.name)}</button>
+                  </th>
+                  {/* (the $500 landing's «до 10 блоків» marked, as in the rail: the owner, 2 Dec 2026) */}
+                  <td className="st-mini__vol">{r.f === "landing" ? <span className="st-ul">{t(r.vol)}</span> : t(r.vol)}</td>
+                  <td className="st-mini__d">{t(r.design)}</td>
+                  <td className="st-mini__w"><span className="st-mini__lab">{t("mini.launch")} </span><span data-fweeks={r.f}>{F[r.weeks]}</span></td>
+                  <td className="st-mini__pc"><span className="st-mini__from">{t("from")}</span> <b data-fprice={r.f}>{F[r.f]}</b></td>
+                  <td className="st-mini__go" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#ico-arrow" /></svg></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
         <div className="st-fmts__end">
           {/* (23 Nov 2026, the owner's keyword round: the format advice and the calculator below, both as links) */}
           <p className="st-fmts__note"><span>{t("fmt.unsure._")}</span> {t.rich("fmt.unsure.a", {
@@ -236,6 +302,28 @@ export async function SitesFormats({ facts: F }: { facts: SitesFacts }) {
         </div>
 
         {/* the formats' panels: which blocks or pages, what the price includes; «Порахувати» sets block 3, «Обговорити» the form */}
+        {/* «Шаблон»'s panel (2 Dec 2026): its seven lines (the calculator's «Що входить у ціну»: data-inc), what is not in
+            it and the $200 counted toward a design of your own; «Порахувати» sets block 3 */}
+        <dialog className="ai-dlg st-dlg" id="dlg-template" aria-labelledby="dlg-template-t">
+          <div className="ai-dlg__panel">
+            <div className="ai-dlg__head">
+              <p className="ai-dlg__k"><span>{t("nav.formats")}</span> · 1</p>
+              <button className="ai-dlg__x" type="button" data-close="" aria-label={t("close")}><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ico-x" /></svg></button>
+            </div>
+            <h3 className="ai-dlg__t" id="dlg-template-t">{t("f.tpl.t")}</h3>
+            <p className="ai-dlg__lead"><span>{t("f.tpl.m")}</span>. <span>{t("f.tpl.p")}</span></p>
+            <div className="ai-dlg__side ai-dlg__side--solo">
+              <p className="ai-dlg__h">{t("inc.h")}</p>
+              <ul className="ai-dlg__inc" data-inc="template">{TPL_INC.map((k) => <li key={k}>{t(k)}</li>)}</ul>
+              <p className="st-stage__no">{t("f.tpl.no")}</p>
+              <p className="ai-dlg__price"><span>{t("from")}</span> <b className="ai-dlg__sum" data-fprice="template">{F.template}</b> <span className="ai-dlg__once">{t("once")}</span> <span className="ai-dlg__wk"><span>{t("launch")}</span> <span data-fweeks="template">{F.wTemplate}</span></span></p>
+              <p className="st-stage__credit">{t("f.tpl.credit", { template: F.template })}</p>
+            </div>
+            <div className="ai-dlg__foot">
+              <button className="btn btn--primary btn--sm" type="button" data-calc-format="template"><span className="btn__label">{t("count")}</span><ArrowIcon /></button>
+            </div>
+          </div>
+        </dialog>
         <dialog className="ai-dlg st-dlg" id="dlg-landing" aria-labelledby="dlg-landing-t">
           <div className="ai-dlg__panel">
             <div className="ai-dlg__head">

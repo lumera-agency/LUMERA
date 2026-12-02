@@ -122,13 +122,28 @@ export async function SitesPrice({ facts: F }: { facts: SitesFacts }) {
               {/* to the form at the foot of the page, the sum in its plan box */}
               <a className="st-sum__talk" href="#contact" data-calc-send=""><span>{t("calc.send")}</span><ArrowIcon /></a>
               <p className="ai-calc__fine">{t("calc.fine")}</p>
-              <p className="ai-calc__tol">{t("calc.tol")}</p>
-              <p className="st-sum__more"><span>{t("calc.more._")}</span> <a className="link" href={`${home}#pricing`}>{t("calc.more.a")}</a></p>
+              {/* the small print under the sum (±10 %, the hryvnia, the full calculator on the main page) in a panel (the
+                  owner, 2 Dec 2026: «где перегруз текста… вынести текст в попап») */}
+              <button className="st-calc-how" type="button" aria-haspopup="dialog" aria-controls="dlg-calc-how" data-open="dlg-calc-how">
+                <span>{t("calc.how.btn")}</span>
+                <i aria-hidden="true">i</i>
+              </button>
               <p className="visually-hidden" aria-live="polite" data-calc-live="" />
             </div>
           </div>
         </div>
       </div>
+      <dialog className="ai-dlg st-dlg st-dlg--how" id="dlg-calc-how" aria-labelledby="dlg-calc-how-t">
+        <div className="ai-dlg__panel">
+          <div className="ai-dlg__head">
+            <p className="ai-dlg__k"><span>{t("nav.design")}</span></p>
+            <button className="ai-dlg__x" type="button" data-close="" aria-label={t("close")}><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ico-x" /></svg></button>
+          </div>
+          <h3 className="ai-dlg__t" id="dlg-calc-how-t">{t("calc.how.t")}</h3>
+          <p className="ai-calc__tol">{t("calc.tol")}</p>
+          <p className="st-sum__more"><span>{t("calc.more._")}</span> <a className="link" href={`${home}#pricing`}>{t("calc.more.a")}</a></p>
+        </div>
+      </dialog>
     </section>
   );
 }

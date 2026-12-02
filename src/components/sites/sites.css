@@ -1405,3 +1405,86 @@ main[data-ai-page="sites"] .ai-pick::after { inset: calc(50% - 22px) 0; }
   #how .st-steps3__s:not(:last-child)::after { right: -7px; top: 19px; z-index: 1; padding: 2px 0; background: rgb(252 252 250); }
 }
 @media (max-width: 400px) { #how .st-steps3__n { font-size: clamp(0.95rem, 4.6vw, 1.375rem); } }
+
+/* «до 10 блоків» / «7 блоків» under the two landings' lines in the rail (the owner, 2 Dec 2026: «подчеркни что 10
+   блоков за 500»): the $500 one's underlined in ember, in full ink, as in its stage's line and the mini table (a lime
+   marker cut the small mono letters, and the lime is the sale's prices) */
+.st-rail__b { display: block; margin-top: 3px; }
+.st-ul { text-decoration: underline; text-decoration-color: var(--ember); text-decoration-thickness: 2px; text-underline-offset: 0.3em; text-decoration-skip-ink: none; }
+.st-rail__vol .st-ul { color: var(--ink-dark); }
+.st-rail__t[aria-selected="true"] .st-rail__vol .st-ul, .st-stage__m .st-ul { color: #efebe3; }
+
+/* ---------- 2½ · the mini table: the five formats side by side before the calculator (the owner, 2 Dec 2026:
+   «минитаблицу сравнения… не нагружала по эффекту»): type and hairlines only, no cards, nothing coming in; a line lights
+   softly under the pointer, the chosen format's line carries the rail's ember tick. A phone: a line in two, the name and
+   the price, then its volume · design · launch ---------- */
+.st-mini { margin-top: var(--rhythm-s); }
+.st-mini__top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 24px; padding-bottom: 12px; }
+.st-mini__k { margin: 0; font: 400 12px/1.3 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-dark-mute); }
+.st-mini__hint { margin: 0; font-size: var(--fs-small); font-weight: 300; color: var(--ink-dark-soft); }
+.st-mini__t { width: 100%; border-collapse: collapse; border-top: 1px solid rgba(15, 14, 13, 0.16); font-size: var(--fs-body-s); color: var(--ink-dark-soft); }
+.st-mini__t thead :is(th, td) { padding: 12px 16px 10px 0; font: 400 11px/1.2 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; text-align: left; color: var(--ink-dark-mute); }
+.st-mini__t thead th:first-child { padding-left: 18px; }
+.st-mini__t tbody tr { border-top: 1px solid rgba(15, 14, 13, 0.1); cursor: pointer; transition: background-color 0.3s var(--ease-out); }
+.st-mini__t tbody :is(th, td) { padding: 15px 16px 15px 0; text-align: left; vertical-align: baseline; font-weight: 300; }
+.st-mini__t tbody th { padding-left: 18px; }
+.st-mini__pick { position: relative; padding: 0; border: 0; background: none; font: inherit; font-weight: 400; color: var(--ink-dark); text-align: left; cursor: pointer; }
+.st-mini__pick:focus-visible { outline: 2px solid var(--ember); outline-offset: 4px; border-radius: 2px; }
+.st-mini__t tr.is-on .st-mini__pick::before { content: ""; position: absolute; left: -18px; top: 50%; width: 10px; height: 2px; border-radius: 1px; background: var(--ember); }
+.st-mini__t tr.is-on { background: rgba(15, 14, 13, 0.035); }
+.st-mini__vol { color: var(--ink-dark); }
+.st-mini__vol .st-ul { color: var(--ink-dark); }
+.st-mini__lab { display: none; }
+.st-mini__t .st-mini__pc { text-align: right; white-space: nowrap; }
+.st-mini__from { font-size: var(--fs-small); color: var(--ink-dark-mute); }
+.st-mini__pc b { font-size: 1.1rem; font-weight: 400; letter-spacing: -0.01em; color: var(--ink-dark); }
+.st-mini__t .st-mini__go { width: 34px; padding-right: 12px; text-align: right; color: var(--ink-dark-mute); }
+.st-mini__go svg { width: 16px; height: 16px; vertical-align: -2px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.3s var(--ease-out), color 0.3s var(--ease-out); }
+@media (hover: hover) {
+  .st-mini__t tbody tr:hover { background: rgba(15, 14, 13, 0.035); }
+  .st-mini__t tbody tr:hover .st-mini__go { color: var(--ember); }
+  .st-mini__t tbody tr:hover .st-mini__go svg { transform: translate3d(3px, 0, 0); }
+}
+@media (prefers-reduced-motion: reduce) { .st-mini__t tbody tr, .st-mini__go svg { transition: none; } }
+@media (max-width: 860px) { .st-mini__t .st-mini__d { display: none; } }
+@media (max-width: 600px) {
+  .st-mini { margin-top: 28px; }
+  .st-mini__top { flex-direction: column; gap: 4px; padding-bottom: 10px; }
+  /* (the column heads stay for screen readers; each line says what its numbers are) */
+  .st-mini__t thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .st-mini__t, .st-mini__t tbody { display: block; }
+  .st-mini__t tbody tr { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 12px 12px 12px 18px; }
+  .st-mini__t tbody :is(th, td) { display: block; padding: 0; }
+  .st-mini__t tbody th { order: 1; flex: 1 1 auto; padding-left: 0; }
+  .st-mini__t .st-mini__pc { order: 2; margin-left: auto; }
+  .st-mini__t tbody tr::after { content: ""; order: 3; flex-basis: 100%; height: 0; }
+  /* (two columns: the volume under the name, the launch under the price; the design column stays a computer's) */
+  .st-mini__t :is(.st-mini__vol, .st-mini__w) { font-size: var(--fs-small); color: var(--ink-dark-soft); }
+  .st-mini__t .st-mini__vol { order: 4; flex: 1 1 auto; }
+  .st-mini__t .st-mini__w { order: 5; margin-left: auto; text-align: right; }
+  .st-mini__lab { display: inline; }
+  .st-mini__t .st-mini__go { display: none; }
+  .st-mini__pc b { font-size: 1rem; }
+}
+
+/* «Усе, що входить у ціну» under a stage's three lines (the owner, 2 Dec 2026: «где перегруз текста… вынести текст в
+   попап»): a quiet link to the format's panel (it took «Детальніше»'s place), its plus turning as the old button's did.
+   The template's panel has one column, its top rule as the others' grid */
+.st-incall { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; margin-top: 4px; padding: 0; border: 0; background: none; font: 500 var(--fs-small)/1.2 var(--font-sans); color: #efebe3; cursor: pointer; }
+.st-incall i { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(239, 235, 227, 0.34); transition: transform var(--dur) var(--ease-out), background-color var(--dur-fast); }
+.st-incall svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.st-incall span { text-decoration: underline; text-decoration-color: rgba(239, 235, 227, 0.34); text-decoration-thickness: 1px; text-underline-offset: 0.3em; }
+@media (hover: hover) { .st-incall:hover i { transform: rotate(90deg); background: rgba(255, 255, 255, 0.08); } .st-incall:hover span { text-decoration-color: currentColor; } }
+.st-incall:focus-visible { outline: 2px solid var(--ember); outline-offset: 4px; border-radius: 6px; }
+.ai-dlg__side--solo { margin-top: 1.625rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+
+/* «Як рахуємо ціну» under the sum (2 Dec 2026): the small print (±10 %, the hryvnia, the full calculator on the main
+   page) moved into a small panel; here a quiet line with an «i» */
+.st-calc-how { display: flex; align-items: center; gap: 8px; width: fit-content; min-height: 40px; margin: 4px auto 0; padding: 0; border: 0; background: none; font: 400 var(--fs-caption)/1.3 var(--font-sans); color: var(--ink-mute); cursor: pointer; transition: color var(--dur-fast); }
+.st-calc-how span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.3em; }
+.st-calc-how i { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; box-shadow: inset 0 0 0 1px currentColor; font: italic 600 11px/1 var(--font-sans); }
+@media (hover: hover) { .st-calc-how:hover { color: var(--ink); } }
+.st-calc-how:focus-visible { outline: 2px solid var(--ember); outline-offset: 4px; border-radius: 6px; }
+.st-dlg--how .ai-calc__tol { margin: 1.25rem 0 0; padding-top: 1.25rem; font-size: var(--fs-body-s); line-height: 1.55; color: var(--ink-soft); }
+.st-dlg--how .st-sum__more { margin: 0.875rem 0 0; font-size: var(--fs-body-s); line-height: 1.55; color: var(--ink-soft); }
+@media (min-width: 601px) { .ai-dlg.st-dlg--how { width: min(34rem, calc(100vw - 3rem)); } }
