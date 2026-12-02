@@ -16,7 +16,8 @@ export function LogoContent() {
   return (
     <>
       <LogoMark className="logo__mark" />
-      <span className="logo__mono">{studioName}</span>
+      {/* (translate="no": a browser's page translation leaves the name as it is, 2 Dec 2026) */}
+      <span className="logo__mono" translate="no">{studioName}</span>
     </>
   );
 }

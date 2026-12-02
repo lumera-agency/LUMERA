@@ -158,6 +158,7 @@ async function boot() {
   initPromo();
   initPicks();
   initSticky();
+  initSumCorner();
   initToTop();
   initCover();
   initScenes();
@@ -251,6 +252,13 @@ function fillFacts() {
   }
 }
 
+/* ---------- phones (the owner, 2 Dec 2026): block 2 «Формати» is not shown, «Як працюємо» comes after the first screen
+   (its own copy, #how-m) and then the calculator; computers keep block 2, the mini table, the calculator, … «Як працюємо»
+   (#how). A format chosen elsewhere opens block 2, or the calculator where block 2 is not shown; a link to a block that
+   is not shown in this layout goes to its twin, data-twin (lib/scroll routeAnchorLinks, arrive() below) ---------- */
+const isShown = (el) => !!el && el.getClientRects().length > 0;
+const formatsPlace = () => (isShown($('#formats')) ? $('#formats') : $('#kalkuliator'));
+
 /* ---------- where the visitor lands: back where they were after a language switch or a reload, else at the #block ---------- */
 function arrive() {
   if (restoreScroll() || restorePlace()) return;
@@ -260,10 +268,11 @@ function arrive() {
   // a link to one format (the site menu: …#fmt-tab-landingPlus): that format is chosen, the page opens at block 2
   if (target.matches('.st-rail__t')) {
     setFormat(target.dataset.tab, 'url');
-    $('#formats')?.scrollIntoView({ block: 'start', behavior: 'instant' });
+    formatsPlace()?.scrollIntoView({ block: 'start', behavior: 'instant' });
     return;
   }
-  target.scrollIntoView({ block: 'start', behavior: 'instant' });
+  const twin = !isShown(target) && target.dataset.twin ? document.getElementById(target.dataset.twin) : null;
+  (isShown(twin) ? twin : target).scrollIntoView({ block: 'start', behavior: 'instant' });
 }
 
 /* ---------- the cards' touches (js/sites-fx-page.js): the light under the mouse on the rail and the extras, the first
@@ -407,6 +416,29 @@ function initToTop() {
   if (typeof ResizeObserver === 'function') new ResizeObserver(later).observe($('#main') || document.body);
 }
 
+/* ---------- computers (the sum card sticky beside the choices, over 860 px): the round «вгору» button lay over the card's
+   right edge by 30–37 px at 1024–1920 px for the whole calculator (the bug pass, 2 Dec 2026). While the card runs through
+   the bottom band of the screen, where the button stands, html.st-sum-corner steps the button aside (sites.css) ---------- */
+function initSumCorner() {
+  const card = $('#design-sum');
+  if (!card || typeof IntersectionObserver !== 'function') return;
+  const wide = matchMedia('(min-width: 861px)');
+  let io = null;
+  let timer = 0;
+  const watch = () => {
+    io?.disconnect();
+    root.classList.remove('st-sum-corner');
+    if (!wide.matches) return;
+    io = new IntersectionObserver((entries) => {
+      root.classList.toggle('st-sum-corner', entries[entries.length - 1].isIntersecting);
+    }, { rootMargin: `-${Math.max(0, window.innerHeight - 140)}px 0px 0px 0px` });
+    io.observe(card);
+  };
+  watch();
+  wide.addEventListener('change', watch);
+  window.addEventListener('resize', () => { clearTimeout(timer); timer = setTimeout(watch, 200); }, { passive: true });
+}
+
 /* ---------- phones: «Обговорити проєкт» stays at hand once the first screen has passed, not in block 3 (its sum bar
    takes the place) and not at the form ---------- */
 function initSticky() {
@@ -468,15 +500,17 @@ function initCover() {
 function dimUnder(hero) {
   const inn = hero.querySelector('.ai-hero__in');
   const bg = hero.querySelector('.ai-hero__bg');
-  const block = hero.nextElementSibling?.querySelector(':scope > .section');
-  if (!inn || !block) return;
+  // (the first block that is shown: block 2 is not on phones, «Як працюємо» follows the first screen there, 2 Dec 2026)
+  const blocks = [...(hero.nextElementSibling?.querySelectorAll(':scope > .section') || [])];
+  if (!inn || !blocks.length) return;
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
   let raf = 0;
   let last = -1;
   const paint = () => {
     raf = 0;
     let p = 0;
-    if (root.classList.contains('ai-stick') && !calm.matches) {
+    const block = root.classList.contains('ai-stick') && !calm.matches ? blocks.find((b) => b.getClientRects().length) : null;
+    if (block) {
       const r = block.getBoundingClientRect();
       const vh = window.innerHeight;
       p = Math.min(1, Math.max(0, (vh - r.top) / Math.max(1, Math.min(vh, r.height))));
@@ -889,7 +923,9 @@ function initDialogs() {
       stopFx(dlg);
       const panel = $('.ai-dlg__panel', dlg);
       const up = sheet();
-      const out = panel.animate([{ opacity: 1, transform: 'none' }, { opacity: up ? 1 : 0, transform: up ? 'translateY(100%)' : 'translateY(12px) scale(0.98)' }], { duration: up ? 300 : 240, easing: 'cubic-bezier(0.4, 0, 1, 1)', fill: 'forwards' });
+      // (closing starts at once: a strong ease-out, Emil Kowalski's review-animations at the owner's word, 2 Dec 2026;
+      // it was an ease-in, slow at the start)
+      const out = panel.animate([{ opacity: 1, transform: 'none' }, { opacity: up ? 1 : 0, transform: up ? 'translateY(100%)' : 'translateY(12px) scale(0.98)' }], { duration: up ? 300 : 240, easing: 'cubic-bezier(0.23, 1, 0.32, 1)', fill: 'forwards' });
       fx.set(dlg, [out, backdrop(dlg, [{ opacity: 1 }, { opacity: 0 }], { duration: 260, fill: 'forwards' })].filter(Boolean));
       await out.finished.catch(() => {});
       delete dlg.dataset.closing;
@@ -1399,7 +1435,7 @@ function initFormatLinks() {
       if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       e.preventDefault();
       setFormat(a.dataset.fmtLink, 'hero');
-      $('#formats')?.scrollIntoView({ behavior: motion ? 'smooth' : 'instant', block: 'start' });
+      formatsPlace()?.scrollIntoView({ behavior: motion ? 'smooth' : 'instant', block: 'start' });
     });
   }
 }

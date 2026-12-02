@@ -19,7 +19,7 @@ export function Examples({ t, compact = false }: { t: T; compact?: boolean }) {
       {/* the switch first: which site the frame shows (the same one in block 2 and in the calculator) */}
       <div className="st-ex__sw" role="group" aria-label={t("tpl.ex.label")}>
         {EXAMPLES.map((k, i) => (
-          <button className="st-ex__b" type="button" aria-pressed={i === 0 ? "true" : "false"} data-ex-show={k} key={k}>{t(`tpl.ex.${k}.n`)}</button>
+          <button className="st-ex__b" type="button" aria-pressed={i === 0 ? "true" : "false"} data-ex-show={k} key={k} translate="no">{t(`tpl.ex.${k}.n`)}</button>
         ))}
       </div>
       {EXAMPLES.map((k, i) => (
@@ -48,7 +48,8 @@ export function Examples({ t, compact = false }: { t: T; compact?: boolean }) {
             </div>
           </div>
           <figcaption className="st-ex__cap">
-            <b className="st-ex__t">{t(`tpl.ex.${k}.t`)}</b>
+            {/* (the client's name inside, <nt>, is never machine-translated: translate="no", 2 Dec 2026) */}
+            <b className="st-ex__t">{t.rich(`tpl.ex.${k}.t`, { nt: (c) => <span translate="no">{c}</span> })}</b>
             <span className="st-ex__d">{t(`tpl.ex.${k}.d`)}</span>
             <a className="st-ex__open" href={t(`tpl.ex.${k}.url`)} target="_blank" rel="noopener" data-ex-open={k}>
               <span>{t("tpl.ex.open")}</span> <span aria-hidden="true">↗</span>

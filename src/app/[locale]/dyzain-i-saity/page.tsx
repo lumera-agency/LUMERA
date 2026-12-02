@@ -50,6 +50,8 @@ export default async function SitesPage({ params }: PageProps<"/[locale]/dyzain-
       <SitesHero facts={facts} />
       <PageShell>
         <SitesFormats facts={facts} />
+        {/* phones: «Як працюємо» here, block 2 not shown (the owner, 2 Dec 2026); computers: after the questions */}
+        <SitesHow facts={facts} place="phone" />
         <SitesPrice facts={facts} />
         <SitesFaq facts={facts} />
         <SitesHow facts={facts} />

@@ -96,8 +96,11 @@ export function routeAnchorLinks() {
     const a = (e.target as Element | null)?.closest?.<HTMLAnchorElement>('a[href^="#"]');
     if (!a || a.matches(".skip-link, [data-cfg-preset]")) return;
     const id = decodeURIComponent((a.getAttribute("href") ?? "").slice(1));
-    const el = id ? document.getElementById(id) : null;
+    let el = id ? document.getElementById(id) : null;
     if (!el) return;
+    // a block not shown in this layout: its twin, data-twin (the sites page, 2 Dec 2026: block 2 and the first
+    // «Як працюємо» are not shown on phones, a second «Як працюємо» follows the first screen there)
+    if (!el.getClientRects().length && el.dataset.twin) el = document.getElementById(el.dataset.twin) ?? el;
     e.preventDefault();
     if (location.hash) history.replaceState(history.state, "", location.pathname + location.search);
     goToBlock(el);

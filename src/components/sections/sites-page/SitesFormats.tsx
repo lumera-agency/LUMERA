@@ -72,7 +72,7 @@ export async function SitesFormats({ facts: F }: { facts: SitesFacts }) {
   const t = await getTranslations("sites");
   const locale = await getLocale();
   return (
-    <section className="section section--ivory ai-sec st-formats" id="formats" aria-labelledby="formats-title">
+    <section className="section section--ivory ai-sec st-formats" id="formats" aria-labelledby="formats-title" data-twin="kalkuliator">
       <div className="container">
         <header className="s-head">
           <p className="s-head__meta"><span className="s-head__index">2</span><span>{t("nav.formats")}</span></p>

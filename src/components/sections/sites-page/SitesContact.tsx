@@ -29,7 +29,8 @@ export async function SitesContact() {
         <div className="contact__side">
           <header className="s-head s-head--side">
             <p className="s-head__meta s-head__meta--hatch">
-              <span className="s-head__index">6</span>
+              {/* (6 on computers; 5 on phones, where block 2 is not shown: the owner, 2 Dec 2026) */}
+              <span className="s-head__index"><span className="st-n-desk">6</span><span className="st-n-phone">5</span></span>
               <span>{s("x.nav.lead")}</span>
             </p>
             <h2 className="s-head__title s-head__title--stone" id="contact-title" data-split="">
