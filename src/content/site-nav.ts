@@ -124,9 +124,11 @@ export async function getSiteNav(locale: string): Promise<SiteNavData> {
   const SITES = "/dyzain-i-saity";
   const AI = "/ai-avtomatyzatsiia";
   const ADS = "/reklama-i-analityka";
-  // each format opens as itself: its tab on «Дизайн і сайти» (the page's runtime picks it from the address)
+  // each format opens as itself: its tab on «Дизайн і сайти» (the page's runtime picks it from the address); «Шаблон»
+  // first, as on the page (1 Dec 2026)
   const formats = (
     [
+      ["tpl", "template"],
       ["landing", "landing"],
       ["plus", "landingPlus"],
       ["corp", "corporate"],
