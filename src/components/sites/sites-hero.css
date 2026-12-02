@@ -673,6 +673,7 @@ html.motion .st-hg .ai-hero__rock.is-live .ai-hero__canvas { animation: st-drop-
   html:lang(uk) .st-hg .st-h1--two .st-h1__s { font-size: min(1.36em, calc((100vw - 40px) / 4.95)); }
   html:lang(ru) .st-hg .st-h1--two .st-h1__a { font-size: min(1.5em, calc((100vw - 40px) / 5.25)); }
   html:lang(ru) .st-hg .st-h1--two .st-h1__s { font-size: min(1.36em, calc((100vw - 40px) / 5.45)); }
+  .st-hg .st-h1--two .st-h1__b { font-size: 0.7em; }
 }
 /* the open field's line «Надішлемо в Telegram за 15 хвилин» (1 Dec 2026): on a short computer sheet the sample under the
    facts starts right below the field, so the line stays out there (the thanks say the 15 minutes anyway) */

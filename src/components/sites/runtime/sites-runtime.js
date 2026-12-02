@@ -520,7 +520,6 @@ function dimUnder(hero) {
     last = p;
     const fade = p ? String(1 - 0.7 * p) : '';
     inn.style.opacity = fade;
-    inn.style.transform = p ? `scale(${1 - 0.04 * p})` : '';
     if (bg) bg.style.opacity = fade;
   };
   const queue = () => { if (!raf) raf = requestAnimationFrame(paint); };

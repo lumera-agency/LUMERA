@@ -18,6 +18,7 @@ export function PromoBar({ t, home, inHero = false }: { t: T; home?: string; inH
       tabIndex={inHero ? -1 : undefined}
     >
       <span className="st-promo-bar__head">
+        <span className="st-promo-bar__pre">{t("promo.barPre")}</span>
         <b className="st-promo-bar__off">{t("promo.off")}</b>
         <span className="st-promo-bar__what">{t("promo.barWhat")}</span>
         <span className="st-promo-bar__short">{t("promo.barWhatShort")}</span>
@@ -27,7 +28,7 @@ export function PromoBar({ t, home, inHero = false }: { t: T; home?: string; inH
         <span className="st-promo-bar__left">{t("promo.left")}</span>
         <b data-promo-part="0" suppressHydrationWarning>00</b>
         <small>{t("promo.day")}</small>
-        <b data-promo-part="1" suppressHydrationWarning>00</b>:<b data-promo-part="2" suppressHydrationWarning>00</b>:<b data-promo-part="3" suppressHydrationWarning>00</b>
+        <b data-promo-part="1" suppressHydrationWarning>00</b>:<b data-promo-part="2" suppressHydrationWarning>00</b><span className="st-promo-bar__sec">:<b data-promo-part="3" suppressHydrationWarning>00</b></span>
       </span>
       <ArrowIcon />
       <span style={{ display: "contents" }} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: `<script>${PROMO_FILL}</script>` }} />
