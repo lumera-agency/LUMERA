@@ -18,8 +18,3 @@ html[data-promo] :is(.cfg-bar__price, .cfg-editor__price) .promo-was { display: 
 .cfg-sum__unit { display: inline-flex; align-items: baseline; gap: 0.5rem; }
 html[data-promo] .cfg-sum__was { margin: 0; font: 400 0.875rem/1 var(--font-mono); white-space: nowrap; }
 .cfg-sum__was[hidden] { display: none; }
-@media (max-width: 700px) {
-  html[data-promo] .topbar { top: 0; }
-  html[data-promo] .st-promo-bar { top: 4rem; }
-  html[data-promo="home"] .hero { padding-top: 0; }
-}
