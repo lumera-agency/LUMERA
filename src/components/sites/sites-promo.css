@@ -47,7 +47,7 @@ html[data-promo="sites"] .st-seg__o .is-was { grid-row: 2; grid-column: 2; margi
   background: #bf4a18;
   text-decoration: none;
 }
-.st-promo-bar__head { display: inline-flex; align-items: baseline; gap: 6px; }
+.st-promo-bar__head, .st-promo-bar__deal { display: inline-flex; align-items: baseline; gap: 6px; }
 .st-promo-bar__off { font-size: 0.9375rem; font-weight: 700; }
 .st-promo-bar__what { font-weight: 600; }
 .st-promo-bar__short { display: none; font-weight: 600; }
@@ -63,12 +63,13 @@ html[data-promo="sites"] .st-seg__o .is-was { grid-row: 2; grid-column: 2; margi
   .st-promo-bar { gap: 10px; justify-content: space-between; }
   .st-promo-bar__line, .st-promo-bar__what, .st-promo-bar__left, .st-promo-bar .btn__icon { display: none; }
   .st-promo-bar__short, .st-promo-bar__pre { display: inline; }
+  .st-promo-bar__head { display: contents; }
   html[data-promo="sites"] .st-seg__o { grid-template-columns: auto; row-gap: 3px; }
   html[data-promo="sites"] .st-seg__o > span { grid-column: 1; }
   html[data-promo="sites"] .st-seg__o .is-was { grid-row: 3; grid-column: 1; }
 }
 @media (max-width: 374px) {
-  .st-promo-bar { gap: 8px; padding-inline: 12px; font-size: 0.75rem; }
+  .st-promo-bar { gap: 6px; padding-inline: 12px; font-size: 0.75rem; }
   .st-promo-bar__off { font-size: 0.875rem; }
   .st-promo-bar__sec { display: none; }
 }

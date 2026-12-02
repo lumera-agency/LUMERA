@@ -19,9 +19,11 @@ export function PromoBar({ t, home, inHero = false }: { t: T; home?: string; inH
     >
       <span className="st-promo-bar__head">
         <span className="st-promo-bar__pre">{t("promo.barPre")}</span>
-        <b className="st-promo-bar__off">{t("promo.off")}</b>
-        <span className="st-promo-bar__what">{t("promo.barWhat")}</span>
-        <span className="st-promo-bar__short">{t("promo.barWhatShort")}</span>
+        <span className="st-promo-bar__deal">
+          <b className="st-promo-bar__off">{t("promo.off")}</b>
+          <span className="st-promo-bar__what">{t("promo.barWhat")}</span>
+          <span className="st-promo-bar__short">{t("promo.barWhatShort")}</span>
+        </span>
       </span>
       <span className="st-promo-bar__line">{t("promo.barLine")}</span>
       <span className="st-promo-bar__timer" role="timer" aria-label={`${t("promo.left")} ${t("promo.until")}`}>
