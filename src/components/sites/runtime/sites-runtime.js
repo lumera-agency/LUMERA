@@ -167,9 +167,12 @@ async function boot() {
   initCalcLead();
   initAsk();
   initExamples();
+  initFull();
+  initFullView();
   initCompare();
   initFormatLinks();
-  initMini();
+  initVersus();
+  initPath();
   initHow();
   initTabs();
   initSumbar();
@@ -988,15 +991,124 @@ function chosen(f, source) {
   } catch { /* the choice stands */ }
 }
 
-/* ---------- 2½ · the mini table under the formats (the owner, 2 Dec 2026): a line sets the calculator's format and goes
-   down to it (GA4: format_select, source «table»); the whole line answers a click, its button the keyboard ---------- */
-function initMini() {
-  const box = $('[data-mini]');
+/* ---------- 2 · «Порівняння форматів» (the owner, 3 Dec 2026: «таблица сравнения форматов очень просто выглядит… человек
+   выбирает формат сам и сравнивается 1 формат с другим», React Bits and 21st.dev for the look; it took the place of the
+   2 Dec mini table): two pickers with a pill that glides to the chosen one, the names and sums swapped in place (the sum
+   rolls from the one shown before, 300 ms), the sum and the launch as bars on one scale for the five, a row that says the
+   same in both reads quieter («однаково») and «Тільки відмінності» hides it. A format picked in one column that the other
+   shows swaps the two. «Порахувати» sets the calculator below and goes to it (GA4 format_select, source «versus») ---------- */
+function chipGlide(group) {
+  if (!group) return null;
+  const pill = document.createElement('i');
+  pill.className = 'st-vs__glide';
+  pill.setAttribute('aria-hidden', 'true');
+  group.prepend(pill);
+  let current = null;
+  const place = (chip, snap = false) => {
+    if (!chip) return;
+    current = chip;
+    if (snap) pill.classList.add('is-snap');
+    pill.style.width = `${chip.offsetWidth}px`;
+    pill.style.height = `${chip.offsetHeight}px`;
+    pill.style.transform = `translate3d(${chip.offsetLeft}px, ${chip.offsetTop}px, 0)`;
+    if (snap) {
+      void pill.offsetWidth;
+      pill.classList.remove('is-snap');
+    }
+  };
+  if (typeof ResizeObserver === 'function') new ResizeObserver(() => place(current, true)).observe(group);
+  return { place };
+}
+
+function initVersus() {
+  const box = $('[data-vs]');
   if (!box) return;
+  const COLS = ['a', 'b'];
+  const other = (c) => (c === 'a' ? 'b' : 'a');
+  const pick = {};
+  for (const c of COLS) pick[c] = $(`input[name="vs-${c}"]:checked`, box)?.value;
+  if (!FORMATS.includes(pick.a) || !FORMATS.includes(pick.b)) return;
+  // the sums as the page shows them (the sale's while it is on; «Лендінг Старт» out of it) and the longest days
+  const shownSum = (f) => {
+    const sum = estimate({ format: f, design: 'essential' }).sum;
+    return promoActive && onSale(f) ? promoPrice(sum) : sum;
+  };
+  const days = (f) => Math.round((estimate({ format: f, design: 'essential' }).max || 0) * 7);
+  const maxSum = Math.max(...FORMATS.map(shownSum));
+  const maxDays = Math.max(...FORMATS.map(days));
+  const glides = Object.fromEntries(COLS.map((c) => [c, chipGlide($(`[data-vs-pick="${c}"]`, box))]));
+  const live = $('[data-vs-live]', box);
+  const only = $('[data-vs-only]', box);
+  const variant = (cell) => (cell ? $('[data-vs-f]:not([hidden])', cell) : null);
+  const said = (cell) => (variant(cell)?.textContent || '').replace(/\s+/g, ' ').trim();
+  const draw = (c, f, from = null) => {
+    for (const cell of $$(`[data-vs-col="${c}"]`, box)) for (const v of $$('[data-vs-f]', cell)) v.hidden = v.dataset.vsF !== f;
+    const input = $(`input[name="vs-${c}"][value="${f}"]`, box);
+    if (input) input.checked = true;
+    glides[c]?.place(input?.closest('.st-vs__chip'), from === null || !motion);
+    const head = $(`.st-vs__c--head[data-vs-col="${c}"]`, box);
+    $('[data-vs-bar="sum"]', head)?.style.setProperty('--w', (shownSum(f) / maxSum).toFixed(3));
+    $(`[data-vs-row="launch"] [data-vs-col="${c}"] [data-vs-bar="days"]`, box)?.style.setProperty('--w', (days(f) / maxDays).toFixed(3));
+    // the sum rolls from the one this column showed before, as the calculator's does
+    const shown = variant(head);
+    const now = shown && ($('.st-promo-now', shown) || $('[data-fprice]', shown));
+    if (now && from && motion) {
+      rollNumber(now, money(shownSum(from)));
+      rollNumber(now, money(shownSum(f)), { roll: true, ...QUICK });
+    }
+    $(`[data-vs-go="${c}"]`, box)?.setAttribute('aria-label', `${formatName(f)}: ${t('sites.mini.go', 'порахувати в калькуляторі')}`);
+  };
+  const compare = () => {
+    for (const row of $$('[data-vs-row]', box)) {
+      const [a, b] = COLS.map((c) => said($(`[data-vs-col="${c}"]`, row)));
+      row.classList.toggle('is-same', !!a && a === b);
+    }
+    // the dearer of the two says by how much
+    for (const c of COLS) {
+      const chip = $(`[data-vs-delta="${c}"]`, box);
+      const more = shownSum(pick[c]) - shownSum(pick[other(c)]);
+      if (!chip) continue;
+      chip.hidden = more <= 0;
+      if (more > 0) chip.textContent = t('sites.vs.dear', '+{sum}').replace('{sum}', money(more));
+    }
+    if (live) live.textContent = t('sites.vs.live', '{a} · {b}').replace('{a}', formatName(pick.a)).replace('{b}', formatName(pick.b));
+  };
+  for (const c of COLS) draw(c, pick[c]);
+  compare();
+  box.addEventListener('change', (e) => {
+    if (e.target === only) {
+      box.classList.toggle('is-only', only.checked);
+      return;
+    }
+    const input = e.target.closest('input[name^="vs-"]');
+    if (!input) return;
+    const c = input.name.slice(3);
+    const f = input.value;
+    const was = pick[c];
+    if (!COLS.includes(c) || f === was) return;
+    // the other column shows it: the two swap
+    if (f === pick[other(c)]) {
+      pick[other(c)] = was;
+      draw(other(c), was, f);
+    }
+    pick[c] = f;
+    draw(c, f, was);
+    compare();
+  });
+  const swap = $('[data-vs-swap]', box);
+  swap?.addEventListener('click', () => {
+    const { a, b } = pick;
+    pick.a = b;
+    pick.b = a;
+    draw('a', b, a);
+    draw('b', a, b);
+    compare();
+    if (motion) swap.querySelector('svg')?.animate([{ transform: 'rotate(0deg)' }, { transform: 'rotate(180deg)' }], { duration: 300, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' });
+  });
   box.addEventListener('click', (e) => {
-    const row = e.target.closest('[data-mini-row]');
-    if (!row) return;
-    setFormat(row.dataset.miniRow, 'table');
+    const go = e.target.closest('[data-vs-go]');
+    if (!go) return;
+    setFormat(pick[go.dataset.vsGo], 'versus');
     $('#kalkuliator')?.scrollIntoView({ behavior: motion ? 'smooth' : 'instant', block: 'start' });
   });
 }
@@ -1032,6 +1144,7 @@ function initCalc() {
   form.addEventListener('submit', (e) => e.preventDefault());
   const seg = $('[data-seg]', form);
   const preview = mountSamples();
+  samplesApi = preview;
   const out = {
     weeks: $('[data-calc-weeks]', form),
     name: $('[data-calc-name]', form),
@@ -1425,6 +1538,194 @@ function initExamples() {
   }
 }
 
+/* ---------- 2 · «На весь екран» (the owner, 3 Dec 2026: «во втором блоке функцию открыть на весь экран, как на моб, так
+   и на десктопе»). Block 2's four formats: their live sample, the calculator's own (sites-pv openFull), on the whole
+   screen; the stage's button or a click on its computer frame. The page's format is the stage's already (one choice) ---------- */
+function initFull() {
+  const open = (f) => {
+    if (!samplesApi?.canFull?.()) return;
+    if (state.format !== f) setFormat(f, 'full');
+    samplesApi.openFull();
+  };
+  const buttons = $$('[data-full]');
+  // (no live sample: the sample module did not load) the buttons go
+  if (!samplesApi?.openFull) {
+    for (const b of buttons) b.hidden = true;
+    return;
+  }
+  for (const b of buttons) b.addEventListener('click', () => open(b.dataset.full));
+  for (const stage of $$('.st-stage[data-fmt]')) {
+    const f = stage.dataset.fmt;
+    if (f === 'template') continue;
+    const desk = $('.st-stage__art .st-dev__desk', stage);
+    if (!desk) continue;
+    desk.classList.add('is-open-full');
+    desk.addEventListener('click', () => open(f));
+  }
+}
+
+/* ---------- the client sites on the whole screen (Examples.tsx FullView, 3 Dec 2026): the site the switch shows, its own
+   tiles (a phone's on a phone, a computer's on a computer, «Комп’ютер / Телефон» to change), scrolled by the visitor;
+   each tile's size is set before it loads, so nothing jumps, and the tiles past the first two load as they come near.
+   The dialog moves to <body> while open (the calculator's block may be one the browser skips drawing while far away)
+   and back after; the page under it holds still (Lenis stopped, html.pv-full) ---------- */
+function initFullView() {
+  const dlg = $('[data-fs]');
+  const openers = $$('[data-fs-open]');
+  if (!dlg || typeof dlg.showModal !== 'function') {
+    for (const b of openers) b.hidden = true;
+    return;
+  }
+  const vp = $('[data-fs-vp]', dlg);
+  const page = $('[data-fs-page]', dlg);
+  const views = $$('[data-fs-view]', dlg);
+  const TILE = { m: [780, 1950], d: [1440, 1500] };
+  let item = null;
+  let view = 'd';
+  let home = null;
+  let back = null;
+  const fill = () => {
+    const [n, total] = (item.dataset[view === 'm' ? 'fsM' : 'fsD'] || '').split(',').map(Number);
+    const [w, h] = TILE[view];
+    if (!n || !total) return;
+    page.dataset.view = view;
+    page.setAttribute('role', 'img');
+    page.setAttribute('aria-label', `${item.dataset.fsName} · ${item.dataset.fsHost}`);
+    page.replaceChildren(...Array.from({ length: n }, (_, k) => {
+      const img = new Image();
+      img.alt = '';
+      img.decoding = 'async';
+      img.loading = k < 2 ? 'eager' : 'lazy';
+      img.width = w;
+      img.height = k < n - 1 ? h : total - h * (n - 1);
+      img.src = `${item.dataset.fsBase}-${view}-${k}.webp`;
+      return img;
+    }));
+    for (const b of views) b.setAttribute('aria-pressed', String(b.dataset.fsView === view));
+    vp.scrollTop = 0;
+  };
+  const close = () => {
+    if (!dlg.open) return;
+    const done = () => {
+      dlg.close();
+    };
+    if (motion) dlg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' }).onfinish = done;
+    else done();
+  };
+  dlg.addEventListener('close', () => {
+    root.classList.remove('pv-full');
+    getLenis()?.start();
+    page.replaceChildren();
+    if (home) { home.replaceWith(dlg); home = null; }
+    back?.focus({ preventScroll: true });
+    back = null;
+  });
+  // Esc: the closing above, not the browser's instant one
+  dlg.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
+  $('[data-fs-close]', dlg)?.addEventListener('click', close);
+  for (const b of views) b.addEventListener('click', () => {
+    if (b.dataset.fsView === view) return;
+    view = b.dataset.fsView;
+    fill();
+  });
+  const open = (box, from) => {
+    item = $('.st-ex__item:not([hidden])', box);
+    if (!item) return;
+    back = from;
+    $('[data-fs-name]', dlg).textContent = item.dataset.fsName;
+    $('[data-fs-host]', dlg).textContent = item.dataset.fsHost;
+    for (const a of $$('[data-fs-site]', dlg)) a.href = item.dataset.fsUrl;
+    // a phone (and a phone on its side) sees the phone's page; a computer or a tablet the computer's, the phone's a tap away
+    view = phoneLayoutMQ.matches ? 'm' : 'd';
+    fill();
+    if (dlg.parentElement !== document.body) {
+      home = document.createComment('st-fs');
+      dlg.before(home);
+      document.body.append(dlg);
+    }
+    root.classList.add('pv-full');
+    getLenis()?.stop();
+    dlg.showModal();
+    vp.focus({ preventScroll: true });
+    if (motion) dlg.animate([{ opacity: 0, transform: 'scale(0.985)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' });
+    try { window.ecloTrack?.('example_open', { format: 'template', target: `${item.dataset.exItem}-full` }); } catch { /* the view opens anyway */ }
+  };
+  for (const b of openers) b.addEventListener('click', () => open(b.closest('[data-ex]'), b));
+  // a click on the frames does the same
+  for (const frame of $$('[data-fs-frame]')) {
+    frame.classList.add('is-open-full');
+    frame.addEventListener('click', () => open(frame.closest('[data-ex]'), $('[data-fs-open]', frame.closest('[data-ex]'))));
+  }
+}
+
+/* ---------- the phone's «Як працюємо» path (the owner, 3 Dec 2026: «блок 2 на моб очень слабо сделан»): each step
+   lights as it comes up past the lower part of the screen, the ember line runs down to its dot and its time counts up
+   from zeros (React Bits' Count Up, the page's own roll). A step once lit stays lit; one further down lights the ones
+   above it too. Without motion (or a phone that asks for less) the path is all there at once, as the markup has it ---------- */
+function initPath() {
+  const box = $('[data-path]');
+  if (!box || !isShown(box)) {
+    // (a computer: the phone's block is not shown; it is armed if the screen ever narrows to a phone's)
+    if (box && !box.dataset.pathWait) {
+      box.dataset.pathWait = '';
+      phoneLayoutMQ.addEventListener('change', () => { if (phoneLayoutMQ.matches) requestAnimationFrame(initPath); }, { once: true });
+    }
+    return;
+  }
+  if (box.dataset.pathOn !== undefined) return;
+  box.dataset.pathOn = '';
+  const list = $('.st-path__list', box);
+  const steps = $$('[data-path-step]', box);
+  if (!list || steps.length < 2) return;
+  let ys = [];
+  // (no motion: the line full and every step lit, as the markup has them)
+  const armed = motion && typeof IntersectionObserver === 'function';
+  let lit = armed ? -1 : steps.length - 1;
+  const fillTo = (i) => {
+    const len = ys[ys.length - 1] - ys[0];
+    list.style.setProperty('--p', len > 0 && i >= 0 ? ((ys[i] - ys[0]) / len).toFixed(4) : '0');
+  };
+  const measure = () => {
+    const base = list.getBoundingClientRect().top;
+    ys = steps.map((s) => {
+      const d = $('.st-path__dot', s).getBoundingClientRect();
+      return d.top + d.height / 2 - base;
+    });
+    list.style.setProperty('--from', `${ys[0]}px`);
+    list.style.setProperty('--len', `${ys[ys.length - 1] - ys[0]}px`);
+    fillTo(lit);
+  };
+  measure();
+  if (typeof ResizeObserver === 'function') new ResizeObserver(() => measure()).observe(list);
+  if (!armed) return;
+  for (const n of $$('[data-path-n]', box)) n.dataset.text = n.textContent;
+  box.classList.add('is-armed');
+  fillTo(lit);
+  const light = (i) => {
+    if (i <= lit) return;
+    for (let k = lit + 1; k <= i; k++) {
+      const s = steps[k];
+      s.classList.add('is-on');
+      const n = $('[data-path-n]', s);
+      const text = n?.dataset.text || '';
+      if (n && /\d/.test(text)) {
+        rollNumber(n, text.replace(/\d/g, '0'));
+        rollNumber(n, text, { roll: true, duration: 520, step: 60 });
+      }
+    }
+    lit = i;
+    fillTo(lit);
+  };
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      light(steps.indexOf(e.target));
+      io.unobserve(e.target);
+    }
+  }, { rootMargin: '0px 0px -30% 0px' });
+  steps.forEach((s) => io.observe(s));
+}
+
 /* ---------- 1 → 2: the first screen's prices and its sample site open their format in block 2 (the owner, 30 Nov
    2026). Their href is the format's tab (#fmt-tab-…), so without scripts, or opened in a new tab, the page still lands
    there (arrive) ---------- */
@@ -1451,6 +1752,8 @@ const PV_ASSETS = {
   cubesDark: '/img/cfg/cubes-dark.webp',
 };
 let pvModule = null;
+/** the calculator's live sample (its update, its whole screen), for block 2's «На весь екран» */
+let samplesApi = null;
 function mountSamples() {
   const host = $('[data-pv]');
   if (!host || !pvModule || !strings) return null;
@@ -1544,8 +1847,6 @@ function initTabs() {
     }
     // (a phone: the chosen format's stills, if block 2 is near)
     if (phone && near2) eager(stageImgs(state.format));
-    // the mini table's line of the chosen format (2 Dec 2026)
-    for (const row of $$('[data-mini-row]')) row.classList.toggle('is-on', row.dataset.miniRow === state.format);
     // the black card glides to the chosen tab (placed at once the first time and without motion)
     glide?.place(buttons.find((b) => b.dataset.tab === state.format), !placed || !motion);
     placed = true;

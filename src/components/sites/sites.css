@@ -1415,56 +1415,120 @@ main[data-ai-page="sites"] .ai-pick::after { inset: calc(50% - 22px) 0; }
 .st-rail__vol .st-ul { color: var(--ink-dark); }
 .st-rail__t[aria-selected="true"] .st-rail__vol .st-ul, .st-stage__m .st-ul { color: #efebe3; }
 
-/* ---------- 2½ · the mini table: the five formats side by side before the calculator (the owner, 2 Dec 2026:
-   «минитаблицу сравнения… не нагружала по эффекту»): type and hairlines only, no cards, nothing coming in; a line lights
-   softly under the pointer, the chosen format's line carries the rail's ember tick. A phone: a line in two, the name and
-   the price, then its volume · design · launch ---------- */
-.st-mini { margin-top: var(--rhythm-s); }
-.st-mini__top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 24px; padding-bottom: 12px; }
-.st-mini__k { margin: 0; font: 400 12px/1.3 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-dark-mute); }
-.st-mini__hint { margin: 0; font-size: var(--fs-small); font-weight: 300; color: var(--ink-dark-soft); }
-.st-mini__t { width: 100%; border-collapse: collapse; border-top: 1px solid rgba(15, 14, 13, 0.16); font-size: var(--fs-body-s); color: var(--ink-dark-soft); }
-.st-mini__t thead :is(th, td) { padding: 12px 16px 10px 0; font: 400 11px/1.2 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; text-align: left; color: var(--ink-dark-mute); }
-.st-mini__t thead th:first-child { padding-left: 18px; }
-.st-mini__t tbody tr { border-top: 1px solid rgba(15, 14, 13, 0.1); cursor: pointer; transition: background-color 0.15s var(--ease-out); }
-.st-mini__t tbody :is(th, td) { padding: 15px 16px 15px 0; text-align: left; vertical-align: baseline; font-weight: 300; }
-.st-mini__t tbody th { padding-left: 18px; }
-.st-mini__pick { position: relative; padding: 0; border: 0; background: none; font: inherit; font-weight: 400; color: var(--ink-dark); text-align: left; cursor: pointer; }
-.st-mini__pick:focus-visible { outline: 2px solid var(--ember); outline-offset: 4px; border-radius: 2px; }
-.st-mini__t tr.is-on .st-mini__pick::before { content: ""; position: absolute; left: -18px; top: 50%; width: 10px; height: 2px; border-radius: 1px; background: var(--ember); }
-.st-mini__t tr.is-on { background: rgba(15, 14, 13, 0.035); }
-.st-mini__vol { color: var(--ink-dark); }
-.st-mini__vol .st-ul { color: var(--ink-dark); }
-.st-mini__lab { display: none; }
-.st-mini__t .st-mini__pc { text-align: right; white-space: nowrap; }
-.st-mini__from { font-size: var(--fs-small); color: var(--ink-dark-mute); }
-.st-mini__pc b { font-size: 1.1rem; font-weight: 400; letter-spacing: -0.01em; color: var(--ink-dark); }
-.st-mini__t .st-mini__go { width: 34px; padding-right: 12px; text-align: right; color: var(--ink-dark-mute); }
-.st-mini__go svg { width: 16px; height: 16px; vertical-align: -2px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: color 0.15s var(--ease-out); }
-@media (hover: hover) {
-  .st-mini__t tbody tr:hover { background: rgba(15, 14, 13, 0.035); }
-  .st-mini__t tbody tr:hover .st-mini__go { color: var(--ember); }
+/* ---------- 2½ · «Порівняння форматів» (the owner, 3 Dec 2026: «таблица сравнения форматов очень просто выглядит…
+   человек выбирает формат сам и сравнивается 1 формат с другим», React Bits / 21st.dev for the look: Paired Bars, the
+   spotlit comparison table, a gliding pill). Two white columns on the ivory, the row names on the left in mono, hairline
+   rows. Each column picks its format (a dark pill glides to it), its name and sum large, the sum and the launch as bars
+   on one scale for all five. A row both say the same reads quieter («однаково»); «Тільки відмінності» hides it. It took
+   the mini table's place (2 Dec) ---------- */
+.st-vs { --lw: 11.5rem; --cg: 64px; --cp: clamp(20px, 1.9vw, 28px); position: relative; margin-top: var(--rhythm-m); }
+.st-vs__top { display: grid; gap: 10px; margin: 0 0 clamp(22px, 2.6vw, 34px); }
+.st-vs__k { margin: 0; font: 400 12px/1.3 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-dark-mute); }
+.st-vs__h { margin: 0; max-width: 26ch; font-size: clamp(1.5rem, 2.3vw, 2.25rem); font-weight: 300; line-height: 1.1; letter-spacing: -0.035em; color: var(--ink-dark); text-wrap: balance; }
+
+/* the table: each row a grid of the same three columns; the two white columns are the table's own backdrops, so a row's
+   cells stay plain and the cards run unbroken from the pickers to the buttons */
+.st-vs__t { position: relative; }
+.st-vs__t::before, .st-vs__t::after { content: ""; position: absolute; z-index: 0; top: 0; bottom: 0; width: calc((100% - var(--lw) - 2 * var(--cg)) / 2); border-radius: 24px; background: #fff; box-shadow: 0 1px 0 rgba(15, 14, 13, 0.04), 0 30px 60px -44px rgba(60, 45, 30, 0.55); }
+.st-vs__t::before { left: calc(var(--lw) + var(--cg)); }
+.st-vs__t::after { right: 0; }
+.st-vs__r { position: relative; z-index: 1; display: grid; grid-template-columns: var(--lw) minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--cg); }
+.st-vs__l { display: flex; flex-direction: column; justify-content: flex-start; gap: 6px; min-width: 0; padding: 18px 12px 17px 0; border-top: 1px solid rgba(15, 14, 13, 0.14); font: 400 12px/1.35 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-dark-mute); }
+.st-vs__c { min-width: 0; padding: 17px var(--cp); border-top: 1px solid rgba(15, 14, 13, 0.08); font-size: var(--fs-body-s); font-weight: 400; line-height: 1.45; color: var(--ink-dark); text-wrap: pretty; transition: color 0.2s ease; }
+.st-vs__v[hidden] { display: none; }
+
+/* the head: the picker, the name, the sum and its bar */
+.st-vs__r--head .st-vs__l { justify-content: space-between; padding-top: calc(var(--cp) + 15px); padding-bottom: 22px; border-top: 0; }
+.st-vs__c--head { display: flex; flex-direction: column; align-items: flex-start; padding-top: var(--cp); padding-bottom: 26px; border-top: 0; }
+.st-vs__pick { position: relative; align-self: stretch; display: flex; flex-wrap: wrap; gap: 2px; min-width: 0; margin: 0 0 24px; padding: 4px; border: 0; border-radius: 16px; background: rgba(15, 14, 13, 0.055); }
+.st-vs__glide { position: absolute; left: 0; top: 0; z-index: 0; border-radius: 12px; background: var(--ink-dark); box-shadow: 0 10px 22px -14px rgba(15, 14, 13, 0.7); pointer-events: none; transition: transform 0.25s cubic-bezier(0.23, 1, 0.32, 1), width 0.25s cubic-bezier(0.23, 1, 0.32, 1); }
+.st-vs__glide.is-snap { transition: none; }
+.st-vs__chip { position: relative; z-index: 1; flex: 1 1 auto; display: grid; place-items: center; min-height: 40px; padding: 0 10px; border-radius: 12px; font-size: var(--fs-small); font-weight: 400; line-height: 1.15; white-space: nowrap; color: var(--ink-dark-soft); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color 0.2s ease; }
+.st-vs__chip input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.st-vs__chip:has(input:checked) { color: #f6f3ec; }
+.st-vs__chip:has(input:focus-visible) { outline: 2px solid var(--ember); outline-offset: 2px; }
+/* (without the script, the chosen chip is filled by itself) */
+.st-vs__pick:not(:has(.st-vs__glide)) .st-vs__chip:has(input:checked) { background: var(--ink-dark); }
+@media (hover: hover) and (pointer: fine) { .st-vs__chip:not(:has(input:checked)):hover { color: var(--ink-dark); } }
+.st-vs__c--head .st-vs__v { align-self: stretch; }
+.st-vs__name { display: block; font-size: clamp(1.45rem, 2vw, 1.95rem); font-weight: 300; line-height: 1.1; letter-spacing: -0.035em; color: var(--ink-dark); }
+.st-vs__price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 12px 0 0; }
+.st-vs__from { font-size: var(--fs-small); color: var(--ink-dark-mute); }
+.st-vs__sum { font-size: clamp(2.1rem, 3vw, 2.85rem); font-weight: 300; line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; color: var(--ink-dark); }
+.st-vs__sum { display: inline-flex; }
+html[data-promo="sites"] .st-vs__price .is-was { font-size: 1.15rem; }
+html[data-promo="sites"] .st-vs__price .st-promo-now { display: inline-flex; font-size: clamp(2.1rem, 3vw, 2.85rem); font-weight: 300; line-height: 1.05; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+/* a bar on one scale for the five: the sum against the dearest, the launch against the longest */
+.st-vs__bar { position: relative; display: block; align-self: stretch; height: 4px; margin-top: 18px; border-radius: 2px; background: rgba(15, 14, 13, 0.08); overflow: hidden; }
+.st-vs__bar i { position: absolute; inset: 0; border-radius: inherit; background: var(--ink-dark); transform: scaleX(var(--w, 0)); transform-origin: 0 50%; transition: transform 0.3s cubic-bezier(0.23, 1, 0.32, 1); }
+.st-vs__bar--days { margin-top: 12px; }
+.st-vs__bar--days i { background: var(--ember); }
+.st-vs__delta { margin-top: 12px; padding: 5px 11px; border-radius: 999px; background: rgba(210, 86, 28, 0.1); font: 400 12px/1.2 var(--font-mono); color: var(--ember-deep); }
+.st-vs__delta[hidden] { display: none; }
+
+/* the two swap places: a round button in the gap, level with the pickers */
+.st-vs__swap { position: absolute; z-index: 2; top: calc(var(--cp) + 2px); left: calc(var(--lw) + 1.5 * var(--cg) + (100% - var(--lw) - 2 * var(--cg)) / 2); display: grid; place-items: center; width: 44px; height: 44px; margin-left: -22px; padding: 0; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px rgba(15, 14, 13, 0.12), 0 10px 22px -12px rgba(15, 14, 13, 0.45); color: var(--ink-dark); cursor: pointer; transition: box-shadow 0.15s ease; }
+.st-vs__swap svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.st-vs__swap:focus-visible { outline: 2px solid var(--ember); outline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) { .st-vs__swap:hover { box-shadow: 0 0 0 1px rgba(15, 14, 13, 0.4), 0 10px 22px -12px rgba(15, 14, 13, 0.45); } }
+.st-vs__swap:active { transform: scale(0.96); }
+
+/* «Тільки відмінності»: a switch under the row names */
+.st-vs__only { position: relative; display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font: 400 0.875rem/1.3 var(--font-sans); letter-spacing: 0; text-transform: none; color: var(--ink-dark-soft); cursor: pointer; }
+.st-vs__only input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.st-vs__sw { position: relative; flex: none; width: 36px; height: 20px; border-radius: 999px; background: rgba(15, 14, 13, 0.2); transition: background-color 0.2s ease; }
+.st-vs__sw::after { content: ""; position: absolute; left: 2px; top: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(15, 14, 13, 0.3); transition: transform 0.2s cubic-bezier(0.23, 1, 0.32, 1); }
+.st-vs__only input:checked + .st-vs__sw { background: var(--ink-dark); }
+.st-vs__only input:checked + .st-vs__sw::after { transform: translateX(16px); }
+.st-vs__only input:focus-visible + .st-vs__sw { outline: 2px solid var(--ember); outline-offset: 2px; }
+
+/* a row both say the same in: quieter, marked; hidden while «Тільки відмінності» is on */
+.st-vs__same { display: none; font: 400 11px/1.2 var(--font-mono); font-style: normal; letter-spacing: 0.04em; text-transform: lowercase; color: var(--ink-dark-mute); }
+.st-vs__r.is-same .st-vs__same { display: block; }
+.st-vs__r.is-same .st-vs__c { color: var(--ink-dark-mute); }
+.st-vs.is-only .st-vs__r.is-same { display: none; }
+
+/* the payments as a split bar, its words under it */
+.st-vs__split { display: flex; gap: 3px; height: 28px; margin-bottom: 10px; }
+.st-vs__split i { display: grid; place-items: center; min-width: 0; border-radius: 7px; background: rgba(15, 14, 13, 0.07); font: 400 11px/1 var(--font-mono); font-style: normal; color: var(--ink-dark-soft); }
+.st-vs__split i:first-child { background: var(--ink-dark); color: #f6f3ec; }
+.st-vs__pay { display: block; font-size: var(--fs-small); color: var(--ink-dark-soft); }
+.st-vs__r.is-same .st-vs__split i:first-child { background: rgba(15, 14, 13, 0.55); }
+
+/* the three main lines and the format's panel */
+.st-vs__inc { display: grid; gap: 9px; margin: 0; padding: 0; list-style: none; }
+.st-vs__inc li { position: relative; padding-left: 24px; font-size: var(--fs-small); font-weight: 300; line-height: 1.45; color: var(--ink-dark-soft); }
+.st-vs__inc li::before { content: ""; position: absolute; left: 0; top: 0.2em; width: 15px; height: 15px; border-radius: 50%; background: var(--ink-dark) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='m6 12.5 4 4L18 8' fill='none' stroke='%23f1ece3' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/></svg>") center / 10px no-repeat; }
+.st-vs .st-incall { margin-top: 12px; color: var(--ink-dark); font-size: var(--fs-small); }
+.st-vs .st-incall span { text-decoration-color: rgba(15, 14, 13, 0.3); }
+.st-vs .st-incall i { box-shadow: inset 0 0 0 1px rgba(15, 14, 13, 0.25); }
+.st-vs .st-incall:focus-visible { outline-color: var(--ink-dark); }
+@media (hover: hover) { .st-vs .st-incall:hover { color: var(--ink-dark); } }
+
+/* «Порахувати»: sets the calculator below to that column's format */
+.st-vs__r--go .st-vs__l { border-top: 0; }
+.st-vs__c--go { padding-top: 8px; padding-bottom: var(--cp); border-top: 0; }
+.st-vs__go { display: inline-flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 48px; padding: 0 20px; border: 0; border-radius: 999px; background: none; box-shadow: inset 0 0 0 1px rgba(15, 14, 13, 0.3); color: var(--ink-dark); font: inherit; font-size: var(--fs-small); cursor: pointer; transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease; }
+.st-vs__go svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.st-vs__go:focus-visible { outline: 2px solid var(--ember); outline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) { .st-vs__go:hover { background: var(--ink-dark); color: #f6f3ec; box-shadow: inset 0 0 0 1px var(--ink-dark); } }
+.st-vs__go:active { transform: scale(0.98); }
+
+/* narrower screens (tablets): the row names narrower, the gap smaller, the pickers in two lines */
+@media (max-width: 1180px) {
+  .st-vs { --lw: 8.75rem; --cg: 52px; }
+  /* the five in two even lines, three and two (as the calculator's segment on a phone) */
+  .st-vs__pick { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .st-vs__chip { grid-column: span 2; padding: 0 6px; }
+  .st-vs__chip:nth-of-type(n + 4) { grid-column: span 3; }
 }
-@media (prefers-reduced-motion: reduce) { .st-mini__t tbody tr, .st-mini__go svg { transition: none; } }
-@media (max-width: 860px) { .st-mini__t .st-mini__d { display: none; } }
-@media (max-width: 600px) {
-  .st-mini { margin-top: 28px; }
-  .st-mini__top { flex-direction: column; gap: 4px; padding-bottom: 10px; }
-  /* (the column heads stay for screen readers; each line says what its numbers are) */
-  .st-mini__t thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .st-mini__t, .st-mini__t tbody { display: block; }
-  .st-mini__t tbody tr { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 12px 12px 12px 18px; }
-  .st-mini__t tbody :is(th, td) { display: block; padding: 0; }
-  .st-mini__t tbody th { order: 1; flex: 1 1 auto; padding-left: 0; }
-  .st-mini__t .st-mini__pc { order: 2; margin-left: auto; }
-  .st-mini__t tbody tr::after { content: ""; order: 3; flex-basis: 100%; height: 0; }
-  /* (two columns: the volume under the name, the launch under the price; the design column stays a computer's) */
-  .st-mini__t :is(.st-mini__vol, .st-mini__w) { font-size: var(--fs-small); color: var(--ink-dark-soft); }
-  .st-mini__t .st-mini__vol { order: 4; flex: 1 1 auto; }
-  .st-mini__t .st-mini__w { order: 5; margin-left: auto; text-align: right; }
-  .st-mini__lab { display: inline; }
-  .st-mini__t .st-mini__go { display: none; }
-  .st-mini__pc b { font-size: 1rem; }
+@media (max-width: 1023px) {
+  .st-vs { --lw: 6.5rem; --cg: 46px; --cp: 16px; }
+  .st-vs__swap { width: 38px; height: 38px; margin-left: -19px; top: calc(var(--cp) + 5px); }
+  .st-vs__l { letter-spacing: 0.04em; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .st-vs__glide, .st-vs__bar i, .st-vs__sw, .st-vs__sw::after, .st-vs__chip, .st-vs__c { transition: none; }
 }
 
 /* «Усе, що входить у ціну» under a stage's three lines (the owner, 2 Dec 2026: «где перегруз текста… вынести текст в
@@ -1496,12 +1560,10 @@ main[data-ai-page="sites"] .ai-pick::after { inset: calc(50% - 22px) 0; }
 @media (max-width: 600px) {
   .st-rail__wk { display: block; margin-top: 2px; font: 400 12px/1.3 var(--font-mono); color: var(--ink-dark-mute); }
   .st-rail__t[aria-selected="true"] .st-rail__wk { color: rgba(239, 235, 227, 0.55); }
-  .st-mini { display: none; }
 }
 
-/* Vercel's Web Interface Guidelines (2 Dec 2026, the owner's word): prices and days compared across the tabs and the mini
-   table in even digit widths; the calculator's segment pill holds still for people who ask for less motion */
-.st-rail__price b, .st-mini__pc b, .st-mini__w { font-variant-numeric: tabular-nums; }
+/* Vercel's Web Interface Guidelines (2 Dec 2026, the owner's word): prices compared across the tabs in even digit widths; the calculator's segment pill holds still for people who ask for less motion */
+.st-rail__price b { font-variant-numeric: tabular-nums; }
 @media (prefers-reduced-motion: reduce) { .st-seg::before { transition: none; } }
 
 /* computers: the round «вгору» button steps aside while the sticky sum card runs under its corner (html.st-sum-corner,
@@ -1519,4 +1581,115 @@ main[data-ai-page="sites"] .ai-pick::after { inset: calc(50% - 22px) 0; }
   #formats, .st-how2--desk, .st-n-desk { display: none; }
   .st-how2--phone { display: block; }
   .st-n-phone { display: inline; }
+}
+
+/* ---------- «На весь екран» (the owner, 3 Dec 2026: «функцию открыть на весь экран, как на моб, так и на десктопе»):
+   a pill on the dark stages and on the examples; a click on a computer frame does the same (zoom-in pointer) ---------- */
+.st-full { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 14px 0 12px; border: 0; border-radius: 999px; background: rgba(239, 235, 227, 0.1); box-shadow: inset 0 0 0 1px rgba(239, 235, 227, 0.24); color: #efebe3; font: 400 12px/1 var(--font-mono); letter-spacing: 0.04em; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color 0.15s ease, box-shadow 0.15s ease; }
+.st-full::after { content: ""; position: absolute; inset: -4px; }
+.st-full { position: relative; }
+.st-full svg { flex: none; width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.st-full:focus-visible { outline: 2px solid #efebe3; outline-offset: 3px; }
+.st-full[hidden] { display: none; }
+@media (hover: hover) and (pointer: fine) { .st-full:hover { background: rgba(239, 235, 227, 0.18); box-shadow: inset 0 0 0 1px rgba(239, 235, 227, 0.5); } }
+.st-full:active { transform: scale(0.97); }
+.st-dev__desk.is-open-full, .st-dev.is-open-full { cursor: zoom-in; }
+/* on a stage: its top right corner, above the frames (two columns), over the frames' row (one column); the copy and the
+   frames placed so the button never pushes them to another row */
+.st-stage:has(> .st-full--stage) > .st-stage__copy { grid-row: 1; grid-column: 1; }
+.st-stage:has(> .st-full--stage) > .st-stage__art { grid-row: 1; grid-column: 2; }
+.st-full--stage { grid-row: 1; grid-column: 2; align-self: start; justify-self: end; z-index: 3; margin: -6px -6px 0 0; }
+@media (max-width: 960px) {
+  .st-stage:has(> .st-full--stage) > .st-stage__art { grid-row: 1; grid-column: 1; padding-top: 50px; }
+  .st-stage:has(> .st-full--stage) > .st-stage__copy { grid-row: 2; grid-column: 1; }
+  .st-full--stage { grid-column: 1; margin: 0; }
+}
+/* the examples: the switch on the left, the pill on the right */
+.st-ex__top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin: 0 0 16px; }
+.st-ex__top .st-ex__sw { margin: 0; }
+/* a narrow phone: the pill is its corners only, as the live sample's in its bar (the words stay for screen readers), so
+   it keeps beside the switch; a tap on the frame opens the view too */
+@media (max-width: 420px) {
+  .st-full--ex { width: 40px; min-height: 40px; padding: 0; justify-content: center; }
+  .st-full--ex svg { width: 15px; height: 15px; }
+  .st-full--ex span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+/* a phone, in the calculator: the example without its caption's two lines (the owner, 3 Dec 2026: «на моб версии
+   убрать»); the switch names the site, «Відкрити сайт ↗» stays */
+@media (max-width: 760px), (orientation: landscape) and (max-height: 500px) {
+  .st-ex--calc .st-ex__t, .st-ex--calc .st-ex__d { display: none; }
+  .st-ex--calc .st-ex__cap { margin-top: 14px; }
+  .st-ex--calc .st-ex__open { margin-top: 0; }
+}
+
+/* ---------- the whole-screen view of a client site (Examples.tsx FullView): a browser's bar and the page under it ---------- */
+.st-fs { position: fixed; inset: 0; width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 0; border: 0; background: #0c0b0a; color: #efebe3; overflow: hidden; }
+.st-fs[open] { display: flex; flex-direction: column; }
+.st-fs::backdrop { background: #0c0b0a; }
+.st-fs__bar { flex: none; display: flex; align-items: center; gap: 12px; min-height: calc(58px + env(safe-area-inset-top)); padding: env(safe-area-inset-top) max(18px, env(safe-area-inset-right)) 0 max(18px, env(safe-area-inset-left)); background: #151413; box-shadow: 0 1px 0 rgba(239, 235, 227, 0.08); }
+.st-fs__dots { display: flex; gap: 6px; }
+.st-fs__dots i { width: 10px; height: 10px; border-radius: 50%; background: rgba(239, 235, 227, 0.18); }
+.st-fs__t { display: flex; align-items: baseline; gap: 10px; min-width: 0; margin: 0 auto 0 10px; font-size: 1rem; font-weight: 400; line-height: 1.2; }
+.st-fs__t b { flex: none; font-weight: 500; letter-spacing: -0.01em; }
+.st-fs__host { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 12px/1.2 var(--font-mono); color: rgba(239, 235, 227, 0.6); }
+.st-fs__view { flex: none; display: flex; gap: 2px; padding: 3px; border-radius: 999px; background: rgba(239, 235, 227, 0.08); }
+.st-fs__view button { min-height: 32px; padding: 0 14px; border: 0; border-radius: 999px; background: none; color: rgba(239, 235, 227, 0.72); font: 400 12px/1 var(--font-mono); cursor: pointer; transition: background-color 0.15s ease, color 0.15s ease; }
+.st-fs__view button[aria-pressed="true"] { background: #efebe3; color: #0f0e0d; }
+.st-fs__view button:focus-visible { outline: 2px solid #efebe3; outline-offset: 2px; }
+.st-fs__site { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 16px; border-radius: 999px; box-shadow: inset 0 0 0 1px rgba(239, 235, 227, 0.3); color: #efebe3; font-size: 0.8125rem; text-decoration: none; white-space: nowrap; transition: background-color 0.15s ease; }
+.st-fs__site:focus-visible { outline: 2px solid #efebe3; outline-offset: 3px; }
+.st-fs__x { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 16px 0 13px; border: 0; border-radius: 999px; background: #efebe3; color: #0f0e0d; font: 400 0.8125rem/1 var(--font-sans); cursor: pointer; transition: background-color 0.15s ease; }
+.st-fs__x svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.st-fs__x:focus-visible { outline: 2px solid #efebe3; outline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) {
+  .st-fs__site:hover { background: rgba(239, 235, 227, 0.1); }
+  .st-fs__x:hover { background: #fff; }
+  .st-fs__view button[aria-pressed="false"]:hover { color: #efebe3; }
+}
+.st-fs__vp { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; outline: none; }
+.st-fs__page { width: min(100%, 1440px); margin: 0 auto; background: #111; }
+.st-fs__page img { display: block; width: 100%; height: auto; }
+/* a phone's page on a computer: a phone-wide column, rounded on top */
+.st-fs__page[data-view="m"] { width: min(100%, 390px); margin-top: 24px; border-radius: 30px 30px 0 0; overflow: hidden; box-shadow: 0 0 0 1px rgba(239, 235, 227, 0.12); }
+.st-fs__end { display: grid; justify-items: center; gap: 14px; padding: 44px 18px calc(52px + env(safe-area-inset-bottom)); text-align: center; }
+.st-fs__end p { margin: 0; font-size: var(--fs-body-s); color: rgba(239, 235, 227, 0.72); }
+.st-fs__site--end { min-height: 44px; padding: 0 20px; }
+@media (max-width: 760px), (orientation: landscape) and (max-height: 500px) {
+  .st-fs__dots, .st-fs__view, .st-fs__bar .st-fs__site { display: none; }
+  .st-fs__bar { gap: 10px; min-height: calc(54px + env(safe-area-inset-top)); padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right)); }
+  .st-fs__t { flex-direction: column; align-items: flex-start; gap: 3px; margin-left: 0; }
+}
+/* a phone held upright: the site's phone page across the whole screen (on its side, it stays a phone-wide column) */
+@media (max-width: 560px) {
+  .st-fs__page[data-view="m"] { width: 100%; margin-top: 0; border-radius: 0; box-shadow: none; }
+}
+
+/* ---------- the phone's «Як працюємо» (the owner, 3 Dec 2026: «блок 2 на моб очень слабо сделан»): the three steps as a
+   path down a white card (a time large, the step's name in ember mono, what happens in it), a line from dot to dot that
+   fills as the page passes each step (sites-runtime initPath), the other formats' launch under it ---------- */
+.st-path { margin-top: 24px; padding: 20px 18px 6px; border-radius: 22px; background: #fff; box-shadow: 0 1px 0 rgba(15, 14, 13, 0.04), 0 26px 50px -36px rgba(60, 45, 30, 0.55); }
+.st-path__k { margin: 0 0 4px; font: 400 12px/1.3 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-dark-mute); }
+.st-path__list { position: relative; margin: 0; padding: 0; list-style: none; }
+.st-path__list::before, .st-path__list::after { content: ""; position: absolute; left: 12px; top: var(--from, 36px); width: 2px; height: var(--len, 0px); border-radius: 1px; pointer-events: none; }
+.st-path__list::before { background: rgba(15, 14, 13, 0.1); }
+.st-path__list::after { background: var(--ember); transform-origin: 50% 0; transform: scaleY(var(--p, 1)); transition: transform 0.45s cubic-bezier(0.23, 1, 0.32, 1); }
+.st-path__s { position: relative; display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; column-gap: 12px; padding: 16px 0 18px; }
+.st-path__s + .st-path__s::after { content: ""; position: absolute; left: 38px; right: 0; top: 0; height: 1px; background: rgba(15, 14, 13, 0.08); }
+.st-path__dot { position: relative; z-index: 1; grid-column: 1; grid-row: 1; align-self: center; justify-self: center; width: 12px; height: 12px; border-radius: 50%; background: var(--ember); box-shadow: 0 0 0 4px rgba(210, 86, 28, 0.14); transition: background-color 0.3s ease, box-shadow 0.3s ease; }
+.st-path.is-armed .st-path__s:not(.is-on) .st-path__dot { background: #fff; box-shadow: inset 0 0 0 2px rgba(15, 14, 13, 0.22); }
+.st-path__n { grid-column: 2; grid-row: 1; display: inline-flex; font-size: 2.125rem; font-weight: 300; line-height: 1.05; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; color: var(--ink-dark); }
+.st-path__i { grid-column: 3; grid-row: 1; align-self: center; font: 400 11px/1 var(--font-mono); letter-spacing: 0.06em; color: var(--ink-dark-mute); }
+.st-path__c { grid-column: 2 / -1; grid-row: 2; margin-top: 6px; font: 400 12px/1.3 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ember-deep); }
+.st-path__d { grid-column: 2 / -1; grid-row: 3; margin-top: 6px; font-size: var(--fs-small); font-weight: 300; line-height: 1.45; color: var(--ink-dark-soft); text-wrap: pretty; }
+.st-path.is-armed .st-path__s:not(.is-on) :is(.st-path__n, .st-path__c, .st-path__d) { opacity: 0.45; }
+.st-path__s :is(.st-path__n, .st-path__c, .st-path__d) { transition: opacity 0.3s ease; }
+.st-path__other { margin: 20px 2px 0; }
+.st-path__ok { margin: 0 0 6px; font: 400 12px/1.3 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-dark-mute); }
+.st-path__other ul { margin: 0; padding: 0; list-style: none; }
+.st-path__other li { display: flex; align-items: baseline; gap: 12px; padding: 10px 0; border-top: 1px solid rgba(15, 14, 13, 0.1); font-size: var(--fs-small); color: var(--ink-dark-soft); }
+.st-path__other li span { flex: 1 1 auto; min-width: 0; }
+.st-path__other li b { flex: none; font-weight: 400; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--ink-dark); }
+.st-how2--phone .st-ask { margin-top: 22px; }
+@media (prefers-reduced-motion: reduce) {
+  .st-path__list::after, .st-path__dot, .st-path__s :is(.st-path__n, .st-path__c, .st-path__d) { transition: none; }
 }

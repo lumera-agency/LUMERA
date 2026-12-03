@@ -1200,5 +1200,6 @@ export function mountPreview(el, { t, lang = 'uk', assets = {}, reducedMotion = 
 
   // the breakdown face covers the preview (desktop): its loops wait
   const pause = (v) => fx.pause(v);
-  return { update, pause, fx };
+  // (3 Dec 2026: block 2's «На весь екран» opens this sample from its stage, the owner's «открыть на весь экран»)
+  return { update, pause, fx, openFull: () => openFull(), canFull: () => full && fullOk };
 }
