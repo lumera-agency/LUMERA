@@ -5,6 +5,13 @@ import { Ask } from "@/components/sites/Ask";
 
 /** the three steps, in order: the call, the layout, the launch (the launch's days are the engine's, the landing's) */
 const STEPS = ["1", "2", "3"] as const;
+/** the other formats' launch, under the phone's path (the engine's days, as the rail and the calculator say them) */
+const OTHER = [
+  { f: "template", name: "f.tpl.t", weeks: "wTemplate" },
+  { f: "landingPlus", name: "f.plus.t", weeks: "wLandingPlus" },
+  { f: "corporate", name: "f.corp.t", weeks: "wCorporate" },
+  { f: "ecommerce", name: "f.shop.t", weeks: "wEcommerce" },
+] as const;
 
 /**
  * 5 · Як працюємо (ivory), one line (the owner, 1 Dec 2026, after a day of Clarity recordings: two of the three who
@@ -15,7 +22,13 @@ const STEPS = ["1", "2", "3"] as const;
  * Two places (the owner, 2 Dec 2026: «на моб версии убрать блок 2, вместо этого идет после hero блок как работаем и
  * потом калькулятор сразу, а на десктопе оставляем»): `desk`, #how, after the questions, on computers; `phone`, #how-m,
  * right after the first screen, on phones, where block 2 is not shown (sites.css). Each is the other's twin for links
- * to it (data-twin, lib/scroll); the phone's says the calculator is below it, and it is block 2 there
+ * to it (data-twin, lib/scroll); it is block 2 on a phone.
+ *
+ * The phone's (the owner, 3 Dec 2026: «блок 2 на моб очень слабо сделан… доработать по дизайну и сделать получше
+ * решение», React Bits / 21st.dev): the three steps as a path down a white card, each its time large, its name and what
+ * happens in it (the page's own words: the old «Як працюємо» intro, the landing's list); the line fills and each step
+ * lights as the page passes it (sites-runtime initPath). Under it the other formats' launch, so nobody has to look it
+ * up elsewhere, then the field
  */
 export async function SitesHow({ facts: F, place = "desk" }: { facts: SitesFacts; place?: "desk" | "phone" }) {
   const t = await getTranslations("sites");
@@ -29,15 +42,47 @@ export async function SitesHow({ facts: F, place = "desk" }: { facts: SitesFacts
           <p className="s-head__meta"><span className="s-head__index">{phone ? "2" : "5"}</span><span>{t("nav.how")}</span></p>
           <h2 data-split="" className="s-head__title" id={`${id}-title`}><span className="tone">{t.rich("how2.title", R)}</span></h2>
         </header>
-        <ol className="st-steps3">
-          {STEPS.map((k) => (
-            <li className="st-steps3__s" key={k}>
-              <b className="st-steps3__n">{t(`how2.s.${k}.n`, F)}</b>
-              <span className="st-steps3__c">{t(`how2.s.${k}.c`)}</span>
-            </li>
-          ))}
-        </ol>
-        <p className="st-steps3__note">{t(phone ? "how2.noteM" : "how2.note")}</p>
+        {phone ? (
+          <>
+            <div className="st-path" data-path="">
+              <p className="st-path__k">{t("how3.k")}</p>
+              <ol className="st-path__list">
+                {STEPS.map((k) => (
+                  <li className="st-path__s" key={k} data-path-step="">
+                    <span className="st-path__dot" aria-hidden="true" />
+                    <span className="st-path__i" aria-hidden="true">0{k}</span>
+                    <b className="st-path__n" data-path-n="">{t(`how2.s.${k}.n`, F)}</b>
+                    <span className="st-path__c">{t(`how2.s.${k}.c`)}</span>
+                    <span className="st-path__d">{t(`how3.${k}`)}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+            <div className="st-path__other">
+              <p className="st-path__ok">{t("how3.other")}</p>
+              <ul>
+                {OTHER.map((o) => (
+                  <li key={o.f}>
+                    <span>{t(o.name)}</span>
+                    <b data-fweeks={o.f}>{F[o.weeks]}</b>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </>
+        ) : (
+          <>
+            <ol className="st-steps3">
+              {STEPS.map((k) => (
+                <li className="st-steps3__s" key={k}>
+                  <b className="st-steps3__n">{t(`how2.s.${k}.n`, F)}</b>
+                  <span className="st-steps3__c">{t(`how2.s.${k}.c`)}</span>
+                </li>
+              ))}
+            </ol>
+            <p className="st-steps3__note">{t("how2.note")}</p>
+          </>
+        )}
         <Ask
           id={`${id}-ask`}
           form="how"

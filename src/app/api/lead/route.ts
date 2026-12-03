@@ -4,8 +4,9 @@
  * it comes without a name, and the message says where it came from. And the call window a number opens on a computer
  * (form: "callback", the owner, 30 Nov 2026: layout/call/CallPanel): the visitor's phone only, to call back. And
  * the sites page's first screen (form: "hero", the owner, 30 Nov 2026): «Отримати ціну й терміни», one field. And
- * the sites page's «Шаблон» format (the owner's spec, 1 Dec 2026): «Хочу сайт на шаблоні» (form: "template") and the
- * table «Шаблон чи свій дизайн» (form: "compare"), one field each, the format in `package` (template / landing).
+ * the sites page's «Лендінг Старт» format (the owner's spec, 1 Dec 2026, «Шаблон» until 3 Dec): «Хочу Лендінг Старт» (form:
+ * "template") and the table «Лендінг Старт чи свій дизайн» (form: "compare"), one field each, the format in `package`
+ * (template / landing).
  *
  * Where it goes is set in the host's environment, never in the code:
  *   LEAD_WEBHOOK_URL                       any webhook (n8n, Make, a CRM) that takes the JSON as is; or
@@ -49,12 +50,12 @@ const FORM_LABEL: Record<Form, string> = {
   calculator: "калькулятор",
   callback: "«Перезвоните мне» (нажали номер на компьютере)",
   hero: "«Примеры и цена под вашу нишу» (первый экран «Дизайн и сайты»): ждёт примеры и цену в Telegram",
-  template: "«Хочу сайт на шаблоне» (формат «Шаблон», «Дизайн и сайты»)",
-  compare: "таблица «Шаблон или свой дизайн» («Дизайн и сайты»)",
+  template: "«Хочу Лендинг Старт» (формат «Лендинг Старт», «Дизайн и сайты»)",
+  compare: "таблица «Лендинг Старт или свой дизайн» («Дизайн и сайты»)",
   how: "поле под «Как работаем» («Дизайн и сайты»)",
 };
 /** a format form's package as a word: the page sends template / landing (the owner's spec), the chat reads the name */
-const FORMAT_NAME: Record<string, string> = { template: "Шаблон", landing: "Лендинг · свой дизайн" };
+const FORMAT_NAME: Record<string, string> = { template: "Лендинг Старт", landing: "Лендинг · свой дизайн" };
 function clean(body: Record<string, unknown>) {
   return {
     name: line(body.name, 120),

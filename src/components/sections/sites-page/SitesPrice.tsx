@@ -2,7 +2,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { ArrowIcon } from "@/components/ui/icons/ArrowIcon";
 import { aiRich as R } from "@/components/ai/rich";
 import type { SitesFacts } from "@/components/sites/facts";
-import { Examples } from "@/components/sites/Examples";
+import { Examples, FullView } from "@/components/sites/Examples";
 import { PromoSave } from "@/components/sites/SitesPromo";
 import { aiHref } from "@/components/ai/links";
 import { telegramHref } from "@/config/contacts";
@@ -51,7 +51,7 @@ export async function SitesPrice({ facts: F }: { facts: SitesFacts }) {
             <div className="st-pv" data-pv-box="">
               <div className="pvw st-pvw" data-pv="" />
               {/* «Шаблон» has no sample of ours: the two client sites of block 2, smaller, while it is chosen */}
-              <div data-pv-tpl="" hidden><Examples t={t} compact /></div>
+              <div data-pv-tpl="" hidden><Examples t={t} locale={locale} compact /></div>
               {/* (the line says the examples are made up; the «Приклад · дані умовні» chip beside it went, the owner, 30 Nov 2026) */}
               <div className="st-stage__end">
                 <p className="st-stage__note">{t("pv.note")}</p>
@@ -144,6 +144,8 @@ export async function SitesPrice({ facts: F }: { facts: SitesFacts }) {
           <p className="st-sum__more"><span>{t("calc.more._")}</span> <a className="link" href={`${home}#pricing`}>{t("calc.more.a")}</a></p>
         </div>
       </dialog>
+      {/* the client sites on the whole screen (the owner, 3 Dec 2026), here as this block is shown on every screen */}
+      <FullView t={t} />
     </section>
   );
 }

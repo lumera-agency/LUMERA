@@ -7,6 +7,7 @@ import type { SitesFacts } from "@/components/sites/facts";
 import { Ask } from "@/components/sites/Ask";
 import { Examples } from "@/components/sites/Examples";
 import { Compare, CompareOpen } from "@/components/sites/Compare";
+import { Versus } from "@/components/sites/Versus";
 
 /**
  * 2 · Формати (ivory): the four formats as a rail of tabs (all four prices at once) and one stage with the sample
@@ -47,6 +48,18 @@ const TPL_INC = ["inc.tpl.1", "inc.tpl.2", "inc.tpl.3", "inc.tpl.4", "inc.tpl.5"
 const TPL_CARD = TPL_INC.slice(0, 3);
 
 type T = Awaited<ReturnType<typeof getTranslations<"sites">>>;
+/** «На весь екран» over a stage's frames (the owner, 3 Dec 2026: «функцию открыть на весь экран, как на моб, так и на
+ *  десктопе»): the format's live sample, the calculator's, on the whole screen (sites-runtime initFull; a click on the
+ *  computer's frame too). Outside the frames, which are pictures only (aria-hidden), so it is a button for everyone */
+function FullOpen({ t, format }: { t: T; format: string }) {
+  return (
+    <button className="st-full st-full--stage" type="button" data-full={format}>
+      <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10" /></svg>
+      <span>{t("full.open")}</span>
+    </button>
+  );
+}
+
 /** «Усе, що входить у ціну»: under a stage's three lines, the format's panel with all of them (2 Dec 2026; it takes the
  *  place of the stage's «Детальніше», which opened the same panel) */
 function IncAll({ t, dlg }: { t: T; dlg: string }) {
@@ -57,16 +70,6 @@ function IncAll({ t, dlg }: { t: T; dlg: string }) {
     </button>
   );
 }
-
-/** The mini table under the formats (the owner, 2 Dec 2026: «между 2 и 3 блоком минитаблицу сравнения… не нагружала»):
- *  a line per format from the rail's own words and the engine's facts; a line sets the calculator right under it */
-const MINI = [
-  { f: "template", name: "f.tpl.t", vol: "f.tpl.b", design: "mini.d.tpl", weeks: "wTemplate" },
-  { f: "landing", name: "f.landing.t", vol: "f.landing.b", design: "mini.d.own", weeks: "wLanding" },
-  { f: "landingPlus", name: "f.plus.t", vol: "f.plus.s", design: "mini.d.own", weeks: "wLandingPlus" },
-  { f: "corporate", name: "f.corp.t", vol: "f.corp.s2", design: "mini.d.own", weeks: "wCorporate" },
-  { f: "ecommerce", name: "f.shop.t", vol: "f.shop.s", design: "mini.d.own", weeks: "wEcommerce" },
-] as const;
 
 export async function SitesFormats({ facts: F }: { facts: SitesFacts }) {
   const t = await getTranslations("sites");
@@ -91,8 +94,9 @@ export async function SitesFormats({ facts: F }: { facts: SitesFacts }) {
           {/* 01 «Шаблон» (the owner, 1 Dec 2026): first, as the prices go up; «Лендінг» stays the one open at the start */}
           <button className="st-rail__t" type="button" role="tab" id="fmt-tab-template" aria-controls="fmt-stage-template" aria-selected="false" tabIndex={-1} data-tab="template">
             <span className="st-rail__n" aria-hidden="true">01</span>
-            {/* (the owner, 1 Dec 2026: «это тоже лендинг», with «шаблон» under it, as «унікальний дизайн» is under the $500 one) */}
-            <b className="st-rail__name">{t("f.landing.t")}</b>
+            {/* (the owner, 1 Dec 2026: «это тоже лендинг», with «шаблон» under it; 3 Dec: «человек не понимает, что такое шаблон» →
+                 «Лендінг Старт», «готова структура · 7 блоків» under it, as «унікальний дизайн» is under the $500 one) */}
+            <b className="st-rail__name">{t("f.tpl.t")}</b>
             <span className="st-rail__vol">{t("f.tpl.s")}<span className="st-rail__b">{t("f.tpl.b")}</span></span>
             <span className="st-rail__wk">{t("mini.launch")} <span data-fweeks="template">{F.wTemplate}</span></span>
             <span className="st-rail__price"><span>{t("from")}</span> <b data-fprice="template">{F.template}</b></span>
@@ -157,7 +161,7 @@ export async function SitesFormats({ facts: F }: { facts: SitesFacts }) {
               </div>
               <CompareOpen t={t} from="template" />
             </div>
-            <Examples t={t} />
+            <Examples t={t} locale={locale} />
             <Compare t={t} F={F} locale={locale} from="template" />
           </div>
           <div className="st-stage" id="fmt-stage-landing" role="tabpanel" aria-labelledby="fmt-tab-landing" data-fmt="landing">
@@ -183,6 +187,7 @@ export async function SitesFormats({ facts: F }: { facts: SitesFacts }) {
                 
               </div>
             </div>
+            <FullOpen t={t} format="landing" />
             <Compare t={t} F={F} locale={locale} from="landing" />
           </div>
           <div className="st-stage" id="fmt-stage-landingPlus" role="tabpanel" aria-labelledby="fmt-tab-landingPlus" data-fmt="landingPlus" hidden>
@@ -208,6 +213,7 @@ export async function SitesFormats({ facts: F }: { facts: SitesFacts }) {
                 <span className="st-dev__pages" data-ptabs="">{t("pv.lp.tabs").split("·").map((w, i) => <b key={i} data-pi={i} className={i ? undefined : "is-on"}>{w.trim()}</b>)}</span>
               </div>
             </div>
+            <FullOpen t={t} format="landingPlus" />
           </div>
           <div className="st-stage" id="fmt-stage-corporate" role="tabpanel" aria-labelledby="fmt-tab-corporate" data-fmt="corporate" hidden>
             <div className="st-stage__copy">
@@ -235,6 +241,7 @@ export async function SitesFormats({ facts: F }: { facts: SitesFacts }) {
                 <span className="st-dev__badge"><b>+1–3</b> <span>{t("pg.more")}</span></span>
               </div>
             </div>
+            <FullOpen t={t} format="corporate" />
           </div>
           <div className="st-stage" id="fmt-stage-ecommerce" role="tabpanel" aria-labelledby="fmt-tab-ecommerce" data-fmt="ecommerce" hidden>
             <div className="st-stage__copy">
@@ -256,47 +263,15 @@ export async function SitesFormats({ facts: F }: { facts: SitesFacts }) {
                 <div className="st-dev__phone"><div className="st-dev__vp" style={{ "--lqip": "url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAASABIAAD/4QBMRXhpZgAATU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAA6ABAAMAAAABAAEAAKACAAQAAAABAAAAFKADAAQAAAABAAABnwAAAAD/wAARCAGfABQDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9sAQwAGBgYGBgYKBgYKDgoKCg4SDg4ODhIXEhISEhIXHBcXFxcXFxwcHBwcHBwcIiIiIiIiJycnJycsLCwsLCwsLCws/9sAQwEHBwcLCgsTCgoTLh8aHy4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4u/90ABAAC/9oADAMBAAIRAxEAPwD1p/AXw1V2hXTbNJFJ64zx14Lexqe0+HXw+u4i0emWs65xuUDH0+U11U9kzTtIZpVySdodQOvbIzTorUrL5guJByGwZF2/TAXpQBylp8KfA8EbJc6ZbzsXdgxTbhWJKrgH+EcZ6mrX/Crvh/8A9AW2/I/413ikMMjn6UtAH//Q991e6W1juLl+kSs35CuA8L+J9R1fUZbO/jjRREHQr1LAgN+HNaXxGvZLPTTEgOLiYIx9FHzH88V5XoGtR23iKyEPzCRjGwHXDDHP86TPbwmDjPBzqNa9PKx9Qaec2wPuau1naWc2in1JrRpniH//0feNY0BNdS5s7+ZvImBCrtX5GBGGUjnI964TRvhv4b8OaobubV1eVRgJKyKVz3655Few7VklwR93JByeP0/rXHap8O/CWu38uq6lp6zXM+N7mWRS20bRwCB0HpSaTNY15xi4Reh12nyQSWwNs6SICQCjBhx7ir1Yug+H9I8M2H9maJALe33s+wMzfM3U5Yk1tUzI/9L6Ya7MTsot5Dz1BTB9+Wqad7W3iM0xCqO5OP5mvLfFniNtM8RWlmJfLQuplXA+ZXbaBz6deK5n4h3V5q8o0G2DSIVCmKMgs8i/OOM8f1rKpWUHFPq0jplhZpRfdNo99gmjniWWI5VhkGpsivM7LWV8O6dZ6NJbXLtbW8Sk+Xk52AkHbkZHQ4Jqz/wmcX/Pndf9+m/wreSSdkzlT0P/0/fNXs/Cs1/FPrMUUtzD88TMp3KCeOn0rPt28EfbZtXWSF52y7Oc5HlgZOO3GO3PavOPFUXimTUrm6MgjeSZ4UiwNq20QBVt2eS+7njPaue02wg1ILa6XMwu2G6WVRtI2kNwD1BIHbpXz2Lx9WlXlTkk0npp5X1Otxjajq/e/BHuqaf4f8Rr/asErTrJ8u5HdR8vGCARgjvxmn/8IlovpL/38k/+Kqfw/p66ZpUUAbe7DzJHxje7cscYra3H/P8A+qvbhOTinLcwqcik1G9j/9T1bV4Vn1G53D/low9P4UrO0XT7LTp2uIYwryKQxHevS3e6EzbHQgMeChPH/fX9KkjkufM+coVz0EeD+e6uOWDjKUpPqW535P7o3TsPYQsDnKCru3/P+TVkYx0xS10qFlYh6u5//9X6e8s7yVmIJPQBfy6VbrLfTYndnIcFmJ4lcDk+gq+u5QFCgAe/agCWimRszrlgAfY5/oKfQB//1vadV8SrYeKYNIa9gRJIJppImwZAY8FQPmz84JwMZ44qO58WW7ac1xb3Xly7Y3QEAlg56AHvjJ9qx9W+Hh1Hx3D4x80KIXiYwmMHeYhgHdu78Y44xXU3XhdLu08qby9wnaddqYxvyMdT0B61hmMZqMZYV3dtVtqXhuXn/e7XOqs5Umt0ljkEqsMhx/EPXirNVLG2SztI7WNQixjaAOlW62jeyuS99D//1/SvGPiqTRvEFpZo4ETOpnBGfkdto57dzW34p8R/8I7ptreiMymaeOAhSMhWyS3PoBmr2peD9H8R6lHqeqQOJLV8IQxXeFbI3L0Zc9M10FxYLdMUdF2Lgrn/AA7VpiOScIKC1W/mRh1OE5Sk73enkX7f7n4mp6aiBF2inVik0jVs/9DvfH3irTtG8WaNZXVtNKwk812j6Mjho1UDI3EOQ2Paum8ReMzodz9mtlDyJw6sDjlQVwf507WPCPh7xHrEWrayzLNZttjHm7BhX3DgH1q1rPhix1y7+03d5NHCCrDy5UC5xjuDW1ScHGKitVuQk7u51GlalDqtr9qgyAGKHII5H1rSqtaRJDCFSQyD+8cHtjsAO1WaxLP/0fSb/wAOLPqF5PIoKPLIxGP4mbOc/SuJ1q6LtJ4U07TmmuIo4i10ucRKcNuYLgkjsOa9++xs87ySOFG8nbnIIqNdMthdTTIFTzSCzLjLEDHP0xSaurCauU/B5i/sKGOKVpfLJViwIO4dRggGuoqraWyWyMqOX3NuJbGc4A7ADtVqhID/0vf5Nb0wXcluWbejlW+U4yDj1q899pscRmYvt68ZzXi/iLUru31yWGxLKGuJTLIse/YF5Ax0+Y96t3uuaolt5QG6QRo+1E3BgfvAkH5Tzz6VwYrHwoW5ursdVHCzq/CezaTqlpq1qbmyLFFdkJcYOV61p1yPgqCSDSXSVGjJndgGGDhgCD+Irrq7FJtXOdrU/9P6VOm2EbvcyxqSzFido7+vHNPjtNNYkJbRjcOf3eMj3yKvModSpPWoooBEchi31Oalwi90PmY6CCK3QxwrtGc4qaiiqEf/1PojUItQuoDHp9z9llzkP5av+BDCvO/h/rfinXptQe+1KCSKwu2tyscSZfZ/FkBcA9jWr498cQeB9OhujCZ57lykKZwuVGSWPoB+deLfDX4jQ6PqE+nanbqE1W883zIVwUeY4AK90B/EV30MPUnh5zjHRenzMZySmk2fVvmv60ea/rTDxxSV55sf/9Xrfjf9lfwpA8hUut0mzJGeVbOP614Z8P8A7OfGWkNIqlBcDJboMA4/WvtV7D7TM6TygrklF2o2Af8AeTjH1NM+w2Wn4url02qQBujjUZY4XlUB6mvSw+YzpUZUEtGc9ShzTU7lvevrRvT1q1BJBcJ5kW1hnGRyKm2J6CvLujpsz//W+mr2O4u7Oe3tZTBI6OiSrglGIIDAeoPOK8tXwD462lX8Y3eT0Pkrx/49XqQ+eVlQt15wy8fh1qwIcHJdz7ZoAxvDWlano+mfY9W1GTVJ97N58ihGwcYXAJ6V0FNQADA7epzTqAP/1/pZY9W82Qs8IjLHYADnb2ySOtXY0lABlbJxyB0zWVby6lcPI6gRokrKBLGwYqpIyMPgg9j+OK2N/GcGkkA8UUUUwP/Q+gLON11TU2ublbhHljMcSqcw4jAIYjru610sIQRqIxhe1Y9vFZWt7c3KQ7JLlgZGUsdxUYHBGBx6VrLMhUEZwfXA/mabd9xtLoSIGA+Yg89hinVHFsAIQYGfXNSUhH//0fqFVVpC3OQfXj8s1NTV6t9afQAClpBS0Af/0vpdoZEkYxhvmOcrt5/rVpEcKAxyfcnP6UKGM7HPA7c//qpLibyRyCQR/CrMf/HaAJkBAOfWn1DbuHiVlzg/3gQfyPNTUAf/0/W9b+HnhvxHq8us3N9eJLKFBSGfbGNqheFwR0H51lSfCHwntw2oagAT2uMH/wBBrqP7Smn5gAiQEjLD5jj0HQfj+VUZ7qQXCKJjhuDH1B9wexoBnWaLaaboGlwaPaztJHbqVVpn3uQST8zd+tan2y1/56L+dedlw7Eh5TgkZXGOPT1o/wCBTfpQK5//1PabmCRZPtVpy/8AHGThZB/Rh2P4GsuRL64n+aB0gXsCu5z7nOQPpXfSwXAkbbIQCcgCJSAPTNOjgnLrmQ46kGNRmgDz1rG9U/6PGVU84Jxz+Bpv2PVP7h/77Neq+XH/AHR+VHlx/wB0flSsKyP/1fpuZMyZ2g8f3Cf1zUkcgRAuxvwUgU17pkcr5TnBIyATUsU4lJ+R0x/eGM/SgCVG3DOCPqMU6iigD//W+j7vS/tcqyOZF2OWG2QgHjAzx2rNl8MwTIqO8+FMfAmYfcOcfieT6+1bqQBpmdXPDHuf5ZxVkbixQMcj2FKy5lPqg6WKek6cmmWpt0Ltl2cl3Lkljk8mtKgdOeaKZTk27tn/1/p6Nkid9zdT34qVFBkMynIYAVWVEe4YcgjnPHr9Kv0AFFFFAH//0Pp8ECQkDDdM7f65pUeZh84APtg/1FZdymui4ka0Fu0RxtEmcjA56DuaZ5fiFZ2ZDbbD0BB4/L1oA3k3Y+anVWtBdCAfbSplySdnQc8AVZoA/9k=)" } as React.CSSProperties}><img className="st-dev__img" width="300" height="6225" alt="" loading="lazy" decoding="async" data-src={t("img.shop.m")} /></div></div>
               </div>
             </div>
+            <FullOpen t={t} format="ecommerce" />
           </div>
         </div>
         </div>
 
-        {/* the five formats side by side before the calculator (2 Dec 2026): hairlines, no cards, no entrance; a line (its
-            button for the keyboard) sets the calculator's format and goes to it; the chosen format's line stands out. The
-            sums and days are the rail's ([data-fprice] / [data-fweeks]), so a sale strikes them as there, the template's not */}
-        <div className="st-mini" data-mini="" data-clarity-unmask="true">
-          <div className="st-mini__top">
-            <p className="st-mini__k">{t("mini.k")}</p>
-            <p className="st-mini__hint">{t("mini.hint")}</p>
-          </div>
-          <table className="st-mini__t">
-            <caption className="visually-hidden">{t("mini.k")}</caption>
-            <thead>
-              <tr>
-                <th scope="col">{t("mini.h.f")}</th>
-                <th scope="col">{t("mini.h.vol")}</th>
-                <th scope="col">{t("mini.h.design")}</th>
-                <th scope="col">{t("mini.h.launch")}</th>
-                <th scope="col" className="st-mini__pc">{t("mini.h.price")}</th>
-                <td aria-hidden="true" />
-              </tr>
-            </thead>
-            <tbody>
-              {MINI.map((r) => (
-                <tr key={r.f} data-mini-row={r.f} className={r.f === "landing" ? "is-on" : undefined}>
-                  <th scope="row">
-                    <button className="st-mini__pick" type="button" data-mini-pick={r.f} aria-label={`${t(r.name)}: ${t("mini.go")}`}>{t(r.name)}</button>
-                  </th>
-                  {/* (the $500 landing's «до 10 блоків» marked, as in the rail: the owner, 2 Dec 2026) */}
-                  <td className="st-mini__vol">{r.f === "landing" ? <span className="st-ul">{t(r.vol)}</span> : t(r.vol)}</td>
-                  <td className="st-mini__d">{t(r.design)}</td>
-                  <td className="st-mini__w"><span className="st-mini__lab">{t("mini.launch")} </span><span data-fweeks={r.f}>{F[r.weeks]}</span></td>
-                  <td className="st-mini__pc"><span className="st-mini__from">{t("from")}</span> <b data-fprice={r.f}>{F[r.f]}</b></td>
-                  <td className="st-mini__go" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#ico-arrow" /></svg></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        {/* the formats compared two at a time, each picked by the visitor (the owner, 3 Dec 2026: «таблица сравнения форматов
+            очень просто выглядит… человек выбирает формат сам и сравнивается 1 формат с другим»); it took the mini table's
+            place (2 Dec 2026), right before the calculator */}
+        <Versus t={t} F={F} card={{ template: TPL_CARD, landing: CARD.landing, landingPlus: CARD.landingPlus, corporate: CARD.corporate, ecommerce: CARD.ecommerce }} />
 
         <div className="st-fmts__end">
           {/* (23 Nov 2026, the owner's keyword round: the format advice and the calculator below, both as links) */}
