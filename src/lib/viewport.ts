@@ -12,20 +12,22 @@
 export function lockViewport() {
   if (!matchMedia("(hover: none) and (pointer: coarse)").matches) return () => {};
   const root = document.documentElement;
-  const measure = (unit: string) => {
+  const measureHeight = (height: string) => {
     const probe = document.createElement("div");
-    probe.style.cssText = `position:fixed;left:0;top:0;width:0;height:100${unit};visibility:hidden;pointer-events:none`;
+    probe.style.cssText = `position:fixed;left:0;top:0;width:0;height:${height};visibility:hidden;pointer-events:none`;
     document.body.append(probe);
-    const h = probe.offsetHeight;
+    const measured = probe.offsetHeight;
     probe.remove();
-    return h || window.innerHeight;
+    return measured;
   };
+  const measure = (unit: string) => measureHeight(`100${unit}`) || window.innerHeight;
   const webkitTouch = CSS.supports("-webkit-touch-callout", "none");
   const lock = () => {
     const large = measure("lvh");
     const small = measure("svh");
     root.style.setProperty("--vh", `${large / 100}px`);
     root.style.setProperty("--hero-min", `${small}px`);
+    root.style.setProperty("--dock-lock", `${measureHeight("var(--dock-h)")}px`);
     if (!webkitTouch) return;
     // (an iPhone's screen keeps its upright sizes when turned)
     const upright = matchMedia("(orientation: portrait)").matches;

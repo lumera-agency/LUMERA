@@ -361,16 +361,8 @@ export function TitleFx() {
     const onPointer = (e: PointerEvent) => {
       if (e.pointerType !== "touch") at(e.clientX, e.clientY);
     };
-    const onTouch = (e: TouchEvent) => {
-      const t = e.touches[0];
-      if (!t) return;
-      if (e.type === "touchstart") pointer.on = false;
-      at(t.clientX, t.clientY);
-    };
     const onLeave = () => { pointer.on = false; };
     addEventListener("pointermove", onPointer, { passive: true });
-    addEventListener("touchstart", onTouch, { passive: true });
-    addEventListener("touchmove", onTouch, { passive: true });
     document.documentElement.addEventListener("mouseleave", onLeave);
 
     // the pointer counts only while the first screen shows: on screen, not covered by block 2 (it slides over the
@@ -440,8 +432,6 @@ export function TitleFx() {
       io.disconnect();
       ro.disconnect();
       removeEventListener("pointermove", onPointer);
-      removeEventListener("touchstart", onTouch);
-      removeEventListener("touchmove", onTouch);
       document.documentElement.removeEventListener("mouseleave", onLeave);
       document.removeEventListener("visibilitychange", run);
       host.classList.remove("is-fx");

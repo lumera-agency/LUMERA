@@ -579,7 +579,7 @@ html.motion .st-hg .ai-hero__rock.is-live .ai-hero__canvas { animation: st-drop-
 /* an upright tablet up to 860 px wide shows the contact dock (dock.css): its room too, or it covers the button (it did
    before the PageSpeed row, by about 54 px on a 768 × 1024 iPad) */
 @media (min-width: 761px) and (max-width: 860px) and (max-aspect-ratio: 999/1000) {
-  main[data-ai-page="sites"] .st-hg { --avail: calc(var(--hg-h) - 24rem - var(--dock-h)); }
+  main[data-ai-page="sites"] .st-hg { --avail: calc(var(--hg-h) - 24rem - var(--dock-lock, var(--dock-h))); }
 }
 @media (orientation: landscape) and (max-height: 500px) {
   /* a phone turned sideways: the words sized from the screen's height, the rest in a column under them */
@@ -603,7 +603,7 @@ html.motion .st-hg .ai-hero__rock.is-live .ai-hero__canvas { animation: st-drop-
      «Ціни» and the prices follow the pill, so the droplet keeps its size, «почему этот 3D такой маленький, была же
      фишка»; --sub-x is the offer's third line under 360 px, below) */
   main[data-ai-page="sites"] .st-hg {
-    --hg-h: calc(var(--screen-s) - var(--topbar-h) - 2.25rem - var(--dock-h, 0px));
+    --hg-h: calc(var(--screen-s) - var(--topbar-h) - 2.25rem - var(--dock-lock, var(--dock-h, 0px)));
     --avail: calc(var(--hg-h) - 12rem - var(--sub-x, 0rem));
     --pu: min(calc(100cqi / 380), calc(var(--avail) / 334));
     --gap: clamp(calc(110 * var(--pu)), calc(var(--avail) - 224 * var(--pu)), calc(200 * var(--pu)));
@@ -674,6 +674,7 @@ html.motion .st-hg .ai-hero__rock.is-live .ai-hero__canvas { animation: st-drop-
   html:lang(ru) .st-hg .st-h1--two .st-h1__a { font-size: min(1.5em, calc((100vw - 40px) / 5.25)); }
   html:lang(ru) .st-hg .st-h1--two .st-h1__s { font-size: min(1.36em, calc((100vw - 40px) / 5.45)); }
   .st-hg .st-h1--two .st-h1__b { font-size: 0.7em; }
+  .st-hg .st-hg__stone { font-size: calc(var(--gap) * 0.23); }
 }
 /* the open field's line «Надішлемо в Telegram за 15 хвилин» (1 Dec 2026): on a short computer sheet the sample under the
    facts starts right below the field, so the line stays out there (the thanks say the 15 minutes anyway) */
