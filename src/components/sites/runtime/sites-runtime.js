@@ -1520,8 +1520,36 @@ function initExamples() {
       for (const b of $$('[data-ex-show]', box)) b.setAttribute('aria-pressed', String(b.dataset.exShow === k));
     }
   };
+  // (8 Dec 2026, the owner: «баг на аирфрост при подкрутке») Safari paints a big picture only once it has decoded it, so
+  // the site just switched to stood black for a moment (sites.css: the blurred first screens under them now). Both
+  // sites' pictures load and decode before they are asked for, in each frame that is shown (block 2's stage or the
+  // calculator's; a phone has no block 2, so none of its pictures): once that frame is within a screen and a half, and
+  // a site's as the pointer, a finger or the keyboard reaches its switch. (Through stillFormat: block 2's stills get
+  // their address there first, in initTabs)
+  const warmed = new WeakMap();
+  const warm = (box, k) => {
+    const done = warmed.get(box) || new Set();
+    warmed.set(box, done);
+    if (done.has(k)) return;
+    done.add(k);
+    void stillFormat.then(() => {
+      for (const img of $$(`[data-ex-item="${k}"] img`, box)) {
+        img.loading = 'eager';
+        if (img.getAttribute('src')) img.decode?.().catch(() => {});
+      }
+    });
+  };
+  const near = new IntersectionObserver((es) => {
+    for (const e of es) {
+      if (!e.isIntersecting) continue;
+      near.unobserve(e.target);
+      for (const b of $$('[data-ex-show]', e.target)) warm(e.target, b.dataset.exShow);
+    }
+  }, { rootMargin: '150% 0px' });
   for (const box of boxes) {
+    near.observe(box);
     for (const b of $$('[data-ex-show]', box)) {
+      for (const type of ['pointerenter', 'pointerdown', 'focus']) b.addEventListener(type, () => warm(box, b.dataset.exShow), { passive: true });
       b.addEventListener('click', () => {
         if (b.getAttribute('aria-pressed') === 'true') return;
         show(b.dataset.exShow);
