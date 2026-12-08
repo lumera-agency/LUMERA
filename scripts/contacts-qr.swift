@@ -2,7 +2,7 @@
 // code, the code is read back with Core Image's own QR reader, and the modules are written out as one SVG path, as
 // src/config/contacts-qr.ts. macOS only, nothing to install:
 //
-//   swift scripts/contacts-qr.swift "https://t.me/+380680986698" "viber://chat?number=%2B380680986698" "tel:+380680986698" "tel:+380661986698" > src/config/contacts-qr.ts
+//   swift scripts/contacts-qr.swift "https://t.me/eclostudio" "viber://chat?number=%2B380680986698" "tel:+380680986698" "tel:+380661986698" > src/config/contacts-qr.ts
 //
 // The arguments are the panels' links exactly as config/contacts.ts builds them (telegramHref, viberHref, telHref):
 // run it again when a number or a username changes. A link with no code here simply shows no code.

@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { aiRich as R } from "@/components/ai/rich";
 import type { SitesFacts } from "@/components/sites/facts";
@@ -35,6 +36,19 @@ export async function SitesHow({ facts: F, place = "desk" }: { facts: SitesFacts
   const locale = await getLocale();
   const phone = place === "phone";
   const id = phone ? "how-m" : "how";
+  /* how it is paid (the owner, 8 Dec 2026: «добавь еще оплата на ФОП… доверие больше поднимет»), an invoice mark and two
+     lines, the split as the questions and the calculator say it: the phone's card ends with it, the computer's line
+     has it under the landing's terms, just above the field */
+  const pay = (
+    <p className="st-pay">
+      <svg className="st-pay__i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h8.5L18 7v13.5H6z" /><path d="M14.5 3.5V7H18M9 11h6M9 14.5h6M9 18h3.5" /></svg>
+      <span className="st-pay__x">
+        <b>{t("how2.pay.t")}</b>
+        {/* (the split breaks only after «:» or «,», never inside «50 % на старті») */}
+        <span className="st-pay__d">{t("how2.pay.d").split(/(?<=[:,]) /).map((u, i) => <Fragment key={i}>{i ? " " : ""}<span className="st-pay__u">{u}</span></Fragment>)}</span>
+      </span>
+    </p>
+  );
   return (
     <section className={`section section--ivory ai-sec st-how2 st-how2--${place}`} id={id} aria-labelledby={`${id}-title`} data-twin={phone ? "how" : "how-m"}>
       <div className="container">
@@ -57,6 +71,7 @@ export async function SitesHow({ facts: F, place = "desk" }: { facts: SitesFacts
                   </li>
                 ))}
               </ol>
+              {pay}
             </div>
             <div className="st-path__other">
               <p className="st-path__ok">{t("how3.other")}</p>
@@ -81,6 +96,7 @@ export async function SitesHow({ facts: F, place = "desk" }: { facts: SitesFacts
               ))}
             </ol>
             <p className="st-steps3__note">{t("how2.note")}</p>
+            {pay}
           </>
         )}
         <Ask

@@ -41,9 +41,11 @@ export async function SitesContact() {
           <div className="st-get">
             <p className="st-get__h">{s("get.h")}</p>
             <ul className="st-get__list">
+              {/* the sum fixed in the contract first (the owner, 8 Dec 2026: the offer as PAS, the answer to the price) */}
               <li>{s("get.1")}</li>
               <li>{s("get.2")}</li>
               <li>{s("get.3")}</li>
+              <li>{s("get.4")}</li>
             </ul>
           </div>
         </div>

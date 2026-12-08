@@ -295,13 +295,20 @@ export function createFx(pvw, { reducedMotion = false, onLive, onPage, labels = 
     const tray = pvw.dataset.tray === 'on' ? parseFloat(getComputedStyle(pvw).getPropertyValue('--tray')) || 0 : 0;
     const range = Math.max(0, s.offsetHeight - vp.clientHeight + tray); // a layout read per change, nothing per frame
     const speed = vp.clientWidth * (vp.clientWidth < 500 ? 0.16 : 0.1); // px per second
-    const hold = 2.8, scroll = range / speed, rest = 1.6, back = Math.min(2.4, 0.8 + scroll * 0.1);
+    // the rest on the sample's first screen before it moves: 2.8 s, but on a phone the first page moves almost at once
+    // (the owner, 8 Dec 2026: on a phone the sample in the calculator stood still about four seconds after it came into
+    // view, «скролл не сразу начинается… должен сразу начинаться»); the next pages of a Лендінг+ keep the pause
+    const hold = restMQ.matches && (st.tour !== 'pages' || !st.page) ? 0.5 : 2.8;
+    const scroll = range / speed, rest = 1.6, back = Math.min(2.4, 0.8 + scroll * 0.1);
+    // (a phone: the long read down starts at its own slow pace at once; GLIDE's soft start spread over a minute and more of
+    // scrolling kept the first few pixels of movement invisible for some four seconds)
+    const READ = restMQ.matches ? 'cubic-bezier(0.15, 0.1, 0.25, 1)' : GLIDE;
     s.classList.add('is-touring');
     if (st.tour === 'pages') {
       // one page: rest on its head, read it down, rest, then the next page
       const T = hold + scroll + rest;
       const k = range > 0
-        ? [{ translate: '0 0' }, { translate: '0 0', offset: hold / T, easing: GLIDE }, { translate: `0 ${-range}px`, offset: (hold + scroll) / T }, { translate: `0 ${-range}px` }]
+        ? [{ translate: '0 0' }, { translate: '0 0', offset: hold / T, easing: READ }, { translate: `0 ${-range}px`, offset: (hold + scroll) / T }, { translate: `0 ${-range}px` }]
         : [{ translate: '0 0' }, { translate: '0 0' }];
       st.anim = s.animate(k, { duration: T * 1000, fill: 'forwards' });
       st.anim.onfinish = () => onPage?.(st.page + 1);
@@ -332,7 +339,7 @@ export function createFx(pvw, { reducedMotion = false, onLive, onPage, labels = 
       const T = hold + scroll + rest + back;
       st.anim = s.animate([
         { translate: '0 0' },
-        { translate: '0 0', offset: hold / T, easing: GLIDE },
+        { translate: '0 0', offset: hold / T, easing: READ },
         { translate: `0 ${-range}px`, offset: (hold + scroll) / T },
         { translate: `0 ${-range}px`, offset: (hold + scroll + rest) / T, easing: GLIDE },
         { translate: '0 0' },

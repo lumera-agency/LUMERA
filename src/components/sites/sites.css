@@ -300,6 +300,9 @@ main[data-ai-page="sites"] .ai-hero--center .ai-hero__actions { margin-top: clam
 /* (the address, «vash-sait.ua»: 0.58, about 5.7 : 1 on the bar, so it passes the contrast check; at 0.45, 4 : 1, it was
    the one failure in PageSpeed's accessibility on a computer, 27 Nov 2026) */
 .st-dev__bar span { margin-left: auto; font: 400 10px/1 var(--font-mono); color: rgba(239, 235, 227, 0.58); }
+/* (the dots, the chip and the address in one wrapper hidden from screen readers; it lays out as if it were not there) */
+.st-dev__chrome { display: contents; }
+.st-dev__bar .st-full span { margin: 0; font: inherit; color: inherit; }
 .st-dev__bar .ai-sample { margin-left: 8px; padding: 0.3em 0.7em; font: 400 10.5px/1.2 var(--font-mono); letter-spacing: 0.02em; color: var(--ink-soft); }
 /* (the fan has no window bar of its own: the chip stands over its empty top-right corner; on phones above it) */
 .st-fan__chip { position: absolute; top: 0; right: 0; z-index: 6; }
@@ -547,7 +550,7 @@ main[data-ai-page="sites"] .ai-hero--center .ai-hero__actions { margin-top: clam
   .st-dev--plus .st-dev__phone { bottom: 48px; }
   .st-fan { height: 300px; }
   .st-fan__chip { position: static; display: flex; width: max-content; margin: 0 0 12px auto; }
-  .st-dev__desk .st-dev__bar span:not(.ai-sample) { display: none; }
+  .st-dev__desk .st-dev__bar > span:not(.ai-sample):not(.st-dev__chrome), .st-dev__chrome > span:not(.ai-sample) { display: none; }
   .st-fan__p { width: 58%; left: calc(var(--i) * 10%); }
   .st-stage__t { font-size: 1.6rem; }
   .st-stage__acts { row-gap: 8px; }
@@ -1263,10 +1266,14 @@ main[data-ai-page="sites"] .ai-pick::after { inset: calc(50% - 22px) 0; }
 /* ==========================================================================
    «Шаблон від $200» (the owner's spec, 1 Dec 2026): a fifth format, first, as the prices go up
    ========================================================================== */
-/* block 2's tabs: five in a row on a computer; three and two on a narrow tablet; two columns on a phone, the shop across
-   (all five in sight, «Лендінг» in the first row, nothing to scroll sideways) */
-@media (min-width: 961px) { .st-rail { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
-@media (min-width: 601px) and (max-width: 960px) {
+/* block 2's tabs: five in a row on a wide computer; three and two below 1366 px; two columns on a phone, the shop across
+   (all five in sight, «Лендінг» in the first row, nothing to scroll sideways). (The owner's screenshot, 8 Dec 2026: five in
+   a row from 961 px put the struck and the sale price under the round arrow and cut «Корпоративний» (RU «Корпоративный») up to about 1360 px;
+   three and two, as on a tablet, fit every name and price) */
+@media (min-width: 1366px) { .st-rail { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+/* the round arrow sits at the tab's bottom right: the price keeps its width clear and wraps above it (1366 px: «€750» of the shop ran under it) */
+@media (min-width: 601px) { .st-rail__price { padding-right: 2.25rem; } }
+@media (min-width: 601px) and (max-width: 1365px) {
   .st-rail { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .st-rail__t { grid-column: span 2; }
   .st-rail__t:nth-of-type(n + 4) { grid-column: span 3; }
@@ -1594,16 +1601,6 @@ html[data-promo="sites"] .st-vs__price .st-promo-now { display: inline-flex; fon
 @media (hover: hover) and (pointer: fine) { .st-full:hover { background: rgba(239, 235, 227, 0.18); box-shadow: inset 0 0 0 1px rgba(239, 235, 227, 0.5); } }
 .st-full:active { transform: scale(0.97); }
 .st-dev__desk.is-open-full, .st-dev.is-open-full { cursor: zoom-in; }
-/* on a stage: its top right corner, above the frames (two columns), over the frames' row (one column); the copy and the
-   frames placed so the button never pushes them to another row */
-.st-stage:has(> .st-full--stage) > .st-stage__copy { grid-row: 1; grid-column: 1; }
-.st-stage:has(> .st-full--stage) > .st-stage__art { grid-row: 1; grid-column: 2; }
-.st-full--stage { grid-row: 1; grid-column: 2; align-self: start; justify-self: end; z-index: 3; margin: -6px -6px 0 0; }
-@media (max-width: 960px) {
-  .st-stage:has(> .st-full--stage) > .st-stage__art { grid-row: 1; grid-column: 1; padding-top: 50px; }
-  .st-stage:has(> .st-full--stage) > .st-stage__copy { grid-row: 2; grid-column: 1; }
-  .st-full--stage { grid-column: 1; margin: 0; }
-}
 /* the examples: the switch on the left, the pill on the right */
 .st-ex__top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin: 0 0 16px; }
 .st-ex__top .st-ex__sw { margin: 0; }
@@ -1692,4 +1689,171 @@ html[data-promo="sites"] .st-vs__price .st-promo-now { display: inline-flex; fon
 .st-how2--phone .st-ask { margin-top: 22px; }
 @media (prefers-reduced-motion: reduce) {
   .st-path__list::after, .st-path__dot, .st-path__s :is(.st-path__n, .st-path__c, .st-path__d) { transition: none; }
+}
+
+/* «Оплата на рахунок ФОП» (the owner, 8 Dec 2026: «оплата на ФОП… доверие больше поднимет»): an invoice mark in an ember
+   halo like the path's dots, the line in ink, the split under it. On a phone the white card's last row, a torn-off stub
+   (dashed edge, a warm tint) with the mark in the dots' column; on a computer a white tile sized to its words under the
+   landing's terms, just above the field */
+.st-pay { display: flex; align-items: center; gap: 14px; margin: 0; }
+.st-pay__i { flex: none; box-sizing: border-box; width: 40px; height: 40px; padding: 9px; border-radius: 50%; background: rgba(210, 86, 28, 0.1); fill: none; stroke: var(--ember); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.st-pay__x { display: grid; gap: 3px; min-width: 0; }
+.st-pay__x b { font-size: var(--fs-small); font-weight: 500; line-height: 1.3; color: var(--ink-dark); }
+.st-pay__d { font-size: var(--fs-caption); line-height: 1.4; color: var(--ink-dark-mute); text-wrap: pretty; }
+.st-how2--desk .st-pay { display: inline-flex; margin-top: clamp(20px, 2.4vw, 28px); padding: 12px 24px 12px 12px; border-radius: 999px; background: #fff; box-shadow: 0 1px 0 rgba(15, 14, 13, 0.04), 0 20px 40px -32px rgba(60, 45, 30, 0.55); }
+.st-path .st-pay { display: grid; grid-template-columns: 26px minmax(0, 1fr); column-gap: 12px; margin: 0 -18px -6px; padding: 16px 18px 18px; border-top: 1px dashed rgba(15, 14, 13, 0.16); border-radius: 0 0 22px 22px; background: rgba(210, 86, 28, 0.045); }
+.st-path .st-pay__i { justify-self: center; width: 30px; height: 30px; padding: 6px; }
+.st-pay__u { white-space: nowrap; }
+.st-path .st-pay__d { text-wrap: balance; }
+
+/* «На весь екран» in the computer frame's bar, at its right end (the owner, 3 Dec 2026: «кнопка залазит на сам экран
+   сайта»): a small pill as the calculator's live sample has in its bar; the bar a little taller so it fits whole, the
+   hit area larger than the pill. (The «Приклад · дані умовні» chip left the frames on 7 Dec 2026, the owner: «убери на
+   примерах плашку»; the address keeps its place on every width) */
+.st-dev__bar:has(.st-full--bar) { height: 30px; padding-right: 4px; }
+.st-full--bar { min-height: 22px; margin-left: 10px; padding: 0 10px 0 8px; gap: 6px; background: rgba(239, 235, 227, 0.1); box-shadow: none; font-size: 11.5px; letter-spacing: 0.02em; }
+.st-full--bar svg { width: 11px; height: 11px; }
+.st-full--bar::after { inset: -6px -4px; }
+@media (hover: hover) and (pointer: fine) { .st-full--bar:hover { background: rgba(239, 235, 227, 0.2); box-shadow: none; } }
+
+/* the phone (the owner, 3 Dec 2026: «вид телефона более реалистичный, а то выглядит как шаблон»): a titanium rim (a
+   gradient border) round a black bezel, corners as round as an iPhone's (about 15 % of its width), the Dynamic Island
+   with its lens over the screen, the side buttons (action and volume on the left, power on the right), a faint glare
+   on the glass and a deeper, softer shadow. All of it drawn, no picture */
+.st-dev__phone {
+  padding: 5px;
+  border: 2px solid transparent;
+  border-radius: 16% / 7.6%;
+  background:
+    linear-gradient(#050505, #050505) padding-box,
+    linear-gradient(145deg, #9a9aa0 0%, #45454a 12%, #1b1b1d 34%, #0c0c0d 52%, #26262a 72%, #5d5d62 90%, #a3a3a8 100%) border-box;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6), 0 2px 4px rgba(0, 0, 0, 0.35), 0 36px 64px -26px rgba(0, 0, 0, 0.92);
+}
+/* the screen: the page starts under the status bar, as on an iPhone (the bar 50/390 of the width) */
+.st-dev__phone .st-dev__vp { padding-top: 12.8%; border-radius: 13.2% / 6.3%; background: #000; }
+/* the Dynamic Island, its lens at the right */
+.st-dev__phone::after {
+  z-index: 3; top: calc(5px + 0.8%); width: 31%; height: auto; aspect-ratio: 3.3; border-radius: 999px;
+  background: radial-gradient(circle closest-side at 79% 50%, #2b3d58 0 26%, #0e1624 32% 48%, transparent 54%), #000;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+}
+/* the side buttons: three on the left, one on the right, just outside the rim */
+.st-dev__phone::before {
+  content: ""; position: absolute; left: -5px; right: -5px; top: 17%; height: 25%; pointer-events: none;
+  background:
+    linear-gradient(to bottom, #55555a 0 11%, transparent 11% 23%, #55555a 23% 54%, transparent 54% 64%, #55555a 64% 95%, transparent 95%) left top / 3px 100% no-repeat,
+    linear-gradient(#55555a, #55555a) right 0 top 26% / 3px 46% no-repeat;
+  border-radius: 2px;
+}
+/* a faint glare across the glass */
+/* the status bar (time, signal, Wi-Fi, battery) on black over the screen's top, and a faint glare across the glass */
+.st-dev__phone .st-dev__vp::after {
+  content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; border-radius: inherit;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 50'%3E%3Ctext x='54' y='32.5' font-family='-apple-system,BlinkMacSystemFont,Helvetica Neue,Arial,sans-serif' font-size='16.5' font-weight='600' fill='white' text-anchor='middle'%3E9:41%3C/text%3E%3Cg fill='white'%3E%3Crect x='291' y='26' width='3.4' height='5' rx='1'/%3E%3Crect x='296.2' y='23.5' width='3.4' height='7.5' rx='1'/%3E%3Crect x='301.4' y='21' width='3.4' height='10' rx='1'/%3E%3Crect x='306.6' y='18.5' width='3.4' height='12.5' rx='1'/%3E%3C/g%3E%3Cpath fill='white' d='M321.5 22.6a12.2 12.2 0 0 1 16.4 0l-1.8 1.9a9.6 9.6 0 0 0-12.8 0zM324.8 26a7.5 7.5 0 0 1 9.8 0l-1.8 1.9a4.9 4.9 0 0 0-6.2 0zM328 29.4a2.9 2.9 0 0 1 3.4 0l-1.7 1.8z'/%3E%3Crect x='345' y='19' width='24.5' height='12' rx='3.6' fill='none' stroke='white' stroke-opacity='.45'/%3E%3Crect x='347' y='21' width='17.5' height='8' rx='2.1' fill='white'/%3E%3Cpath fill='white' fill-opacity='.45' d='M370.8 23.2v3.6a1.9 1.9 0 0 0 0-3.6z'/%3E%3C/svg%3E") center top / 100% auto no-repeat,
+    linear-gradient(#000, #000) center top / 100% 6.1% no-repeat,
+    linear-gradient(118deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.035) 20%, transparent 38%);
+}
+
+/* ---------- the computer (the owner, 3 Dec 2026: «экран, на котором показываются примеры, более реалистичным, к примеру
+   MacBook последнего поколения»): a MacBook Pro. The lid: a thin black bezel, an aluminium edge, rounded top corners,
+   the notch with its camera. On the screen the macOS menu bar, then the browser's own bar with its three coloured
+   buttons and the page. Under the lid the base, a little wider, the thumb cut in its front edge. All drawn, no picture,
+   no brand mark; the sizes follow the lid's width (container units) ---------- */
+.st-dev__desk {
+  container-type: inline-size;
+  overflow: visible;
+  padding: 3.7% 1.15% 1.15%;
+  border: 1.5px solid transparent;
+  border-radius: 2.6% 2.6% 1% 1% / 3.8% 3.8% 1.4% 1.4%;
+  background:
+    linear-gradient(#040404, #040404) padding-box,
+    linear-gradient(180deg, #a4a4aa 0%, #55555a 7%, #2e2e31 45%, #3a3a3e 86%, #8e8e94 100%) border-box;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.55), 0 40px 70px -36px rgba(0, 0, 0, 0.95);
+}
+/* the notch, its camera a dark lens */
+.st-dev__desk::before {
+  content: ""; position: absolute; z-index: 4; left: 50%; top: 1.17cqw; width: 10.5cqw; height: 2.75cqw; translate: -50% 0;
+  border-radius: 0 0 0.85cqw 0.85cqw; pointer-events: none;
+  background: radial-gradient(circle at 50% 46%, #22334d 0 0.24cqw, #0b1019 0.3cqw 0.44cqw, transparent 0.5cqw), #000;
+}
+/* the base: a little wider than the lid, its front edge lit from above, the thumb cut in its middle */
+.st-dev__desk::after {
+  content: ""; position: absolute; left: -3.2cqw; right: -3.2cqw; top: calc(100% + 1.5px); height: 2.3cqw; pointer-events: none;
+  border-radius: 0.3cqw 0.3cqw 2cqw 2cqw / 0.3cqw 0.3cqw 1.7cqw 1.7cqw;
+  background:
+    radial-gradient(ellipse 7cqw 1cqw at 50% 0, #2a2a2d 0 94%, transparent 100%),
+    linear-gradient(180deg, #2a2a2d 0, #2a2a2d 8%, #cfcfd4 9%, #a9a9ae 26%, #7d7d83 62%, #4c4c51 100%);
+  box-shadow: 0 1.4cqw 2.2cqw -1cqw rgba(0, 0, 0, 0.75);
+}
+/* the macOS menu bar, over the screen's top (the screen's corners round there) */
+.st-dev__desk .st-dev__bar { position: relative; background: #2c2c2f; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
+.st-dev__desk .st-dev__bar::before {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 2.55cqw; border-radius: 0.8cqw 0.8cqw 0 0;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 330 26'%3E%3Cg font-family='-apple-system,BlinkMacSystemFont,Helvetica Neue,Arial,sans-serif' font-size='12.5' fill='white'%3E%3Ctext x='14' y='17.6' font-weight='700'%3ESafari%3C/text%3E%3Ctext x='62' y='17.6' fill-opacity='.92'%3EFile%3C/text%3E%3Ctext x='93' y='17.6' fill-opacity='.92'%3EEdit%3C/text%3E%3Ctext x='125' y='17.6' fill-opacity='.92'%3EView%3C/text%3E%3Ctext x='162' y='17.6' fill-opacity='.92'%3EHistory%3C/text%3E%3Ctext x='214' y='17.6' fill-opacity='.92'%3EBookmarks%3C/text%3E%3Ctext x='285' y='17.6' fill-opacity='.92'%3EWindow%3C/text%3E%3C/g%3E%3C/svg%3E") left center / auto 100% no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 190 26'%3E%3Cpath fill='white' fill-opacity='.95' d='M14 9.6a9.3 9.3 0 0 1 12.6 0l-1.4 1.5a7.3 7.3 0 0 0-9.8 0zM16.6 12.3a5.6 5.6 0 0 1 7.4 0l-1.4 1.5a3.6 3.6 0 0 0-4.6 0zM19.2 15a1.9 1.9 0 0 1 2.2 0l-1.1 1.2z'/%3E%3Crect x='36' y='8.5' width='21' height='10' rx='3' fill='none' stroke='white' stroke-opacity='.5'/%3E%3Crect x='38' y='10.5' width='15' height='6' rx='1.6' fill='white'/%3E%3Cpath fill='white' fill-opacity='.5' d='M58.3 11.6v3.8a1.9 1.9 0 0 0 0-3.8z'/%3E%3Ctext x='176' y='17.6' font-family='-apple-system,BlinkMacSystemFont,Helvetica Neue,Arial,sans-serif' font-size='12.5' fill='white' fill-opacity='.95' text-anchor='end'%3EThu 3 Dec  9:41%3C/text%3E%3C/svg%3E") right center / auto 100% no-repeat,
+    #1b1b1d;
+}
+/* the browser's three buttons in their colours */
+.st-dev__desk .st-dev__bar i { width: 7px; height: 7px; }
+.st-dev__desk .st-dev__bar i:nth-of-type(1) { background: #ff5f57; }
+.st-dev__desk .st-dev__bar i:nth-of-type(2) { background: #febc2e; }
+.st-dev__desk .st-dev__bar i:nth-of-type(3) { background: #28c840; }
+.st-dev__desk .st-dev__vp { border-radius: 0 0 0.45cqw 0.45cqw; }
+
+/* ---------- «Перед замовленням» (SitesFears, the owner, 8 Dec 2026: the offer as PAS): the doubts and the answers on
+   the page's dark, right under block 2 (phones: under «Як працюємо» in its place), before the calculator (the owner,
+   same day: moved there from under the first screen). The doubts are cards in a stack (the owner, same day: «складкой… друг на
+   друга… как на главной на мобильной», the main page's phone «Як працюємо», page.css .section.process .stage): each
+   sticks under the topbar a little lower than the one before, and the next one slides up over it; CSS sticky alone.
+   On computers the title stays in view on the left while the stack builds on the right. Each doubt in the visitor's
+   words, the answer under it with the lime tick of the form's «Що ви отримуєте» ---------- */
+.st-fears { padding-bottom: var(--rhythm-section); }
+.st-fears__in { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--col-gap); row-gap: var(--rhythm-m); align-items: start; }
+.st-fears__head { grid-column: 1 / span 5; position: sticky; top: calc(var(--topbar-h) + 3rem); }
+.st-fears__body { grid-column: 7 / -1; }
+.st-fears__k { display: flex; align-items: center; gap: 0.75rem; margin: 0 0 var(--rhythm-xs); font: 400 var(--fs-label)/1.4 var(--font-mono); letter-spacing: var(--track-caps); text-transform: uppercase; color: var(--ink-mute); }
+.st-fears__k::before { content: ""; flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--signal); }
+.st-fears__t { margin: 0; font-size: clamp(2rem, 3.3vw, 3.4rem); font-weight: 400; font-variation-settings: "SHRP" 64; line-height: 1.04; letter-spacing: -0.035em; text-wrap: balance; }
+.st-fears__t .hl { font-style: normal; color: var(--ember); }
+.st-fears__a { margin: 1.5rem 0 0; max-width: 34ch; font-size: var(--fs-lead); font-weight: 300; line-height: 1.55; color: var(--ink-soft); text-wrap: pretty; }
+.st-fears__list { display: grid; gap: 1rem; margin: 0; padding: 0; list-style: none; }
+.st-fears__row {
+  --k: 0;
+  position: sticky;
+  top: calc(var(--topbar-h) + 3rem + var(--k) * 0.75rem);
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr);
+  padding: 1.75rem 2rem 2rem 1.75rem;
+  border-radius: 1.375rem;
+  background: linear-gradient(180deg, #181817 0%, #111110 100%);
+  box-shadow: inset 0 0 0 1px rgba(246, 246, 243, 0.12), 0 -1rem 2.125rem -1.25rem rgba(0, 0, 0, 0.95);
+}
+.st-fears__row:nth-child(2) { --k: 1; }
+.st-fears__row:nth-child(3) { --k: 2; }
+.st-fears__row:nth-child(4) { --k: 3; }
+.st-fears__i { grid-row: 1 / span 2; padding-top: 0.45em; font: 400 var(--fs-label)/1 var(--font-mono); letter-spacing: var(--track-num); font-variant-numeric: tabular-nums; color: var(--ink-mute); }
+.st-fears__q { margin: 0; font-size: clamp(1.125rem, 0.9vw + 0.75rem, 1.375rem); font-weight: 400; line-height: 1.3; letter-spacing: -0.01em; color: var(--ink); text-wrap: balance; }
+.st-fears__s { position: relative; margin: 0.8rem 0 0; padding-left: 28px; max-width: 52ch; font-size: var(--fs-body-s); font-weight: 300; line-height: 1.55; color: var(--ink-soft); text-wrap: pretty; }
+.st-fears__s::before { content: ""; position: absolute; left: 0; top: 0.15em; width: 18px; height: 18px; border-radius: 50%; background: var(--signal) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='m6 12.5 4 4L18 8' fill='none' stroke='%23111' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/></svg>") center / 12px no-repeat; }
+.st-fears__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2.5rem; margin-top: var(--rhythm-s); padding-left: 1.75rem; }
+.st-fears__why { flex: 1 1 20rem; max-width: 48ch; margin: 0; font-size: var(--fs-small); line-height: 1.55; color: var(--ink-mute); text-wrap: pretty; }
+.st-fears__go { flex: none; }
+.st-fears :focus-visible { outline-color: #efebe3; }
+@media (max-width: 1023px) {
+  .st-fears__head { grid-column: 1 / -1; position: static; }
+  .st-fears__body { grid-column: 1 / -1; }
+  .st-fears__a { max-width: 44ch; }
+  .st-fears__row { top: calc(var(--topbar-h) + 1rem + var(--k) * 0.625rem); }
+}
+@media (max-width: 600px) {
+  .st-fears__in { row-gap: 2.25rem; }
+  .st-fears__t { font-size: 2rem; }
+  .st-fears__a { margin-top: 1.125rem; }
+  .st-fears__list { gap: 0.875rem; }
+  .st-fears__row { top: calc(var(--topbar-h) + 0.75rem + var(--k) * 0.625rem); grid-template-columns: 2.25rem minmax(0, 1fr); padding: 1.125rem 1.125rem 1.375rem 1.25rem; }
+  .st-fears__q { font-size: 1.0625rem; }
+  .st-fears__s { margin-top: 0.6rem; }
+  .st-fears__foot { padding-left: 0; margin-top: 1.5rem; }
 }
