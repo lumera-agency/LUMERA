@@ -60,8 +60,8 @@ export async function SitesPrice({ facts: F }: { facts: SitesFacts }) {
             <fieldset className="st-g">
               <legend className="ai-calc__l"><span>{t("g.look")}</span></legend>
               <div className="st-adds">
-                <label className="st-add"><input type="checkbox" name="calc-3d" value="1" data-opt="three" /><span className="st-add__t">{t("o.3d._")}</span><span className="st-add__d">{t("o.3d.d")}</span><span className="st-add__no" data-no3d="" hidden>{t("o.3d.tpl")}</span><span className="st-add__p" data-oprice="three">+$400</span></label>
-                <label className="st-add"><input type="checkbox" name="calc-lang" value="1" data-opt="lang" /><span className="st-add__t">{t("o.lang._")}</span><span className="st-add__d">{t("o.lang.d")}</span><span className="st-add__p" data-oprice="lang">+$100</span></label>
+                <label className="st-add"><input type="checkbox" name="calc-3d" value="1" data-opt="three" /><span className="st-add__t">{t("o.3d._")}</span><span className="st-add__d">{t("o.3d.d")}</span><span className="st-add__no" data-no3d="" hidden>{t("o.3d.tpl")}</span><span className="st-add__p" data-oprice="three">+€400</span></label>
+                <label className="st-add"><input type="checkbox" name="calc-lang" value="1" data-opt="lang" /><span className="st-add__t">{t("o.lang._")}</span><span className="st-add__d">{t("o.lang.d")}</span><span className="st-add__p" data-oprice="lang">+€100</span></label>
               </div>
             </fieldset>
 

@@ -64,7 +64,7 @@ export const DEFAULT_CONFIG = Object.freeze({
 });
 
 export const PRICING = {
-  currency: '$',
+  currency: '€',
   // the total may move by this share after the call (shown as a note, not as a range)
   tolerance: 0.1,
 

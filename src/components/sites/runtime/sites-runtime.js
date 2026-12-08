@@ -99,7 +99,7 @@ function readEngine(e) {
 }
 
 const group = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, NBSP);
-const money = (n) => (typeof engine?.money === 'function' ? engine.money(n) : `$${group(n)}`);
+const money = (n) => (typeof engine?.money === 'function' ? engine.money(n) : `€${group(n)}`);
 // (only if strings.js can't be read: the same words as its duration(), «3 дні», «до 7 днів», «1–2 тижні»)
 const WEEKS_FALLBACK = (() => {
   const U = {

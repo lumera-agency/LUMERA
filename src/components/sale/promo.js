@@ -2,8 +2,8 @@ import { PRICING, money } from '@/components/sections/pricing/configurator/engin
 
 export const PROMO_OFF = 0.5;
 export const PROMO_START = Date.parse('2026-12-02T00:00:00+02:00');
-export const PROMO_UNTIL = Date.parse('2026-12-08T23:59:59+02:00');
-const MONEY = /\$\d+(?:[\s  ]\d{3})*/g;
+export const PROMO_UNTIL = Date.parse('2026-12-11T23:59:59+02:00');
+const MONEY = /€\d+(?:[\s  ]\d{3})*/g;
 /** Formats out of the sale: «Шаблон від $200» keeps its price (the owner, 2 Dec 2026: «шаблон за 200 скидок нет») */
 const NO_SALE = new Set(['template']);
 export const onSale = (format) => !NO_SALE.has(format);
