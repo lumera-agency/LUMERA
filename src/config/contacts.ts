@@ -9,7 +9,7 @@
  */
 export const CONTACTS = {
   phones: ["+380680986698", "+380661986698"],
-  telegram: null as string | null,
+  telegram: "eclostudio" as string | null,
   viber: null as string | null,
   /** the studio's mail (the owner, 12 Nov 2026) */
   email: "hello@eclo.com.ua",
