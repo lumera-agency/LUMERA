@@ -233,7 +233,7 @@ function Show({ t }: { t: Awaited<ReturnType<typeof getTranslations<"sites">>> }
     <div className="ai-hero__visual">
       <a className="st-show" href="#fmt-tab-landing" data-fmt-link="landing" data-scene="build" data-scene-start="0.2" aria-hidden="true" tabIndex={-1} title={t("hg.show")}>
         <div className="st-win st-show__desk">
-          <div className="st-win__bar"><i /><i /><i /><span className="st-win__url">vash-sait.ua<span className="st-win__go">↗</span></span><span className="ai-sample">{t("x.sample")}</span></div>
+          <div className="st-win__bar"><i /><i /><i /><span className="st-win__url">vash-sait.ua<span className="st-win__go">↗</span></span></div>
           <div className="st-view">
             <div className="ms ms--auth" data-ms="">
               <div className="ms-nav" data-b="">

@@ -7,6 +7,7 @@ import { SitesShell } from "@/components/sites/SitesShell";
 import { sitesFacts } from "@/components/sites/facts";
 import { sitesStrings } from "@/components/sites/strings";
 import { SitesHero } from "@/components/sections/sites-page/SitesHero";
+import { SitesFears } from "@/components/sections/sites-page/SitesFears";
 import { SitesFormats } from "@/components/sections/sites-page/SitesFormats";
 import { SitesPrice } from "@/components/sections/sites-page/SitesPrice";
 import { SitesHow } from "@/components/sections/sites-page/SitesHow";
@@ -52,6 +53,9 @@ export default async function SitesPage({ params }: PageProps<"/[locale]/dyzain-
         <SitesFormats facts={facts} />
         {/* phones: «Як працюємо» here, block 2 not shown (the owner, 2 Dec 2026); computers: after the questions */}
         <SitesHow facts={facts} place="phone" />
+        {/* the doubts and the answers (the owner, 8 Dec 2026: the offer as PAS), right under block 2 on computers and under
+            the phones' «Як працюємо» in its place, just before the calculator their link leads to (the owner, 8 Dec 2026) */}
+        <SitesFears />
         <SitesPrice facts={facts} />
         <SitesFaq facts={facts} />
         <SitesHow facts={facts} />

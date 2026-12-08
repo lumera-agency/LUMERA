@@ -14,6 +14,8 @@ html[data-promo="sites"] .is-was {
   opacity: 0.55;
 }
 html[data-promo="sites"] .st-rail__price .is-was { font-size: 0.95rem; }
+/* five tabs in a row on a 1366 px laptop: «від €1 500 €750» was 2 px wider than the shop's tab beside the arrow and «від» fell to a line of its own */
+@media (min-width: 1366px) and (max-width: 1535px) { html[data-promo="sites"] .st-rail__price .is-was { margin-right: 0.3em; font-size: 0.875rem; } }
 html[data-promo="sites"] .st-stage__price .is-was { font-size: 1.25rem; }
 html[data-promo="sites"] .st-sum .ai-calc__price .is-was { font-size: 1.5rem; }
 html[data-promo="sites"] .st-sum .ai-calc__price { flex-wrap: wrap; row-gap: 4px; }

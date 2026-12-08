@@ -1560,7 +1560,8 @@ function initFull() {
     const desk = $('.st-stage__art .st-dev__desk', stage);
     if (!desk) continue;
     desk.classList.add('is-open-full');
-    desk.addEventListener('click', () => open(f));
+    // (the button in the frame's bar opens it itself)
+    desk.addEventListener('click', (e) => { if (!e.target.closest('[data-full]')) open(f); });
   }
 }
 
